@@ -143,6 +143,10 @@ impl T {
             std::thread::sleep(std::time::Duration::from_millis(3));
         }
     }
+    /// Дождаться, пока до картинки дойдёт такой вид: её рисует другой поток, и число кадров окна об этом ничего не говорит.
+    fn drawn(&mut self, what: &str, f: impl Fn(&View) -> bool) {
+        self.wait(what, |t| t.seen.lock().unwrap().last().is_some_and(&f));
+    }
     /// Сцена догнала последнюю правку.
     fn sync(&mut self) {
         self.wait("сцена после правки", |t| { let r = t.ed().s.revision; t.ed().world.stage.as_ref().unwrap().revision == r && t.ed().world.moved.is_empty() });
@@ -701,10 +705,9 @@ fn navmesh_is_built_and_edited_with_the_mouse() {
     t.wait("проверка навмеша", |t| t.ed().nav_is_checked());
     t.steps(2);
     assert!(t.h.query_by_label("Ошибок нет").is_some());
-    assert!(t.seen.lock().unwrap().last().unwrap().sheet.as_ref().is_some_and(|s| !s.0.lines.is_empty()));
+    t.drawn("навмеш на картинке", |v| v.sheet.as_ref().is_some_and(|s| !s.0.lines.is_empty()));
     t.key(Modifiers::COMMAND, K::E);
-    t.steps(2);
-    assert!(t.seen.lock().unwrap().last().unwrap().sheet.is_none());
+    t.drawn("без навмеша", |v| v.sheet.is_none());
 }
 
 #[test]
@@ -775,12 +778,12 @@ fn weather_and_hour_reach_the_picture() {
     t.ed().s.seal();
     t.ed().world.open(fk_core::stage::Area::Outside(w, (0, 0)), None);
     t.wait("обычная погода места", |t| t.ed().world.sight.weather.as_ref().is_some_and(|x| x.0.key == clear));
-    t.steps(3);
     let last = |t: &mut T| t.seen.lock().unwrap().last().unwrap().sight.clone();
+    t.drawn("погода места на картинке", |v| v.sight.weather.is_some());
     assert_eq!(last(&mut t).weather.unwrap().0.name, "MyClear");
     t.ed().world.weather = Some(rain);
     t.ed().world.sight.hour = 22.5;
-    t.steps(4);
+    t.drawn("другая погода и час", |v| v.sight.hour == 22.5 && v.sight.weather.as_ref().is_some_and(|w| w.0.key != clear));
     let s = last(&mut t);
     assert_eq!((s.weather.as_ref().unwrap().0.key, s.hour), (rain, 22.5));
     assert!(t.h.query_by_label("Погода 22:30").is_some());
@@ -791,7 +794,7 @@ fn weather_and_hour_reach_the_picture() {
     assert!(Arc::ptr_eq(last(&mut t).weather.as_ref().unwrap(), s.weather.as_ref().unwrap()));
     t.key(Modifiers::NONE, K::Y);
     t.key(Modifiers::NONE, K::Num8);
-    t.steps(3);
+    t.drawn("без неба и травы", |v| !v.sight.sky && !v.sight.grass);
     let s = last(&mut t);
     assert!(!s.sky && !s.grass && s.fog);
 }

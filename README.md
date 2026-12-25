@@ -1,5 +1,7 @@
 # ForgeKit
 
+![ForgeKit: plugin and world editor for Skyrim SE and AE](docs/images/github.png)
+
 An open-source plugin and world editor for **Skyrim Special Edition / Anniversary Edition**, written in Rust. It covers a large part of what the Creation Kit does: records, quests, dialogue, scripts, cells, landscape, navmesh, FaceGen, LOD and BSA packing, in one fast window with full undo.
 
 [Download](https://github.com/Ssicaham/ForgeKit-SSE/releases) · [Русская версия](README.ru.md) · [Known issues](KNOWN-ISSUES.md) · [Changelog](CHANGELOG.md) · [How to help](CONTRIBUTING.md)
@@ -27,6 +29,8 @@ To check that your files are read correctly, without changing anything:
     forgekit-cli.exe verify "C:\...\Skyrim Special Edition\Data" > report.txt
 
 ## What works
+
+![Where the alpha stands: what works now and what is not there yet](docs/images/status.png)
 
 - **Records:** 132 types, 110 of them can be created. Search by any field (`damage>=10 weight<5`, `kw:silver`, `is:conflict`), batch edit, comparison across plugins, “used by”, broken reference check, FormID change and compaction for ESL, localized plugins.
 - **Quests and dialogue:** stages, objectives, aliases, a dialogue graph, scenes on a timeline, AI packages with a procedure tree, story manager. `Seq` files are kept up to date.
