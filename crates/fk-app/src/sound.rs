@@ -241,6 +241,10 @@ impl Audio {
         self.now.lock().unwrap().error = None;
     }
 }
+/// Сколько устройств могут играть звук.
+pub fn speakers() -> u32 {
+    dev::speakers()
+}
 /// Микрофоны по порядку номеров.
 pub fn microphones() -> Vec<String> {
     dev::microphones()
@@ -361,6 +365,7 @@ mod dev {
             unsafe { waveInClose(self.h) };
         }
     }
+    pub fn speakers() -> u32 { unsafe { waveOutGetNumDevs() } }
     pub fn microphones() -> Vec<String> {
         (0..unsafe { waveInGetNumDevs() }).map(|i| {
             let mut c = WAVEINCAPSW::default();
@@ -444,6 +449,7 @@ mod dev {
     use super::*;
     use std::time::Instant;
     pub const RATE: u32 = 44100;
+    pub fn speakers() -> u32 { 1 }
     pub struct Out(Instant, u32, f32);
     impl Out {
         pub fn open(p: &Pcm) -> Result<Out> { ensure!(!p.data.is_empty(), t!("звук пуст")); Ok(Out(Instant::now(), p.rate, p.seconds())) }

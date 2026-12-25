@@ -1151,7 +1151,9 @@ fn voice_pane_lists_lines_and_files() {
     let t = std::time::Instant::now();
     let mut heard = false;
     while t.elapsed().as_millis() < 1500 { steps(&mut h, 1); heard |= ed(&mut h).audio().now().len > 0.1; std::thread::sleep(std::time::Duration::from_millis(5)); }
-    assert!(heard, "{:?}", ed(&mut h).audio().now());
+    // На сервере сборки звуковой карты нет: тогда об этом должно быть сказано, а не тишина без объяснений.
+    let now = ed(&mut h).audio().now();
+    if fk_app::sound::speakers() == 0 { assert!(!heard && now.error.is_some(), "{now:?}") } else { assert!(heard, "{now:?}") }
     // Отборы: без озвучки остаётся только вторая реплика, без эмоции — только первая.
     click(&mut h, "Без озвучки");
     assert!(h.query_by_label("Меня зовут Анна").is_none() || h.query_all_by_label("Меня зовут Анна").count() == 1, "в списке её быть не должно, внизу она выбрана");
