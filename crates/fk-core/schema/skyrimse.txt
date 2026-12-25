@@ -482,3 +482,15 @@ record GMST "Игровые настройки" "Служебные" { use Id DA
 
 # Запасная схема: распознаёт только общие подзаписи прочих типов
 record ???? "Прочее" "Прочее" { EDID EditorID "EditorID" zstr use Vmad FULL Name "Имя" lstr use Kw use Cond }
+
+# Флаги размещённого объекта (REFR): один и тот же бит у разных базовых объектов значит разное.
+refflags ACTI { 7 "Turn Off Fire" 9 "Hidden From Local Map" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "Navmesh - Ground" 31 "Multibound" }
+refflags ADDN ARTO ASPC FLOR FURN IDLM SOUN TACT TXST { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" 31 "Multibound" }
+refflags ALCH AMMO APPA ARMO BOOK INGR KEYM MISC SCRL SLGM WEAP { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 25 "No AI Acquire" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" 31 "Multibound" }
+refflags CONT { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 25 "No AI Acquire" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "Navmesh - Ground" 31 "Multibound" }
+refflags DOOR { 6 "Hidden From Local Map" 7 "Turn Off Fire" 8 "Inaccessible" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" 31 "Multibound" }
+refflags LIGH { 7 "Turn Off Fire" 8 "Doesn't Light Water" 9 "Cast Shadows" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Never Fades" 17 "Doesn't Light Landscape" 25 "No AI Acquire" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" 31 "Multibound" }
+refflags MSTT { 7 "Turn Off Fire" 9 "Motion Blur" 10 "Постоянная ссылка" 11 "Изначально отключён" 16 "Is Full LOD" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "Navmesh - Ground" 31 "Multibound" }
+refflags SCOL { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 15 "Visible When Distant" 16 "Is Full LOD" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "Navmesh - Ground" 31 "Multibound" }
+refflags STAT { 7 "Turn Off Fire" 9 "Hidden From Local Map" 10 "Постоянная ссылка" 11 "Изначально отключён" 13 "Sky Marker" 15 "Visible When Distant" 16 "Is Full LOD" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "Navmesh - Ground" 31 "Multibound" }
+refflags TREE { 7 "Turn Off Fire" 9 "Hidden From Local Map" 10 "Постоянная ссылка" 11 "Изначально отключён" 15 "Visible When Distant" 16 "Is Full LOD" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" 31 "Multibound" }

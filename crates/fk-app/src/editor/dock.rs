@@ -97,9 +97,7 @@ fn parse(t: &str) -> Option<DockState<Pane>> {
     }
     let all: Vec<Pane> = d.iter_all_tabs().map(|x| *x.1).collect();
     let once = all.iter().collect::<HashSet<_>>().len() == all.len();
-    // Расположение могла записать другая сборка, где есть ещё не вышедшая панель.
-    let known = crate::NEXT || !all.contains(&Pane::Voice);
-    (once && known && all.contains(&Pane::Table)).then_some(d)
+    (once && all.contains(&Pane::Table)).then_some(d)
 }
 fn worded(mut d: DockState<Pane>) -> DockState<Pane> {
     let mut t = Translations::english();
@@ -253,7 +251,7 @@ impl Editor {
         }
     }
     pub(super) fn view_menu(&mut self, ui: &mut Ui) {
-        for p in PANES.into_iter().filter(|p| crate::NEXT || *p != Pane::Voice) {
+        for p in PANES {
             let at = self.dock.state.find_tab(&p);
             let mut on = at.is_some();
             if ui.add_enabled(p != Pane::Table, egui::Checkbox::new(&mut on, p.title())).changed() {

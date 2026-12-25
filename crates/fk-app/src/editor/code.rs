@@ -93,7 +93,11 @@ impl Code {
         let saved = std::fs::read(&s.path).ok().map(|b| unix(papyrus::decode_source(&b)));
         self.docs.push(Doc { name: s.name, path: s.path, saved, text: s.text, diags: vec![], checked: "\0".into(), changed: Instant::now(), job: Default::default(), jump: None });
     }
-    fn at(&self, name: &str) -> Option<usize> {
+    /// Имя скрипта, открытого в редакторе.
+    pub fn current(&self) -> Option<String> {
+        self.docs.get(self.cur).map(|d| d.name.clone())
+    }
+    pub(super) fn at(&self, name: &str) -> Option<usize> {
         self.docs.iter().position(|d| d.name.eq_ignore_ascii_case(name))
     }
 }
@@ -193,6 +197,21 @@ fn code_field(ui: &mut Ui, id: egui::Id, text: &mut String, cache: &mut (String,
     o
 }
 
+/// Записать файл скрипта, если он изменился; прежний уходит в резервные копии.
+pub(super) fn write_backed(p: &std::path::Path, b: &[u8]) -> anyhow::Result<()> {
+    if let Some(d) = p.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    if std::fs::read(p).is_ok_and(|o| o != b) {
+        let dir = env::config_dir().join("backups").join("Scripts");
+        std::fs::create_dir_all(&dir)?;
+        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let n = p.file_name().unwrap_or_default().to_string_lossy();
+        std::fs::copy(p, dir.join(format!("{n}.{}.bak", env::utc_stamp(secs))))?;
+    }
+    fk_core::plugin::write_atomic(p, b)
+}
+
 impl Editor {
     pub(super) fn data(&self) -> PathBuf {
         self.s.plugin(self.s.active.idx).path.parent().map(|p| p.to_path_buf()).unwrap_or_default()
@@ -223,6 +242,34 @@ impl Editor {
     fn new_doc(&mut self, name: &str, text: String) -> usize {
         self.code.docs.push(Doc { name: name.into(), path: self.new_path(name), saved: None, text: unix(text), diags: vec![], checked: "\0".into(), changed: Instant::now(), job: Default::default(), jump: None });
         self.code.docs.len() - 1
+    }
+    /// Есть ли уже скрипт с таким именем: открытый, исходник или собранный.
+    pub(super) fn has_script(&mut self, name: &str) -> bool {
+        self.code.at(name).is_some() || self.env().source(name).is_some() || self.lib.as_ref().is_some_and(|l| l.cased(&name.to_lowercase()).is_some())
+    }
+    /// Записать на диск правки этих скриптов, не собирая их.
+    pub(super) fn code_write(&mut self, names: &[String]) -> anyhow::Result<()> {
+        for i in 0..self.code.docs.len() {
+            if self.code.docs[i].dirty() && names.iter().any(|n| n.eq_ignore_ascii_case(&self.code.docs[i].name)) { self.save_doc(i, false)?; }
+        }
+        Ok(())
+    }
+    /// Исходники после переименования скрипта: он сам под новым именем и те, где он упомянут. На диск ничего не пишется.
+    pub(super) fn rename_sources(&mut self, old: &str, new: &str, texts: &[String]) -> usize {
+        let mut n = 0;
+        if let Some(i) = self.load_doc(old) {
+            let d = self.code.docs.remove(i);
+            self.new_doc(new, fk_core::scripts::renamed_source(&d.text, old, new));
+            n += 1;
+        }
+        for x in texts {
+            let Some(i) = self.load_doc(x) else { continue };
+            let d = &mut self.code.docs[i];
+            let t = fk_core::scripts::renamed_source(&d.text, old, new);
+            if t != d.text { (d.text, d.changed, n) = (t, Instant::now(), n + 1) }
+        }
+        if let Some(i) = self.code.at(new) { self.code.cur = i; self.go(Mode::Scripts) }
+        n
     }
     /// Показать скрипт в редакторе, при желании — нужную строку.
     pub fn open_script(&mut self, name: &str, line: Option<u32>) {
@@ -270,23 +317,10 @@ impl Editor {
         r.pex
     }
 
-    fn write_backed(&self, p: &std::path::Path, b: &[u8]) -> anyhow::Result<()> {
-        if let Some(d) = p.parent() {
-            std::fs::create_dir_all(d)?;
-        }
-        if std::fs::read(p).is_ok_and(|o| o != b) {
-            let dir = env::config_dir().join("backups").join("Scripts");
-            std::fs::create_dir_all(&dir)?;
-            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-            let n = p.file_name().unwrap_or_default().to_string_lossy();
-            std::fs::copy(p, dir.join(format!("{n}.{}.bak", env::utc_stamp(secs))))?;
-        }
-        fk_core::plugin::write_atomic(p, b)
-    }
     /// Записать исходник и, если ошибок нет, скомпилированный файл. `Ok(false)` — есть ошибки.
     pub(super) fn save_doc(&mut self, i: usize, compile: bool) -> anyhow::Result<bool> {
         let d = &self.code.docs[i];
-        self.write_backed(&d.path, d.text.replace('\n', "\r\n").as_bytes())?;
+        write_backed(&d.path, d.text.replace('\n', "\r\n").as_bytes())?;
         let d = &mut self.code.docs[i];
         d.saved = Some(d.text.clone());
         let (name, text) = (d.name.clone(), d.text.clone());
@@ -298,7 +332,7 @@ impl Editor {
         let b = fk_core::pexfile::write(&pex)?;
         anyhow::ensure!(fk_core::pexfile::read(&b)? == pex, t!("самопроверка .pex не прошла, файл не записан"));
         let p = env::subdir(&self.data(), "Scripts").join(format!("{}.pex", pex.object.name));
-        self.write_backed(&p, &b)?;
+        write_backed(&p, &b)?;
         // Новые свойства должны появиться в списках.
         self.scan_lib();
         Ok(true)
@@ -357,8 +391,8 @@ impl Editor {
                 }
             }
         }
-        let (mut open, mut again) = (None, false);
-        egui::Panel::left("scripts").resizable(true).default_size(230.0).show(ui, |ui| {
+        let (mut open, mut again, mut many) = (None, false, false);
+        egui::Panel::left("scripts").resizable(true).default_size(230.0).max_size(side(ui.available_width(), 260.0)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut self.code.q).hint_text(t!("Найти скрипт")).desired_width(ui.available_width() - 90.0));
                 if ui.button(t!("+ Скрипт")).clicked() {
@@ -370,6 +404,7 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.weak(tf!("Скриптов: {}", v.len()));
                 again = ui.small_button(t!("Обновить")).on_hover_text(t!("Перечитать папки скриптов: например, после распаковки исходников")).clicked();
+                many = ui.small_button(t!("Собрать много…")).on_hover_text(t!("Собрать все изменённые или выбранные скрипты разом")).clicked();
             });
             egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, 20.0, v.len(), |ui, r| {
                 for n in &v[r] {
@@ -382,6 +417,7 @@ impl Editor {
         if again {
             self.scan_lib();
         }
+        if many { self.open_manager(manager::Page::Build) }
         if let Some(n) = open {
             self.open_script(&n, None);
         }
@@ -415,9 +451,10 @@ impl Editor {
         let i = self.code.cur;
         let ctx = ui.ctx().clone();
         let mut next = false;
+        let keys = self.bound();
         ui.horizontal(|ui| {
-            let f7 = !self.modal() && ui.input_mut(|x| x.consume_key(Modifiers::NONE, K::F7));
-            if ui.button(t!("Собрать")).on_hover_text(t!("Сохранить исходник и записать .pex (F7)")).clicked() || f7 {
+            let f7 = !self.modal() && keys.hit(&ctx, Cmd::Compile);
+            if ui.button(t!("Собрать")).on_hover_text(tf!("Сохранить исходник и записать .pex ({})", keys.text(Cmd::Compile))).clicked() || f7 {
                 match self.save_doc(i, true) {
                     Ok(true) => self.say(tf!("Скрипт {} собран", self.code.docs[i].name), false),
                     Ok(false) => self.say(tf!("Скрипт не собран, ошибок: {}", self.code.docs[i].errors()), true),
@@ -433,6 +470,8 @@ impl Editor {
                     ui.spinner();
                 }
             }
+            if ui.button(t!("Где используется")).on_hover_text(t!("Записи, на которых висит скрипт, и исходники, где он назван")).clicked() { self.open_manager(manager::Page::Uses); self.find_script() }
+            if ui.button(t!("Переименовать…")).clicked() { self.open_manager(manager::Page::Rename); self.find_script() }
             ui.separator();
             let r = ui.add(egui::TextEdit::singleline(&mut self.code.find).id(egui::Id::unique("codefind")).hint_text(t!("Найти в тексте")).desired_width(180.0));
             if std::mem::take(&mut self.focus_search) {
@@ -457,7 +496,7 @@ impl Editor {
         }
         self.check_doc(i, &ctx);
         if !self.code.docs[i].diags.is_empty() || !self.code.out.is_empty() {
-            egui::Panel::bottom("diags").resizable(true).default_size(120.0).show(ui, |ui| {
+            egui::Panel::bottom("diags").resizable(true).default_size(120.0).min_size(24.0).max_size(side(ui.available_height(), 120.0)).show(ui, |ui| {
                 let d = &mut self.code.docs[i];
                 egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                     for m in &d.diags {

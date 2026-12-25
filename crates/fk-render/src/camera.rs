@@ -93,6 +93,26 @@ impl Camera {
         }
         self.distance = new.max(NEAR);
     }
+    /// Ближе к точке или дальше от неё: она остаётся на своём месте в кадре. Вплотную камера проходит сквозь неё.
+    pub fn dolly_to(&mut self, p: [f32; 3], by: f32) {
+        let k = (-by).exp();
+        let (r, u, f) = self.axes();
+        if self.fov <= 0.0 {
+            let v: [f32; 3] = std::array::from_fn(|i| p[i] - self.target[i]);
+            let (x, y) = (dot(v, r) * (1.0 - k), dot(v, u) * (1.0 - k));
+            self.target = std::array::from_fn(|i| self.target[i] + r[i] * x + u[i] * y);
+            self.distance = (self.distance * k).clamp(48.0, 120_000.0);
+            return;
+        }
+        let e = self.eye();
+        let v: [f32; 3] = std::array::from_fn(|i| p[i] - e[i]);
+        let far = dot(v, v).sqrt().max(1e-3);
+        // Шаг не становится нулевым у самой стены.
+        let step = if by > 0.0 { (far * (1.0 - k)).max(by * 40.0) } else { (far.max(48.0) * (1.0 - k)).max(far - 120_000.0) };
+        let e: [f32; 3] = std::array::from_fn(|i| e[i] + v[i] / far * step);
+        self.distance = (self.distance - step * dot(v, f) / far).clamp(48.0, 120_000.0);
+        self.target = std::array::from_fn(|i| e[i] + f[i] * self.distance);
+    }
     /// Сдвиг в долях высоты кадра: точка под указателем остаётся под ним.
     pub fn pan(&mut self, x: f32, y: f32) {
         let k = self.span();
@@ -215,6 +235,24 @@ mod tests {
         let o = at(c.target);
         assert!(o[0].abs() < 1e-5 && o[1].abs() < 1e-5 && (0.0..1.0).contains(&o[2]), "{o:?}");
         assert!(at([11.0, -5.0, 3.0])[0] > 0.0 && at([10.0, -5.0, 4.0])[1] > 0.0 && at([10.0, 0.0, 3.0])[2] > o[2]);
+    }
+    #[test]
+    fn wheel_moves_to_the_point_under_the_cursor() {
+        for fov in [1.0, 0.0] {
+            let mut c = Camera { fov, ..Camera::world([100.0, 50.0, 0.0], 800.0) };
+            let p = [-120.0, 260.0, 40.0];
+            let was = c.project(p, 1.5).unwrap().0;
+            for by in [0.3, 0.5, -0.4, 0.2] {
+                c.dolly_to(p, by);
+                let now = c.project(p, 1.5).unwrap().0;
+                assert!((0..2).all(|i| (now[i] - was[i]).abs() < 1e-3), "{fov}: {now:?} вместо {was:?}");
+            }
+            assert!(c.distance < 800.0);
+        }
+        // Сквозь стену камера проходит, а не застревает перед ней.
+        let mut c = Camera { yaw: 0.0, pitch: 0.0, ..Camera::world([0.0, 0.0, 0.0], 100.0) };
+        for _ in 0..40 { let e = c.eye(); if e[1] < 0.0 { c.dolly_to([0.0; 3], 0.2) } }
+        assert!(c.eye()[1] >= 0.0);
     }
     #[test]
     fn camera_flies_around_the_chosen_point() {

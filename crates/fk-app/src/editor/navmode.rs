@@ -416,10 +416,13 @@ impl Editor {
 
     pub(super) fn nav_bar(&mut self, ui: &mut Ui) {
         let act = std::cell::Cell::new(None);
+        let keys = self.bound();
+        // Подсказка с клавишей, если она у команды есть.
+        let tip = |t: &str, c: Cmd| match (keys.text(c), t) { (k, "") => k, (k, t) if k.is_empty() => t.to_string(), (k, t) => format!("{t} ({k})") };
         let n = &mut self.world.nav;
         ui.horizontal_wrapped(|ui| {
-            for (p, t, k) in [(Part::Vertex, t!("Точки"), "V"), (Part::Edge, t!("Стороны"), "G"), (Part::Face, t!("Треугольники"), "T")] {
-                if ui.selectable_label(n.part == p, t).on_hover_text(k).clicked() {
+            for (p, t, k) in [(Part::Vertex, t!("Точки"), Cmd::NavPoints), (Part::Edge, t!("Стороны"), Cmd::NavEdges), (Part::Face, t!("Треугольники"), Cmd::NavFaces)] {
+                if ui.selectable_label(n.part == p, t).on_hover_text(keys.text(k)).clicked() {
                     n.set_part(p);
                 }
             }
@@ -433,16 +436,16 @@ impl Editor {
             };
             match n.part {
                 Part::Vertex => {
-                    b(ui, dots == 3 || dots == 4, t!("Создать"), t!("Треугольник из трёх точек, четырёхугольник из четырёх (A)"), NavDo::Create);
-                    b(ui, dots > 1, t!("Слить"), t!("Слить точки в одну (Q)"), NavDo::Weld);
-                    b(ui, dots > 0, t!("На пол"), t!("Опустить точки на поверхность (F)"), NavDo::Drop);
+                    b(ui, dots == 3 || dots == 4, t!("Создать"), &tip(t!("Треугольник из трёх точек, четырёхугольник из четырёх"), Cmd::NavCreate), NavDo::Create);
+                    b(ui, dots > 1, t!("Слить"), &tip(t!("Слить точки в одну"), Cmd::NavWeld), NavDo::Weld);
+                    b(ui, dots > 0, t!("На пол"), &tip(t!("Опустить точки на поверхность"), Cmd::NavDrop), NavDo::Drop);
                 }
                 Part::Edge => {
                     let e = n.edges.len();
-                    b(ui, e == 1, t!("Повернуть"), t!("Провести диагональ между другими углами (S)"), NavDo::Flip);
-                    b(ui, e == 1, t!("Разрезать"), t!("Новая точка посередине стороны (X)"), NavDo::Split);
-                    b(ui, e == 2, t!("Переход"), t!("Связать две стороны: NPC пройдёт из одной в другую (P)"), NavDo::Portal(false));
-                    b(ui, e == 2, t!("Спрыгивание"), t!("С верхней стороны на нижнюю (Shift+P)"), NavDo::Portal(true));
+                    b(ui, e == 1, t!("Повернуть"), &tip(t!("Провести диагональ между другими углами"), Cmd::NavFlip), NavDo::Flip);
+                    b(ui, e == 1, t!("Разрезать"), &tip(t!("Новая точка посередине стороны"), Cmd::NavSplit), NavDo::Split);
+                    b(ui, e == 2, t!("Переход"), &tip(t!("Связать две стороны: NPC пройдёт из одной в другую"), Cmd::NavPrefer), NavDo::Portal(false));
+                    b(ui, e == 2, t!("Спрыгивание"), &tip(t!("С верхней стороны на нижнюю"), Cmd::NavJump), NavDo::Portal(true));
                     b(ui, e > 0, t!("Убрать переходы"), t!("Отвязать выбранные стороны"), NavDo::Unlink);
                     ui.add_enabled_ui(e > 0, |ui| ui.menu_button(t!("Укрытие"), |ui| {
                         for (h, t) in [(0, t!("нет")), (2, t!("обрыв")), (4, t!("64: присев")), (6, "96"), (8, t!("128: стоя")), (12, "192"), (15, t!("240 и выше"))] {
@@ -453,28 +456,28 @@ impl Editor {
                     }).response.on_hover_text(t!("Высота стены вдоль стороны в единицах игры")));
                 }
                 Part::Face => {
-                    b(ui, faces, t!("Вода"), t!("Треугольник под водой (O)"), NavDo::Flag(flag::WATER));
-                    b(ui, faces, t!("Предпочтительный"), t!("NPC выбирают такие треугольники охотнее (P)"), NavDo::Flag(flag::PREFERRED));
+                    b(ui, faces, t!("Вода"), &tip(t!("Треугольник под водой"), Cmd::NavWater), NavDo::Flag(flag::WATER));
+                    b(ui, faces, t!("Предпочтительный"), &tip(t!("NPC выбирают такие треугольники охотнее"), Cmd::NavPrefer), NavDo::Flag(flag::PREFERRED));
                     b(ui, faces, t!("Без крупных"), t!("Крупные существа сюда не заходят"), NavDo::Flag(flag::NO_LARGE));
-                    b(ui, faces, t!("Связанные"), t!("Выбрать всё, куда отсюда можно дойти (F)"), NavDo::Flood);
-                    b(ui, faces, t!("Остальные"), t!("Выбрать всё, что с этим не связано (I)"), NavDo::Inverse);
+                    b(ui, faces, t!("Связанные"), &tip(t!("Выбрать всё, куда отсюда можно дойти"), Cmd::NavDrop), NavDo::Flood);
+                    b(ui, faces, t!("Остальные"), &tip(t!("Выбрать всё, что с этим не связано"), Cmd::NavInverse), NavDo::Inverse);
                 }
             }
-            b(ui, n.any(), t!("Удалить"), t!("R или Del"), NavDo::Delete);
+            b(ui, n.any(), t!("Удалить"), &tip("", Cmd::NavDelete), NavDo::Delete);
             ui.separator();
-            b(ui, true, t!("Связать границы и двери"), t!("Сшить навмеш с соседними ячейками, связать двери, отделить несвязанные куски (Finalize, Ctrl+1)"), NavDo::Finalize);
-            b(ui, true, t!("Проверить навмеш"), "Ctrl+F", NavDo::Check);
+            b(ui, true, t!("Связать границы и двери"), &tip(t!("Сшить навмеш с соседними ячейками, связать двери, отделить несвязанные куски (в CK это Finalize)"), Cmd::NavJoin), NavDo::Finalize);
+            b(ui, true, t!("Проверить навмеш"), &tip("", Cmd::NavCheck), NavDo::Check);
             ui.menu_button(t!("Вид"), |ui| {
                 for (l, t) in [(0, t!("За предметами")), (1, t!("Сквозь предметы")), (2, t!("Только навмеш"))] {
                     ui.radio_value(&mut n.look, l, t);
                 }
                 ui.separator();
-                if ui.checkbox(&mut n.here, t!("Только средняя ячейка")).on_hover_text("N").changed() {
+                if ui.checkbox(&mut n.here, t!("Только средняя ячейка")).on_hover_text(tip("", Cmd::NavHere)).changed() {
                     n.stamp = None;
                 }
-                if ui.button(t!("Спрятать навмеш выбранного")).on_hover_text("H").clicked() { act.set(Some(NavDo::HideNet)) }
-                if ui.button(t!("Показать спрятанные")).on_hover_text("Ctrl+H").clicked() { act.set(Some(NavDo::ShowNets)) }
-            }).response.on_hover_text(t!("W — следующий вид"));
+                if ui.button(t!("Спрятать навмеш выбранного")).on_hover_text(tip("", Cmd::NavHide)).clicked() { act.set(Some(NavDo::HideNet)) }
+                if ui.button(t!("Показать спрятанные")).on_hover_text(tip("", Cmd::NavShow)).clicked() { act.set(Some(NavDo::ShowNets)) }
+            }).response.on_hover_text(tip(t!("Следующий вид"), Cmd::NavLook));
             let t: usize = n.nets.iter().map(|n| n.d.faces.len()).sum();
             ui.weak(tf!("навмешей: {}, треугольников: {t}", n.nets.len()));
             let bad = n.bad.iter().filter(|b| b.1.kind != Kind::Parts).count();
@@ -579,7 +582,7 @@ impl Editor {
                 Some(Hit::Face(k, f)) => if !n.faces.remove(&(k, f)) { n.faces.insert((k, f)); },
                 None => {}
             }
-        } else if r.secondary_clicked() {
+        } else if w.right_click(r) {
             // Новая точка встаёт на поверхность под указателем, а в пустоте — на высоту камеры.
             let p = w.surface(m, aspect).map(|s| s.0).or_else(|| tools::on_plane(&c, aspect, m, c.target, [0.0, 0.0, 1.0]));
             let Some(p) = p else { return };
@@ -865,32 +868,34 @@ impl Editor {
 
     pub(super) fn nav_keys(&mut self, ui: &mut Ui) {
         let hit = |m: Modifiers, k: K| ui.input_mut(|i| i.consume_key(m, k));
-        let (n, s, c) = (Modifiers::NONE, Modifiers::SHIFT, Modifiers::COMMAND);
+        let keys = self.bound();
+        let ctx = ui.ctx().clone();
+        let on = |c: Cmd| keys.hit(&ctx, c);
         let m = &mut self.world.nav;
         let mut act = None;
-        if hit(c, K::E) { self.world.tool = Tool::Objects; return }
-        if hit(c, K::Num1) { act = Some(NavDo::Finalize) }
-        if hit(c, K::Num2) { let r = self.nav_covers(); self.done(r, |_| None); return }
-        if hit(c, K::F) { act = Some(NavDo::Check) }
-        if hit(c, K::H) { act = Some(NavDo::ShowNets) }
-        if hit(s, K::C) { m.look = if m.look == 2 { 0 } else { 2 } }
-        if hit(s, K::P) { act = Some(NavDo::Portal(true)) }
-        if hit(n, K::V) { m.set_part(Part::Vertex) }
-        if hit(n, K::G) { m.set_part(Part::Edge) }
-        if hit(n, K::T) { m.set_part(Part::Face) }
-        if hit(n, K::W) { m.look = (m.look + 1) % 3 }
-        if hit(n, K::N) { m.here ^= true; m.stamp = None }
-        if hit(n, K::D) || hit(n, K::Escape) { m.clear() }
-        if hit(n, K::A) { act = Some(NavDo::Create) }
-        if hit(n, K::Q) { act = Some(NavDo::Weld) }
-        if hit(n, K::S) { act = Some(NavDo::Flip) }
-        if (hit(n, K::R) || hit(n, K::Delete)) && m.any() { act = Some(NavDo::Delete) }
-        if hit(n, K::F) { act = Some(if m.part == Part::Face { NavDo::Flood } else { NavDo::Drop }) }
-        if hit(n, K::I) { act = Some(NavDo::Inverse) }
-        if hit(n, K::H) { act = Some(NavDo::HideNet) }
-        if hit(n, K::P) { act = Some(if m.part == Part::Edge { NavDo::Portal(false) } else { NavDo::Flag(flag::PREFERRED) }) }
-        if hit(n, K::O) { act = Some(NavDo::Flag(flag::WATER)) }
-        if hit(n, K::X) && m.part == Part::Edge && m.drag.is_none() { act = Some(NavDo::Split) }
+        if on(Cmd::Nav) { self.world.tool = Tool::Objects; return }
+        if on(Cmd::NavJoin) { act = Some(NavDo::Finalize) }
+        if on(Cmd::NavCovers) { let r = self.nav_covers(); self.done(r, |_| None); return }
+        if on(Cmd::NavCheck) { act = Some(NavDo::Check) }
+        if on(Cmd::NavShow) { act = Some(NavDo::ShowNets) }
+        if on(Cmd::NavBare) { m.look = if m.look == 2 { 0 } else { 2 } }
+        if on(Cmd::NavJump) { act = Some(NavDo::Portal(true)) }
+        if on(Cmd::NavPoints) { m.set_part(Part::Vertex) }
+        if on(Cmd::NavEdges) { m.set_part(Part::Edge) }
+        if on(Cmd::NavFaces) { m.set_part(Part::Face) }
+        if on(Cmd::NavLook) { m.look = (m.look + 1) % 3 }
+        if on(Cmd::NavHere) { m.here ^= true; m.stamp = None }
+        if on(Cmd::NavClear) || hit(Modifiers::NONE, K::Escape) { m.clear() }
+        if on(Cmd::NavCreate) { act = Some(NavDo::Create) }
+        if on(Cmd::NavWeld) { act = Some(NavDo::Weld) }
+        if on(Cmd::NavFlip) { act = Some(NavDo::Flip) }
+        if on(Cmd::NavDelete) && m.any() { act = Some(NavDo::Delete) }
+        if on(Cmd::NavDrop) { act = Some(if m.part == Part::Face { NavDo::Flood } else { NavDo::Drop }) }
+        if on(Cmd::NavInverse) { act = Some(NavDo::Inverse) }
+        if on(Cmd::NavHide) { act = Some(NavDo::HideNet) }
+        if on(Cmd::NavPrefer) { act = Some(if m.part == Part::Edge { NavDo::Portal(false) } else { NavDo::Flag(flag::PREFERRED) }) }
+        if on(Cmd::NavWater) { act = Some(NavDo::Flag(flag::WATER)) }
+        if on(Cmd::NavSplit) && m.part == Part::Edge && m.drag.is_none() { act = Some(NavDo::Split) }
         if let Some(a) = act {
             self.nav_do(a);
         }

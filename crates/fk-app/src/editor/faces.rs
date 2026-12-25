@@ -2,12 +2,13 @@
 use super::*;
 use crate::jobs::{Job, Poll};
 use fk_core::face::{self, Face};
-use fk_core::{log, plugin::write_atomic};
+use fk_core::log;
 use fk_model::assets::Assets;
-use fk_model::facegen::{apart, pack, Shop};
+use fk_model::facegen::{apart, Shop};
+use fk_model::making::{stamp, write_face, Course};
 use rayon::prelude::*;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -24,11 +25,6 @@ pub struct Row {
     pub face: Face,
     pub state: State,
     pub notes: Vec<String>,
-}
-#[derive(Default)]
-struct Course {
-    done: AtomicUsize,
-    stop: AtomicBool,
 }
 type Made = Vec<(Key, Result<Vec<String>, String>)>;
 #[derive(Default)]
@@ -62,23 +58,6 @@ fn look(s: &Session, data: &Path, plugins: &[String]) -> Vec<Row> {
         Row { key, name: s.describe(key), face, state, notes }
     }).collect()
 }
-/// Записать голову и окраску. Прежние файлы сначала копируются.
-fn write(data: &Path, spare: &Path, time: &str, f: &Face, shop: &Shop) -> anyhow::Result<Vec<String>> {
-    let b = shop.head(f)?;
-    let (dots, more) = shop.skin(f);
-    for (path, kind, body) in [(f.model(), "facegeom", b.nif), (f.tint(), "facetint", pack(dots))] {
-        let to = path.split('\\').fold(data.to_path_buf(), |p, x| env::subdir(&p, x));
-        if to.is_file() {
-            std::fs::create_dir_all(spare)?;
-            // В имени копии — чьё это лицо: одинаковые номера бывают у разных плагинов.
-            std::fs::copy(&to, spare.join(format!("{kind}~{}~{}.{time}.bak", f.plugin, path.rsplit_once('\\').unwrap().1)))?;
-        }
-        std::fs::create_dir_all(to.parent().unwrap())?;
-        write_atomic(&to, &body)?;
-    }
-    Ok(b.notes.into_iter().chain(more).collect())
-}
-
 impl Editor {
     fn plugin_names(&self) -> Vec<String> {
         self.s.base.plugins.iter().map(|p| p.name.clone()).collect()
@@ -106,10 +85,10 @@ impl Editor {
         self.faces.making = Some((n, course, Job::spawn(&self.work.ctx, move || {
             let a = Assets::open(&data, &names);
             let shop = Shop::new(&a);
-            let time = env::utc_stamp(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()));
+            let time = stamp();
             let spare = env::config_dir().join("backups");
             list.into_par_iter().filter(|_| !mine.stop.load(Ordering::Relaxed)).map(|(k, f)| {
-                let r = write(&data, &spare, &time, &f, &shop).map_err(|e| format!("{e:#}"));
+                let r = write_face(&data, &spare, &time, &f, &shop).map_err(|e| format!("{e:#}"));
                 mine.done.fetch_add(1, Ordering::Relaxed);
                 (k, r)
             }).collect()

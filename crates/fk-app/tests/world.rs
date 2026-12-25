@@ -14,6 +14,10 @@ use std::sync::{Arc, Mutex};
 type H = Harness<'static, fk_app::App>;
 
 /// Вместо видеокарты: у каждой модели форма ящика, кадр одного цвета.
+#[path = "../../fk-model/tests/common/mod.rs"]
+#[allow(dead_code)]
+mod head;
+
 struct Fake {
     shapes: Shapes,
     stage: Option<Arc<Stage>>,
@@ -92,6 +96,11 @@ impl T {
         let v = seen.clone();
         e.world.set_prefs(&Default::default());
         e.s.rules = Default::default();
+        e.keymap = Default::default();
+        // Папка настроек у проверок общая: слои соседней сюда попасть не должны.
+        e.world.layers_of = Some("Ui.esp".into());
+        // Прежние проверки — про управление как в CK; у современного свои.
+        e.world.handling = fk_app::drive::Handling { style: fk_app::drive::Style::Ck, keys: fk_app::drive::Style::Ck, asked: true, ..Default::default() };
         e.world.start = Some(Box::new(move |shapes| Ok(Box::new(Fake { shapes, stage: None, seen: v }))));
         let mut app = fk_app::App::new(Some(dir.path().display().to_string()), None, None);
         app.screen = Screen::Edit(Box::new(e));
@@ -346,12 +355,14 @@ fn copies_deletes_and_switches_follow_the_keys() {
     assert_ne!(t.ed().world.picked, [k], "скрытое не выбирается: под ним второй ящик");
     t.key(Modifiers::ALT, K::Num1);
     assert!(t.ed().world.hidden.is_empty());
+    // Сначала свет ровный, как в CK: он показывает собственные цвета текстур. Свет ячейки включает A.
+    assert!(!t.ed().world.lit && t.seen.lock().unwrap().last().is_some_and(|v| v.even));
     // Переключатели доходят до того, кто рисует.
     for k in [K::A, K::M, K::F4, K::Num7] {
         t.key(Modifiers::NONE, k);
     }
     t.key(Modifiers::SHIFT, K::W);
-    t.wait("кадр с переключателями", |t| t.seen.lock().unwrap().last().is_some_and(|v| v.bright && v.collisions && v.wire && !v.water && v.classes >> fk_core::stage::Class::Marker as u32 & 1 == 0));
+    t.wait("кадр с переключателями", |t| t.seen.lock().unwrap().last().is_some_and(|v| !v.even && v.collisions && v.wire && !v.water && v.classes >> fk_core::stage::Class::Marker as u32 & 1 == 0));
     t.h.get_by_label("Показать").click();
     t.steps(3);
     t.h.get_by_label("Изнанка стен").click();
@@ -1030,4 +1041,474 @@ fn region_objects_are_listed_previewed_and_planted() {
     assert!(second.iter().any(|p| p.key == moved) && first.iter().skip(1).all(|p| !second.iter().any(|q| q.key == p.key && q.spot == p.spot)));
     t.ed().s.undo();
     assert_eq!(refs(&mut t).len(), first.len(), "замена — один шаг");
+}
+
+/// Современное управление: камера, у которой известны место и направление.
+fn modern() -> (T, Pos2) {
+    let mut t = T::opened();
+    t.ed().world.handling = fk_app::drive::Handling { asked: true, smooth: false, ..Default::default() };
+    let c = t.ed().world.cam.as_mut().unwrap();
+    (c.target, c.distance, c.yaw, c.pitch) = ([0.0, 0.0, 60.0], 400.0, 0.0, 0.0);
+    t.steps(3);
+    let p = t.canvas().center() + vec2(0.0, -120.0);
+    (t, p)
+}
+fn eye(t: &mut T) -> [f32; 3] {
+    t.ed().world.cam.unwrap().eye()
+}
+
+#[test]
+fn right_button_flies_and_keys_belong_to_the_camera() {
+    let (mut t, p) = modern();
+    let lit = t.ed().world.lit;
+    let gizmo = t.ed().world.gizmo;
+    let from = eye(&mut t);
+    t.h.event(egui::Event::PointerMoved(p));
+    t.steps(1);
+    t.button(p, PointerButton::Secondary, true, Modifiers::NONE);
+    t.h.key_down(K::W);
+    t.steps(20);
+    // Камера смотрит вдоль Y и летит туда же; скорость в комнате 450 единиц в секунду, шаг теста 0,02 с.
+    let at = eye(&mut t);
+    assert!((at[0] - from[0]).abs() < 0.1 && (at[2] - from[2]).abs() < 0.1 && (100.0..260.0).contains(&(at[1] - from[1])), "{from:?} → {at:?}");
+    assert!(t.h.query_by_label_contains("WASD").is_some());
+    t.h.key_up(K::W);
+    // A — влево, E — вверх. Свет, ручки и вид от этих клавиш не меняются, Ctrl+S не сохраняет.
+    for k in [K::A, K::E] { t.h.key_down(k); }
+    t.steps(10);
+    for k in [K::A, K::E] { t.h.key_up(k); }
+    t.h.key_press_modifiers(Modifiers::COMMAND, K::S);
+    t.steps(2);
+    let b = eye(&mut t);
+    assert!(b[0] < at[0] - 30.0 && b[2] > at[2] + 30.0, "{at:?} → {b:?}");
+    assert_eq!((t.ed().world.lit, t.ed().world.gizmo), (lit, gizmo));
+    assert!(t.ed().s.dirty(), "Ctrl+S в полёте не должен сохранять");
+    // Мышь поворачивает взгляд вокруг глаза, а не вокруг точки впереди.
+    let still = eye(&mut t);
+    for i in 1..=5 { t.h.event(egui::Event::PointerMoved(p + vec2(i as f32 * 20.0, 0.0))); t.steps(1); }
+    let c = t.ed().world.cam.unwrap();
+    assert!(c.yaw > 0.2, "{}", c.yaw);
+    let e = c.eye();
+    assert!((0..3).all(|i| (e[i] - still[i]).abs() < 0.5), "{still:?} → {e:?}");
+    t.button(p + vec2(100.0, 0.0), PointerButton::Secondary, false, Modifiers::NONE);
+    t.steps(3);
+    assert!(t.h.query_by_label("Показать всё скрытое").is_none(), "конец полёта — не щелчок");
+    // На земле клавиши снова обычные.
+    t.key(Modifiers::NONE, K::A);
+    assert_ne!(t.ed().world.lit, lit);
+    let stop = eye(&mut t);
+    t.h.key_down(K::W);
+    t.steps(5);
+    t.h.key_up(K::W);
+    t.steps(1);
+    assert_eq!(eye(&mut t), stop, "без правой кнопки WASD не летает");
+}
+
+#[test]
+fn wheel_sets_the_speed_in_flight() {
+    let (mut t, p) = modern();
+    let mut go = |wheel: f32| {
+        t.ed().world.drive = Default::default();
+        t.h.event(egui::Event::PointerMoved(p));
+        t.steps(1);
+        t.button(p, PointerButton::Secondary, true, Modifiers::NONE);
+        t.h.key_down(K::W);
+        t.steps(2);
+        if wheel != 0.0 {
+            t.h.event(egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, wheel), source: egui::MouseWheelSource::Wheel, modifiers: Modifiers::NONE, phase: egui::TouchPhase::Move });
+            t.steps(20);
+        }
+        let from = eye(&mut t);
+        t.steps(10);
+        let to = eye(&mut t);
+        t.h.key_up(K::W);
+        t.button(p, PointerButton::Secondary, false, Modifiers::NONE);
+        t.steps(2);
+        to[1] - from[1]
+    };
+    let (usual, fast, slow) = (go(0.0), go(200.0), go(-200.0));
+    assert!(fast > usual * 2.0 && slow < usual * 0.5 && slow > 0.0, "{slow} {usual} {fast}");
+}
+
+#[test]
+fn right_click_still_opens_the_menu_and_alt_orbits() {
+    let (mut t, p) = modern();
+    t.click(p, PointerButton::Secondary, 1);
+    assert!(t.h.query_by_label_contains("Показать всё скрытое").is_some());
+    t.key(Modifiers::NONE, K::Escape);
+    t.steps(3);
+    // Облёт выбранного: расстояние до него не меняется.
+    let c = t.crates()[0];
+    t.ed().world.picked = vec![c];
+    let at = t.pos(c);
+    let far = |e: [f32; 3]| (0..3).map(|i| (e[i] - at[i]).powi(2)).sum::<f32>().sqrt();
+    let was = eye(&mut t);
+    t.h.event(egui::Event::PointerMoved(p));
+    t.h.event(egui::Event::ModifiersChanged(Modifiers::ALT));
+    t.steps(1);
+    t.button(p, PointerButton::Primary, true, Modifiers::ALT);
+    for i in 1..=6 { t.h.event(egui::Event::PointerMoved(p + vec2(i as f32 * 25.0, i as f32 * 6.0))); t.steps(1); }
+    t.button(p + vec2(150.0, 36.0), PointerButton::Primary, false, Modifiers::ALT);
+    t.h.event(egui::Event::ModifiersChanged(Modifiers::NONE));
+    t.steps(2);
+    let now = eye(&mut t);
+    assert!((far(now) - far(was)).abs() < 1.0 && (now[0] - was[0]).abs() > 50.0, "{was:?} → {now:?}");
+    assert_eq!((t.ed().world.picked.clone(), t.pos(c)), (vec![c], at), "облёт ничего не выбирает и не двигает");
+}
+
+#[test]
+fn modern_keys_choose_gizmos_and_find_the_selection() {
+    let (mut t, p) = modern();
+    t.h.event(egui::Event::PointerMoved(p));
+    for (k, g) in [(K::W, fk_app::Gizmo::Move), (K::E, fk_app::Gizmo::Turn), (K::R, fk_app::Gizmo::Scale)] {
+        t.key(Modifiers::NONE, k);
+        assert_eq!(t.ed().world.gizmo, g);
+    }
+    let c = t.crates()[1];
+    t.ed().world.picked = vec![c];
+    let at = t.pos(c);
+    t.key(Modifiers::NONE, K::F);
+    let to = t.ed().world.cam.unwrap().target;
+    assert!((0..3).all(|i| (to[i] - at[i]).abs() < 2.0), "{to:?} вместо {at:?}");
+    assert_eq!(t.pos(c), at, "F ничего не роняет");
+}
+
+#[test]
+fn the_first_question_is_asked_once_and_kept() {
+    let mut t = T::opened();
+    t.ed().world.handling = Default::default();
+    t.steps(3);
+    t.h.get_by_label("Как в Creation Kit").click();
+    t.steps(3);
+    let h = t.ed().world.handling.clone();
+    assert!(h.asked && !h.modern() && t.h.query_by_label("Как управлять камерой?").is_none());
+    // В настройках то же самое и остальные числа.
+    t.h.get_by_label("Правка").click();
+    t.steps(2);
+    t.h.get_by_label_contains("Настройки").click();
+    t.steps(3);
+    t.h.get_by_label("Современная").click();
+    t.steps(3);
+    assert!(t.ed().world.handling.modern());
+    assert!(t.h.query_all_by_label("Скорость полёта").count() > 0 && t.h.query_by_label("Вертикаль наоборот").is_some());
+}
+
+#[test]
+fn hiding_the_window_in_flight_gives_the_keys_back() {
+    let (mut t, p) = modern();
+    t.h.event(egui::Event::PointerMoved(p));
+    t.steps(1);
+    t.button(p, PointerButton::Secondary, true, Modifiers::NONE);
+    t.h.key_down(K::W);
+    t.steps(3);
+    t.h.key_up(K::W);
+    // Пока камера летит, справка по F1 не открывается; без картинки мира клавиши снова у программы.
+    t.key(Modifiers::NONE, K::F1);
+    assert_eq!(t.h.query_all_by_label("Как это работает").count(), 0);
+    t.ed().world.area = None;
+    t.steps(4);
+    t.key(Modifiers::NONE, K::F1);
+    assert!(t.h.query_all_by_label("Как это работает").count() > 0, "клавиши остались у камеры");
+}
+
+/// «Действия над выбранными»: клавиша, выбор действия, цель щелчком в окне, одна отмена на всех.
+#[test]
+fn a_batch_action_reaches_all_selected() {
+    use fk_app::deeds::Deed;
+    use fk_core::batch::{Mark, Slot};
+    let mut t = T::opened();
+    let v = t.crates();
+    let (trigger, room) = (t.ed().s.resolve("BareTrigger").unwrap(), t.room);
+    let post = t.ed().s.place(trigger, Site::Cell(room), Spot { pos: [0.0, 150.0, 0.0], ..Default::default() }).unwrap();
+    t.sync();
+    let c = t.canvas().center();
+    t.h.event(egui::Event::PointerMoved(c));
+    t.ed().world.picked = vec![v[0], v[1], post];
+    t.steps(2);
+    t.key(Modifiers::NONE, K::Minus);
+    assert!(t.h.query_by_label("Выбрано объектов: 3").is_some());
+    // Пока цели нет, выполнять нечего.
+    assert_eq!(t.ed().deeds.as_ref().unwrap().batch(false), None);
+    t.h.get_by_label("Последний выбранный").click();
+    t.steps(2);
+    let was = t.ed().s.revision;
+    t.h.get_by_label("Выполнить").click();
+    t.wait("действие", |t| t.ed().s.revision != was && !t.ed().busy());
+    t.steps(2);
+    let on = |t: &mut T, k| t.ed().s.placed(k).unwrap().enable.map(|e| e.0);
+    assert_eq!((on(&mut t, v[0]), on(&mut t, v[1]), on(&mut t, post)), (Some(post), Some(post), None));
+    assert!(t.ed().msg.as_ref().unwrap().0.contains("пропущено: 1"), "{:?}", t.ed().msg.as_ref().map(|m| &m.0));
+    t.ed().s.undo();
+    assert_eq!((on(&mut t, v[0]), on(&mut t, v[1])), (None, None));
+
+    // Цель указывается щелчком в окне мира.
+    t.sync();
+    t.ed().deeds.as_mut().unwrap().to = None;
+    t.steps(2);
+    t.h.get_by_label("не выбран").click();
+    t.steps(3);
+    t.h.get_by_label("Указать в окне мира").click();
+    t.steps(3);
+    t.sync();
+    let p = t.on([60.0, 0.0, 32.0]);
+    t.click(p, PointerButton::Primary, 1);
+    assert_eq!(t.ed().deeds.as_ref().unwrap().to, Some(v[1]));
+    assert_eq!(t.ed().world.picked.len(), 3, "выбор не сбился");
+
+    // У каждого действия окно рисуется, и у всех полей есть имена.
+    for d in Deed::ALL {
+        t.ed().deeds.as_mut().unwrap().what = d;
+        t.steps(2);
+    }
+    t.ed().deeds.as_mut().unwrap().what = Deed::Mark(Mark::Off);
+    t.steps(2);
+    let was = t.ed().s.revision;
+    t.h.get_by_label("Выполнить").click();
+    t.wait("флаг", |t| t.ed().s.revision != was && !t.ed().busy());
+    assert!([v[0], v[1], post].iter().all(|k| t.ed().s.placed(*k).unwrap().flags >> 11 & 1 == 1));
+    // Запись вместо объекта берётся из списка подходящих.
+    t.ed().deeds.as_mut().unwrap().what = Deed::Field(Slot::Owner);
+    t.ed().deeds.as_mut().unwrap().to = None;
+    t.steps(2);
+    t.h.get_by_label("не выбран").click();
+    t.steps(2);
+    assert_eq!(t.ed().picker.as_ref().unwrap().sigs, vec![*b"NPC_", *b"FACT"]);
+}
+
+/// Поиск и замена во всей игре: список догоняет строку, щелчок открывает чужую ячейку, замена — одной отменой.
+#[test]
+fn objects_are_found_and_replaced_everywhere() {
+    use fk_app::hunt::Scope;
+    // «Найдено» есть и у таблицы записей, поэтому считаются строки списка.
+    use egui_kittest::kittest::NodeT;
+    let rows = |t: &T, q: &str| t.h.query_all_by_label_contains(q).filter(|n| n.accesskit_node().role() == egui::accesskit::Role::Button).count();
+    let mut t = T::opened();
+    let (other, c, gate) = (t.ed().s.resolve("OtherRoom").unwrap(), t.crate_, t.ed().s.resolve("Gate").unwrap());
+    let far = t.ed().s.place(c, Site::Cell(other), Spot { pos: [5.0, 6.0, 7.0], ..Default::default() }).unwrap();
+    let floor = t.ed().s.resolve("Floor").unwrap();
+    t.sync();
+    let p = t.canvas().center();
+    t.click(p, PointerButton::Primary, 1);
+    t.key(Modifiers::COMMAND, K::F);
+    t.h.get_by_label("Найти объект").type_text("wood stat");
+    t.steps(2);
+    assert!(rows(&t, "WoodenCrate · ") == 2, "в открытой ячейке два ящика");
+    t.ed().world.find.as_mut().unwrap().scope = Scope::Game;
+    t.wait("поиск во всей игре", |t| rows(t, "WoodenCrate · ") == 3);
+    let id = t.ed().s.form_id(far);
+    t.h.get_by_label_contains(&format!("WoodenCrate · {id}")).click();
+    t.wait("чужая ячейка", |t| t.ed().world.area == Some(fk_core::stage::Area::Inside(other)) && t.ed().world.stage.as_ref().is_some_and(|s| s.thing(far).is_some()));
+    t.steps(3);
+    t.ed().world.find.as_mut().unwrap().with = "Gate".into();
+    t.steps(2);
+    t.h.get_by_label("Заменить все").click();
+    t.wait("замена", |t| t.ed().s.placed(far).unwrap().base == Some(gate) && !t.ed().busy());
+    assert_eq!(t.crates().len(), 0);
+    t.wait("список обновился", |t| rows(t, "WoodenCrate · ") == 0);
+    t.ed().s.undo();
+    assert_eq!((t.crates().len(), t.ed().s.placed(far).unwrap().base), (2, Some(c)));
+    // Повторное открытие спрашивает уже новую строку; по FormID находится одно место.
+    t.ed().world.find.as_mut().unwrap().what = id.clone();
+    t.wait("поиск по номеру", |t| rows(t, "WoodenCrate · ") == 1 && rows(t, "OtherRoom") == 1);
+    assert!(t.ed().s.hunt("floor", None).iter().all(|f| f.base == Some(floor)));
+}
+
+/// Мышь выбирает только разрешённые виды объектов.
+#[test]
+fn the_mouse_skips_what_is_switched_off() {
+    let mut t = T::opened();
+    let v = t.crates();
+    let p = t.on([60.0, 0.0, 32.0]);
+    t.click(p, PointerButton::Primary, 1);
+    assert_eq!(t.ed().world.picked, [v[1]]);
+    t.h.get_by_label("Выбирать").click();
+    t.steps(3);
+    t.h.get_by_label("Только: Двери").click();
+    t.steps(2);
+    t.key(Modifiers::NONE, K::Escape);
+    t.steps(2);
+    t.ed().world.picked.clear();
+    t.click(p, PointerButton::Primary, 1);
+    assert!(t.ed().world.picked.is_empty(), "статика не выбирается");
+    let prefs = t.ed().world.prefs();
+    assert_eq!(prefs.passed, !(1 << fk_core::stage::Class::Door as u32), "настройка запоминается");
+    t.ed().world.passed = 0;
+    t.click(p, PointerButton::Primary, 1);
+    assert_eq!(t.ed().world.picked, [v[1]]);
+}
+
+/// Клавиша меняется нажатием, старая перестаёт работать, занятая отбирается с предупреждением.
+#[test]
+fn keys_are_changed_by_pressing_them() {
+    use fk_app::keys::Cmd;
+    let mut t = T::opened();
+    let p = t.canvas().center();
+    t.h.event(egui::Event::PointerMoved(p));
+    t.key(Modifiers::NONE, K::Q);
+    assert!(t.ed().world.grid_on);
+    t.ed().keymap.open = true;
+    t.steps(3);
+    t.h.get_by_label("Найти команду").focus();
+    t.steps(1);
+    t.h.get_by_label("Найти команду").type_text("шаг по сетке");
+    t.steps(2);
+    t.h.get_by_label("Клавиша: Шаг по сетке").click();
+    t.steps(2);
+    assert_eq!(t.ed().keymap.wait, Some(Cmd::Grid));
+    t.key(Modifiers::NONE, K::Enter);
+    assert_eq!(t.ed().keymap.wait, Some(Cmd::Grid), "Enter занят программой");
+    t.key(Modifiers::NONE, K::G);
+    assert_eq!(t.ed().keymap.wait, None);
+    assert!(t.h.query_by_label_contains("Осталось без клавиши: Свои оси объекта").is_some());
+    t.ed().keymap.open = false;
+    t.steps(2);
+    t.h.event(egui::Event::PointerMoved(p));
+    let local = t.ed().world.local;
+    t.key(Modifiers::NONE, K::Q);
+    assert!(t.ed().world.grid_on, "старая клавиша больше не действует");
+    t.key(Modifiers::NONE, K::G);
+    assert!(!t.ed().world.grid_on && t.ed().world.local == local);
+    let file = std::fs::read_to_string(fk_core::env::config_dir().join("keys.ron")).unwrap();
+    assert!(file.contains("\"Grid\": \"G\"") && file.contains("\"LocalAxes\": \"\""), "{file}");
+    // В навмеше Ctrl+1 связывает края, а не открывает таблицу.
+    t.key(Modifiers::COMMAND, K::E);
+    let was = t.ed().msg.as_ref().map(|m| m.0.clone());
+    t.key(Modifiers::COMMAND, K::Num1);
+    assert!(t.h.query_by_role_and_label(egui::Role::Image, "Окно мира").is_some(), "окно мира осталось на экране");
+    assert_ne!(t.ed().msg.as_ref().map(|m| m.0.clone()), was, "навмеш ответил");
+}
+
+/// Слой прячет и запирает сразу все свои объекты, помнится между запусками и собирает новое.
+#[test]
+fn layers_hide_lock_and_are_remembered() {
+    let mut t = T::opened();
+    let v = t.crates();
+    let p = t.on([60.0, 0.0, 32.0]);
+    t.h.get_by_label("Слои").click();
+    t.steps(2);
+    t.h.get_by_label("Новый слой").click();
+    t.steps(2);
+    t.ed().world.picked = vec![v[1]];
+    t.steps(2);
+    t.h.get_by_label("Выбранное — в слой «Слой 1»").click();
+    t.steps(2);
+    assert_eq!((t.ed().world.layers.of(v[1]), t.ed().world.layers.of(v[0])), (Some(0), None));
+    let thing = |t: &mut T, k| t.ed().world.stage.as_ref().unwrap().thing(k).unwrap().clone();
+    t.h.get_by_label("Виден: Слой 1").click();
+    t.steps(2);
+    let (a, b) = (thing(&mut t, v[0]), thing(&mut t, v[1]));
+    assert!(t.ed().world.shown(&a) && !t.ed().world.shown(&b) && t.ed().world.picked.is_empty(), "спрятанное не остаётся выбранным");
+    t.drawn("слой спрятан на картинке", |x| x.hidden.contains(&v[1]) && !x.hidden.contains(&v[0]));
+    t.h.get_by_label("Виден: Слой 1").click();
+    t.h.get_by_label("Заперт: Слой 1").click();
+    t.steps(2);
+    t.click(p, PointerButton::Primary, 1);
+    assert!(!t.ed().world.picked.contains(&v[1]), "запертое мышь не выбирает, а то, что за ним, — да");
+    // Рамка тоже проходит мимо запертого.
+    let c = t.canvas();
+    t.drag(c.left_top() + vec2(5.0, 5.0), c.right_bottom() - vec2(5.0, 5.0), PointerButton::Primary, None);
+    assert!(t.ed().world.picked.contains(&v[0]) && !t.ed().world.picked.contains(&v[1]));
+    // Новое — в отмеченный слой.
+    t.h.get_by_label("Новое — в слой «Слой 1»").click();
+    t.steps(2);
+    t.ed().world.picked = vec![v[0]];
+    t.h.event(egui::Event::PointerMoved(c.center()));
+    t.key(Modifiers::COMMAND, K::D);
+    let new = t.ed().world.picked[0];
+    assert!(new != v[0] && t.ed().world.layers.of(new) == Some(0));
+    let back = fk_app::layers::Layers::load(&fk_core::env::config_dir(), &t.ed().s);
+    assert_eq!((back.list.clone(), back.members(0), back.current), (t.ed().world.layers.list.clone(), t.ed().world.layers.members(0), Some(0)));
+    t.h.get_by_label("Убрать слой «Слой 1»").click();
+    t.steps(2);
+    assert!(t.ed().world.layers.list.is_empty() && t.ed().world.layers.of(v[1]).is_none() && t.count() == 4, "объекты остались");
+}
+
+/// Два ящика становятся одной моделью и одним объектом, а потом снова двумя на тех же местах.
+#[test]
+fn statics_are_merged_and_taken_apart() {
+    use fk_core::tree::{find, Val};
+    let mut t = T::opened();
+    let meshes = t._dir.path().join("meshes");
+    std::fs::create_dir_all(&meshes).unwrap();
+    std::fs::write(meshes.join("WoodenCrate.nif"), head::slab()).unwrap();
+    let v = t.crates();
+    t.ed().s.move_to(&[(v[1], Spot { pos: [60.0, 40.0, 26.0], rot: [0.0, 0.0, 0.5], scale: 1.0 })]).unwrap();
+    let floor = t.ed().world.stage.as_ref().unwrap().things.iter().find(|x| x.look.name == "Floor").unwrap().at.key;
+    let spots = |t: &mut T| { let v = t.crates(); v.iter().map(|k| t.ed().s.placed(*k).unwrap().spot).collect::<Vec<_>>() };
+    let was = spots(&mut t);
+    t.sync();
+    // У пола модели нет: он останется на месте, и об этом сказано.
+    t.ed().world.picked = vec![v[0], v[1], floor];
+    let c = t.canvas().center();
+    t.click(c + vec2(0.0, 200.0), PointerButton::Secondary, 1);
+    t.ed().world.picked = vec![v[0], v[1], floor];
+    t.steps(2);
+    t.h.get_by_label_contains("Собрать в одну статику…").click();
+    t.wait("модели прочитаны", |t| t.ed().pile.as_ref().is_some_and(|p| p.got.is_some()));
+    t.steps(1);
+    assert!(t.h.query_by_label("Подходит объектов: 2").is_some() && t.h.query_by_label_contains("Не подходит: 1").is_some());
+    t.ed().pile.as_mut().unwrap().name = "TwoCrates".into();
+    t.steps(1);
+    t.h.get_by_label("Собрать модель").click();
+    t.wait("собрано", |t| t.ed().s.resolve("TwoCrates").is_ok() && !t.ed().busy());
+    let base = t.ed().s.resolve("TwoCrates").unwrap();
+    assert_eq!((t.crates().len(), t.count()), (0, 2), "пол и сборка");
+    let one = t.ed().world.picked[0];
+    let p = t.ed().s.placed(one).unwrap();
+    assert_eq!((p.base, p.spot.pos), (Some(base), [0.0, 20.0, 16.0]));
+    let d = t.ed().s.decode_winner(base).unwrap().1;
+    let int = |n: &str| match find(&d.nodes, n).unwrap().val() { Some(Val::Int(i)) => *i, x => panic!("{x:?}") };
+    let Some(Val::Str(model)) = find(&d.nodes, "Model").unwrap().val() else { panic!() };
+    assert_eq!(model, "scol\\Ui.esp\\TwoCrates.nif");
+    // Квадрат 100 на 100 на высоте 10: у первого ящика от −60, у второго он повёрнут.
+    assert!(int("Bounds.X1") <= -60 && int("Bounds.X2") >= 60 && int("Bounds.Z1") == 10 && int("Bounds.Z2") == 20, "{:?}", ["X1", "X2", "Z1", "Z2"].map(|n| int(&format!("Bounds.{n}"))));
+    assert!(meshes.join("scol").join("Ui.esp").join("TwoCrates.nif").is_file());
+    // Отмена возвращает ящики, повтор — сборку.
+    t.ed().s.undo();
+    assert_eq!(spots(&mut t), was);
+    t.ed().s.redo();
+    assert_eq!(t.crates().len(), 0);
+    // Сборку повернули и сдвинули: части встают с учётом этого.
+    t.ed().s.move_to(&[(one, Spot { pos: [100.0, 20.0, 16.0], ..Default::default() })]).unwrap();
+    t.sync();
+    t.click(c + vec2(0.0, 200.0), PointerButton::Secondary, 1);
+    t.ed().world.picked = vec![one];
+    t.steps(2);
+    t.h.get_by_label_contains("Разобрать на части").click();
+    t.wait("разобрано", |t| t.crates().len() == 2 && !t.ed().busy());
+    for (a, b) in spots(&mut t).iter().zip(&was) {
+        assert!((0..3).all(|i| (a.pos[i] - b.pos[i] - [100.0, 0.0, 0.0][i]).abs() < 0.01 && (a.rot[i] - b.rot[i]).abs() < 1e-4), "{a:?} вместо {b:?}");
+    }
+    assert!(t.ed().s.placed(one).is_none() && t.ed().s.exists(base), "статика осталась для других мест");
+}
+
+/// Проверка запускается из меню, таблица сортируется и ищет, строка ведёт к объекту.
+#[test]
+fn checks_run_from_the_menu_and_lead_to_the_place() {
+    use fk_app::checks::Check;
+    let mut t = T::opened();
+    t.ed().start_check(Check::Missing);
+    t.wait("отчёт", |t| t.ed().checks.got.is_some());
+    t.steps(2);
+    let r = t.ed().checks.got.clone().unwrap();
+    assert!(r.lines.len() == 3 && r.lines.iter().any(|l| l.cells[0] == "meshes\\woodencrate.nif"), "{r:?}");
+    assert!(t.h.query_by_label("Строк: 3").is_some());
+    // Двойник: копия на том же месте.
+    let (v, room, c) = (t.crates(), t.room, t.crate_);
+    let at = t.ed().s.placed(v[0]).unwrap().spot;
+    let twin = t.ed().s.place(c, Site::Cell(room), at).unwrap();
+    for c in Check::ALL {
+        t.ed().start_check(c);
+        t.wait("отчёт", |t| !t.ed().checks.busy());
+        t.steps(2);
+        assert!(t.ed().checks.got.is_some(), "{c:?}: {:?}", t.ed().msg.as_ref().map(|m| &m.0));
+    }
+    t.ed().start_check(Check::Cells);
+    t.wait("двойник найден", |t| t.ed().checks.got.is_some());
+    t.steps(2);
+    assert_eq!(t.ed().checks.got.as_ref().unwrap().lines.iter().map(|l| l.key).collect::<Vec<_>>(), [Some(twin)]);
+    let p = t.h.query_all_by_label_contains("двойник объекта").next().unwrap().rect().center();
+    t.click(p, PointerButton::Primary, 1);
+    t.steps(3);
+    t.wait("объект выбран", |t| t.ed().world.picked == [twin]);
 }

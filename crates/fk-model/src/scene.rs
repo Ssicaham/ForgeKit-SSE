@@ -245,7 +245,15 @@ impl Scene {
 
 fn material(nif: &Nif, shader: Ref) -> Option<Material> {
     Some(match nif.get(shader)? {
-        Block::Lighting(p) => Material::Lighting { p: (**p).clone(), textures: if let Some(Block::Textures(t)) = nif.get(p.textures) { t.clone() } else { vec![] } },
+        Block::Lighting(p) => {
+            let textures = if let Some(Block::Textures(t)) = nif.get(p.textures) { t.clone() } else { vec![] };
+            let mut p = (**p).clone();
+            // Материал PBR не ставит признак свечения: о нём говорит сама карта на третьем месте.
+            if p.pbr() && textures.get(2).is_some_and(|t| !t.is_empty()) {
+                p.flags[1] |= 1 << 6;
+            }
+            Material::Lighting { p, textures }
+        }
         Block::Effect(e) => Material::Effect((**e).clone()),
         Block::Sky { texture, kind } => Material::Sky { texture: texture.clone(), kind: *kind },
         Block::Water(f) => Material::Water { look: Default::default(), uv: f >> 8 & 1 != 0 },

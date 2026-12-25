@@ -49,6 +49,22 @@ fn square(flags: u32) -> Vec<(&'static str, W)> {
     ]
 }
 
+/// У материалов PBR светится то, у чего есть карта свечения; остальные признаки читаются как в файле.
+#[test]
+fn pbr_material_glows_by_its_map() {
+    let look = |flags: u32, glow: &str| {
+        let mut b = square(14);
+        b[2].1 = W::default().u32(0).u32(u32::MAX).u32(0).i(-1).u32(0x8240_0301).u32(flags).f(&[0.0, 0.0, 1.0, 1.0]).i(3).f(&[1.0, 1.0, 1.0, 1.0]).u32(3).f(&[1.0, 0.0, 0.04, 1.0, 1.0, 1.0, 1.0, 1.0, 0.25]);
+        b[3].1 = W::default().u32(3).s("textures\\pbr\\a.dds").s("textures\\pbr\\a_n.dds").s(glow);
+        let s = Scene::new(&Nif::read(&nif(100, &b)).unwrap());
+        let Material::Lighting { p, .. } = &s.meshes[0].material else { panic!() };
+        (p.pbr(), p.flags[1], p.glossiness)
+    };
+    assert_eq!(look(0x0080_8021, "textures\\pbr\\a_g.dds"), (true, 0x0080_8061, 0.04));
+    assert_eq!(look(0x0080_8021, ""), (true, 0x0080_8021, 0.04));
+    assert_eq!(look(0x8021, "textures\\a_g.dds"), (false, 0x8021, 0.04));
+}
+
 #[test]
 fn special_edition_shape_is_read() {
     let n = Nif::read(&nif(100, &square(14))).unwrap();
@@ -304,6 +320,10 @@ fn a_mod_is_packed_with_everything_it_needs_and_nothing_else() {
     put("scripts/Stranger.pex", &words(&[]));
     put("source/scripts/MyScript.psc", b"psc");
     put("sound/voice/Mod.esp/FemaleNord/q_t_00000800_1.fuz", b"fuz");
+    // Заготовки рядом с готовым .fuz в архив не идут, а звук без .fuz — идёт.
+    put("sound/voice/Mod.esp/FemaleNord/q_t_00000800_1.wav", b"wav");
+    put("sound/voice/Mod.esp/FemaleNord/q_t_00000800_1.lip", b"lip");
+    put("sound/voice/Mod.esp/FemaleNord/q_t_00000801_1.wav", b"wav");
     put("sound/voice/Other.esp/FemaleNord/q_t_00000800_1.fuz", b"fuz");
     put("meshes/actors/character/facegendata/facegeom/Skyrim.esm/00013BBD.nif", &model);
     put("textures/actors/character/facegendata/facetint/Skyrim.esm/00013BBD.dds", b"dds");
@@ -347,6 +367,7 @@ fn a_mod_is_packed_with_everything_it_needs_and_nothing_else() {
         ("scripts\\myscript.pex", &loose),
         ("seq\\mod.seq", &loose),
         ("sound\\voice\\mod.esp\\femalenord\\q_t_00000800_1.fuz", &loose),
+        ("sound\\voice\\mod.esp\\femalenord\\q_t_00000801_1.wav", &loose),
         ("source\\scripts\\myscript.psc", &loose),
         ("textures\\a.dds", &loose),
         ("textures\\actors\\character\\facegendata\\facetint\\skyrim.esm\\00013bbd.dds", &loose),
@@ -362,7 +383,7 @@ fn a_mod_is_packed_with_everything_it_needs_and_nothing_else() {
     let to = d.join(&archives("Mod.esp")[0]);
     bsa::write(&to, &files, true, &|_| true).unwrap();
     let b = Bsa::open(&to).unwrap();
-    assert_eq!((b.names().count(), b.read("meshes\\my\\old.nif").unwrap().unwrap(), b.read("meshes\\my\\sword.nif").unwrap().unwrap()), (13, b"x".to_vec(), model));
+    assert_eq!((b.names().count(), b.read("meshes\\my\\old.nif").unwrap().unwrap(), b.read("meshes\\my\\sword.nif").unwrap().unwrap()), (14, b"x".to_vec(), model));
 }
 
 #[test]

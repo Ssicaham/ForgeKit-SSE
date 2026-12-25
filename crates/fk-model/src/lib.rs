@@ -3,12 +3,15 @@
 extern crate fk_lang;
 pub mod assets;
 pub mod body;
+pub mod census;
 pub mod dds;
 pub mod facegen;
 pub mod far;
 pub mod hkx;
 pub mod lodgen;
 pub mod lodland;
+pub mod making;
+pub mod modt;
 pub mod needs;
 pub mod nif;
 pub mod particles;

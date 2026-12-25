@@ -14,8 +14,15 @@ pub mod survey;
 pub mod worldview;
 
 pub use editor::dock::{Dock, Pane};
+pub use editor::drive;
+pub use editor::checks;
+pub use editor::deeds;
+pub use editor::hunt;
+pub use editor::keys;
+pub use editor::layers;
 pub use editor::landmode as soil;
 pub use editor::lod;
+pub use editor::manager;
 pub use editor::texts;
 pub use editor::voice;
 pub use editor::navmode as nav;
@@ -25,9 +32,6 @@ pub use editor::{Editor, Mode, Scope};
 use eframe::egui;
 use fk_core::session::Session;
 use std::sync::mpsc::Receiver;
-
-/// Показывать ли то, что ещё не вошло в выпуск.
-pub const NEXT: bool = cfg!(feature = "next");
 
 /// Выбор языка. Названия языков не переводятся: их должен узнать тот, кто не читает на нынешнем.
 pub fn language_box(ui: &mut egui::Ui, l: &mut fk_lang::Lang) {

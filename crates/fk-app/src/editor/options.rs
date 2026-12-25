@@ -42,8 +42,12 @@ impl Editor {
         let spoken = fk_lang::lang();
         let mut wish = spoken;
         let r = &mut self.s.rules;
+        let mut hand = self.world.handling.clone();
         egui::Window::new(t!("Настройки")).open(&mut self.options).collapsible(false).resizable(false).default_width(560.0).show(ctx, |ui| {
             crate::language_box(ui, &mut wish);
+            ui.separator();
+            Editor::handling_ui(ui, &mut hand);
+            if ui.button(t!("Клавиши…")).on_hover_text(t!("Свои клавиши для любой команды")).clicked() { self.keymap.open = true }
             ui.separator();
             ui.strong(t!("Чем правка мира отличается от Creation Kit"));
             ui.weak(t!("Снятая галочка — поведение как в CK. Действует на следующие правки: сделанное раньше не меняется."));
@@ -70,6 +74,11 @@ impl Editor {
                 *r = Rules::default();
             }
         });
+        if hand != self.world.handling {
+            hand.asked = true;
+            self.world.handling = hand;
+            if let Err(e) = self.world.handling.save() { self.say(tf!("Настройки действуют, но не записались: {e}"), true) }
+        }
         if wish != spoken {
             self.set_language(wish);
             if let Err(e) = env::save_language(wish) {

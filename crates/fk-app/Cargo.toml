@@ -12,10 +12,6 @@ path = "src/lib.rs"
 name = "ForgeKit"
 path = "src/main.rs"
 
-[features]
-# Начатое для 0.8 (озвучка, тексты и выгрузки): в выпуск 0.7 не входит.
-next = []
-
 [dependencies]
 fk-lang = { path = "../fk-lang" }
 anyhow = "1"

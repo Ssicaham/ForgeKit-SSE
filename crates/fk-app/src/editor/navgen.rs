@@ -410,9 +410,10 @@ impl Editor {
         let busy = self.world.nav.calc.busy();
         let picked = self.world.picked.len();
         let mut act: Option<fn(&mut Editor) -> anyhow::Result<()>> = None;
+        let keys = self.bound();
         ui.menu_button(t!("Построить"), |ui| {
             if ui.button(t!("Навмеш ячейки…")).on_hover_text(t!("По столкновениям предметов и земле, как Recast Based Generation в CK")).clicked() { self.world.nav.calc.open = true }
-            if ui.add_enabled(!busy, egui::Button::new(t!("Найти укрытия")).shortcut_text("Ctrl+2")).on_hover_text(t!("Измерить стены вдоль края навмеша и найти обрывы")).clicked() { act = Some(Editor::nav_covers) }
+            if ui.add_enabled(!busy, egui::Button::new(t!("Найти укрытия")).shortcut_text(keys.text(Cmd::NavCovers))).on_hover_text(t!("Измерить стены вдоль края навмеша и найти обрывы")).clicked() { act = Some(Editor::nav_covers) }
             if ui.add_enabled(!busy && picked > 0, egui::Button::new(tf!("Вырезать по предмету ({picked})"))).on_hover_text(t!("Убрать навмеш под выбранными предметами, с отступом от стен")).on_disabled_hover_text(t!("Выберите предметы в обычном режиме (Ctrl+E), потом вернитесь сюда")).clicked() { act = Some(Editor::nav_cut) }
             ui.separator();
             if ui.add_enabled(!busy, egui::Button::new(t!("Упростить"))).on_hover_text(t!("Убрать лишние треугольники: у выбранных, а без выбора — во всей ячейке")).clicked() { act = Some(Editor::nav_simplify) }

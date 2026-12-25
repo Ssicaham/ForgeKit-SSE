@@ -1324,6 +1324,10 @@ impl Session {
     }
 
     /// Правка полей одной записи. Подряд идущие изменения одного поля становятся одним шагом отмены.
+    /// Правки разных записей одной отменой.
+    pub fn edit_many(&mut self, label: &str, ops: &[(Key, Vec<EOp>)]) -> Result<()> {
+        self.txn(format!("{label} ({})", ops.len()), None, |s| ops.iter().try_for_each(|(k, o)| s.apply_ops(*k, o)))
+    }
     pub fn edit(&mut self, k: Key, ops: &[EOp]) -> Result<()> {
         for op in ops {
             if let EOp::Set(p, EVal::Val(Val::Str(t))) = op {
@@ -1619,6 +1623,10 @@ impl Session {
         Ok(())
     }
 
+    /// Годится ли имя для новой записи.
+    pub fn check_name(&self, edid: &str) -> Result<()> {
+        self.check_edid(edid)
+    }
     pub fn create(&mut self, sig: Sig, edid: &str) -> Result<Key> {
         if let Some(e) = no_create(sig) {
             bail!("{e}");
@@ -1757,54 +1765,51 @@ impl Session {
 
     // ───── проверка ─────
 
-    pub fn validate(&self) -> Vec<Issue> {
-        let me = self.active.idx;
-        let mut out: Vec<Issue> = self
-            .active
-            .records
-            .par_iter()
-            .flat_map_iter(|(&k, r)| {
-                let mut v = vec![];
-                let mut push = |sev, text: String| v.push(Issue { sev, key: Some(k), text });
-                match self.decode(k, me) {
-                    Err(e) => push(Severity::Error, tf!("не читается: {e:#}")),
-                    Ok((_, _, dec)) => {
-                        tree::leaves(&dec.nodes, &mut |path, n| {
-                            if let (Kind::Leaf(_, Val::Str(f)), true) = (&n.kind, path.contains(tree::LOST) && path.ends_with("FragmentName")) {
-                                push(Severity::Warn, tf!("фрагмент скрипта {f} записан без флага: игра его не выполнит. Включите его в форме реплики"));
-                            }
-                            let Kind::Leaf(Ty::Form(allowed), Val::Form(f)) = &n.kind else { return };
-                            let Some(g) = self.global(me, *f) else { return };
-                            match self.sig_of(g) {
-                                // Формы до 0x800 в Skyrim.esm зашиты в сам движок.
-                                None if key_id(g) < 0x800 && key_plugin(g) == 0 => {}
-                                None => push(Severity::Error, tf!("{path}: ссылка на несуществующую запись {}", self.form_id(g))),
-                                Some(s) if !allowed.is_empty() && !allowed.contains(&s) => {
-                                    push(Severity::Warn, tf!("{path}: неподходящий тип {} ({})", sig_str(s), self.describe(g)))
-                                }
-                                Some(s) if WORLD_SIGS.contains(&&s) && s != *b"WRLD" => {
-                                    let mut flags = 0;
-                                    self.peek(g, &mut |_, _| false).inspect(|x| flags = x.1.flags);
-                                    if flags & F_DELETED != 0 {
-                                        push(Severity::Warn, tf!("{path}: ссылка на объект, помеченный удалённым: {}", self.describe_nested(g)));
-                                    } else if flags & crate::plugin::F_PERSISTENT == 0 && !crate::place::may_be_temporary(r.h.sig) {
-                                        push(Severity::Warn, tf!("{path}: {} не постоянный, и вдали от него ссылка не сработает", self.describe_nested(g)));
-                                    }
-                                }
-                                _ => {}
-                            }
-                        });
-                        if dec.opaque && schema().supported(r.h.sig) {
-                            push(Severity::Info, t!("есть данные, не описанные схемой; они сохранятся как есть").into());
-                        }
+    /// Что не так с одной записью в этом плагине.
+    pub fn faults(&self, k: Key, plugin: u16) -> Vec<Issue> {
+        let mut v = vec![];
+        let mut push = |sev, text: String| v.push(Issue { sev, key: Some(k), text });
+        match self.decode(k, plugin) {
+            Err(e) => push(Severity::Error, tf!("не читается: {e:#}")),
+            Ok((_, h, dec)) => {
+                tree::leaves(&dec.nodes, &mut |path, n| {
+                    if let (Kind::Leaf(_, Val::Str(f)), true) = (&n.kind, path.contains(tree::LOST) && path.ends_with("FragmentName")) {
+                        push(Severity::Warn, tf!("фрагмент скрипта {f} записан без флага: игра его не выполнит. Включите его в форме реплики"));
                     }
-                }
-                if r.h.flags & F_DELETED != 0 {
+                    let Kind::Leaf(Ty::Form(allowed), Val::Form(f)) = &n.kind else { return };
+                    let Some(g) = self.global(plugin, *f) else { return };
+                    match self.sig_of(g) {
+                        // Формы до 0x800 в Skyrim.esm зашиты в сам движок.
+                        None if key_id(g) < 0x800 && key_plugin(g) == 0 => {}
+                        None => push(Severity::Error, tf!("{path}: ссылка на несуществующую запись {}", self.form_id(g))),
+                        Some(s) if !allowed.is_empty() && !allowed.contains(&s) => {
+                            push(Severity::Warn, tf!("{path}: неподходящий тип {} ({})", sig_str(s), self.describe(g)))
+                        }
+                        Some(s) if WORLD_SIGS.contains(&&s) && s != *b"WRLD" => {
+                            let mut flags = 0;
+                            self.peek(g, &mut |_, _| false).inspect(|x| flags = x.1.flags);
+                            if flags & F_DELETED != 0 {
+                                push(Severity::Warn, tf!("{path}: ссылка на объект, помеченный удалённым: {}", self.describe_nested(g)));
+                            } else if flags & crate::plugin::F_PERSISTENT == 0 && !crate::place::may_be_temporary(h.sig) {
+                                push(Severity::Warn, tf!("{path}: {} не постоянный, и вдали от него ссылка не сработает", self.describe_nested(g)));
+                            }
+                        }
+                        _ => {}
+                    }
+                });
+                if h.flags & F_DELETED != 0 {
                     push(Severity::Warn, t!("запись помечена удалённой — это может вызвать вылеты у других модов").into());
                 }
-                v
-            })
-            .collect();
+                if dec.opaque && schema().supported(h.sig) {
+                    push(Severity::Info, t!("есть данные, не описанные схемой; они сохранятся как есть").into());
+                }
+            }
+        }
+        v
+    }
+    pub fn validate(&self) -> Vec<Issue> {
+        let me = self.active.idx;
+        let mut out: Vec<Issue> = self.active.records.par_iter().flat_map_iter(|(&k, _)| self.faults(k, me)).collect();
         let mut seen: FxHashMap<String, Key> = FxHashMap::default();
         for r in self.rows.iter().filter(|r| r.alive && !r.edid.is_empty()) {
             if let Some(o) = seen.insert(r.edid.to_lowercase(), r.key) {

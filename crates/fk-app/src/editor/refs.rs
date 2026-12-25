@@ -174,10 +174,13 @@ impl Editor {
                 let r = self.s.edit(k, &[EOp::Add(l.clone()), EOp::Set(format!("{l}[{i}]{tail}"), EVal::Form(Some(f)))]);
                 self.done(r, |_| None);
             }
+            Target::Deed => if let Some(d) = &mut self.deeds { d.to = Some(f) },
+            Target::DeedWord => if let Some(d) = &mut self.deeds { d.word = Some(f) },
             Target::Quest => {
                 self.qw = quest::QuestWin { key: Some(f), tab: self.qw.tab, ..Default::default() };
             }
             Target::Speaker => self.voice.npc = Some(f),
+            Target::Talker => self.qw.graph.who = Some(f),
             Target::Template(k) => {
                 let r = self.s.apply_template(k, f);
                 self.done(r, |_| Some(t!("Шаблон применён").into()));

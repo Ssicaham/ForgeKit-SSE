@@ -1,44 +1,23 @@
 //! Окно «Упаковать мод»: какие файлы нужны плагину, чего не хватает, запись архивов BSA.
 use super::*;
-use crate::jobs::{Job, Poll};
+use crate::jobs::{Course, Job, Poll};
 use copies::size;
 use fk_core::bsa::{self, From, Written};
 use fk_core::log;
+use fk_model::making::write_archives;
+pub use fk_model::making::Choice;
 use fk_model::needs::{self, How, Need, Needs};
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-#[derive(serde::Serialize, serde::Deserialize, Clone, PartialEq, Debug)]
-#[serde(default)]
-pub struct Choice {
-    /// Сжимать всё, кроме звука.
-    pub squeeze: bool,
-    /// Текстуры в отдельный архив «Имя - Textures.bsa».
-    pub apart: bool,
-    /// Брать исходники скриптов.
-    pub sources: bool,
+fn choice_file() -> PathBuf {
+    env::config_dir().join("pack.ron")
 }
-impl Default for Choice {
-    fn default() -> Choice {
-        Choice { squeeze: true, apart: true, sources: false }
-    }
-}
-impl Choice {
-    fn file() -> PathBuf {
-        env::config_dir().join("pack.ron")
-    }
-    fn load() -> Choice {
-        std::fs::read_to_string(Choice::file()).ok().and_then(|t| ron::from_str(&t).ok()).unwrap_or_default()
-    }
+fn load_choice() -> Choice {
+    std::fs::read_to_string(choice_file()).ok().and_then(|t| ron::from_str(&t).ok()).unwrap_or_default()
 }
 /// Ход записи: сколько файлов готово и просьба остановиться.
-#[derive(Default)]
-struct Course {
-    done: AtomicUsize,
-    stop: AtomicBool,
-}
 #[derive(Default)]
 pub struct Pack {
     pub open: bool,
@@ -60,61 +39,9 @@ impl Pack {
     }
 }
 
-/// Записать архивы мода. Прежние сначала копируются в папку резервных копий.
-fn write_all(data: &Path, plugin: &str, files: Vec<(String, From)>, c: &Choice, spare: &Path, course: &Course) -> anyhow::Result<Vec<(String, Written)>> {
-    let names = needs::archives(plugin);
-    let (skin, body): (Vec<_>, Vec<_>) = files.into_iter().partition(|f| c.apart && f.0.starts_with("textures\\"));
-    let time = env::utc_stamp(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()));
-    // Архив текстур игра подключает и без основного, но прежний лишний архив оставлять нельзя: его файлы уже в новом.
-    let parts: Vec<(PathBuf, String, Vec<(String, From)>)> = [(&names[0], body), (&names[1], skin)].into_iter().map(|(n, f)| (data.join(n), n.clone(), f)).collect();
-    for (to, n, _) in &parts {
-        if to.is_file() {
-            std::fs::create_dir_all(spare)?;
-            std::fs::copy(to, spare.join(format!("{n}.{time}.bak"))).map_err(|e| anyhow::anyhow!(tf!("не удалось сделать копию прежнего архива {n}, он не тронут: {e}")))?;
-        }
-    }
-    let mut out = vec![];
-    let mut base = 0;
-    // Новый архив может брать файлы из обоих прежних, поэтому сначала пишутся оба, и только потом заменяются.
-    let mut ready: Vec<(PathBuf, PathBuf)> = vec![];
-    let r = (|| -> anyhow::Result<()> {
-        for (to, n, f) in &parts {
-            if f.is_empty() {
-                continue;
-            }
-            let new = to.with_extension("bsa-new");
-            let w = bsa::write(&new, f, c.squeeze, &|k| {
-                course.done.store(base + k, Ordering::Relaxed);
-                !course.stop.load(Ordering::Relaxed)
-            })?;
-            base += f.len();
-            ready.push((new, to.clone()));
-            out.push((n.clone(), w));
-        }
-        Ok(())
-    })();
-    if let Err(e) = r {
-        ready.iter().for_each(|x| drop(std::fs::remove_file(&x.0)));
-        return Err(e);
-    }
-    let empty: Vec<PathBuf> = parts.iter().filter(|p| p.2.is_empty() && p.0.is_file()).map(|p| p.0.clone()).collect();
-    // Прежние архивы больше не нужны: пока они открыты, Windows их не отдаст.
-    drop(parts);
-    for (i, (new, to)) in ready.iter().enumerate() {
-        if let Err(e) = fk_core::plugin::replace(new, to) {
-            ready[i..].iter().for_each(|x| drop(std::fs::remove_file(&x.0)));
-            anyhow::bail!(tf!("{} занят другой программой: {e}. Закройте игру и программы, которые его открыли; прежний архив есть в резервных копиях", to.display()));
-        }
-    }
-    for p in empty {
-        std::fs::remove_file(&p).map_err(|e| anyhow::anyhow!(tf!("прежний архив {} остался, а его файлы уже в новом: {e}", p.display())))?;
-    }
-    Ok(out)
-}
-
 impl Editor {
     fn choice(&mut self) -> Choice {
-        self.pack.choice.get_or_insert_with(Choice::load).clone()
+        self.pack.choice.get_or_insert_with(load_choice).clone()
     }
     pub(super) fn open_pack(&mut self) {
         self.pack.open = true;
@@ -141,7 +68,7 @@ impl Editor {
         self.pack.found = None;
         self.pack.said = None;
         let mine = course.clone();
-        self.pack.writing = Some((n, course, Job::spawn(&self.work.ctx, move || write_all(&data, &me, files, &c, &env::config_dir().join("backups"), &mine))));
+        self.pack.writing = Some((n, course, Job::spawn(&self.work.ctx, move || write_archives(&data, &me, files, &c, &env::config_dir().join("backups"), &mine))));
     }
     fn poll_pack(&mut self, ctx: &egui::Context) {
         if let Some(j) = self.pack.seeking.take() {
@@ -280,7 +207,7 @@ impl Editor {
         if c != was {
             let more = c.sources != was.sources;
             self.pack.choice = Some(c.clone());
-            let r = std::fs::create_dir_all(env::config_dir()).and_then(|_| std::fs::write(Choice::file(), ron::to_string(&c).unwrap()));
+            let r = std::fs::create_dir_all(env::config_dir()).and_then(|_| std::fs::write(choice_file(), ron::to_string(&c).unwrap()));
             if let Err(e) = r { self.say(tf!("Настройки упаковки не записались: {e}"), true) }
             again |= more;
         }

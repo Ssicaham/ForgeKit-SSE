@@ -3,6 +3,8 @@ use eframe::egui::Context;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, TryRecvError};
 use std::time::Duration;
 
+pub use fk_model::making::Course;
+
 pub struct Job<T>(Receiver<T>);
 
 pub enum Poll<T> {

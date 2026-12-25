@@ -1108,7 +1108,6 @@ fn code_is_completed_while_typing() {
 }
 
 /// Плагин с двумя голосами, темой и двумя репликами.
-#[cfg(feature = "next")]
 fn talk(e: &mut Editor) -> (Key, Key) {
     let int = |p: &str, v: i64| EOp::Set(p.into(), EVal::Val(Val::Int(v)));
     let txt = |p: &str, v: &str| EOp::Set(p.into(), EVal::Val(Val::Str(v.into())));
@@ -1126,7 +1125,6 @@ fn talk(e: &mut Editor) -> (Key, Key) {
     s.edit(b, &[txt("Responses[0].ResponseText", "Не твоё дело"), int("Responses[0].ResponseData.EmotionType", 1)]).unwrap();
     (a, b)
 }
-#[cfg(feature = "next")]
 #[test]
 fn voice_pane_lists_lines_and_files() {
     let (dir, mut h) = harness();
@@ -1165,7 +1163,6 @@ fn voice_pane_lists_lines_and_files() {
     let k = ed(&mut h).current.unwrap();
     assert_eq!(ed(&mut h).s.sig_of(k), Some(*b"DIAL"));
 }
-#[cfg(feature = "next")]
 #[test]
 fn texts_are_found_replaced_and_undone() {
     let (_t, mut h) = harness();
@@ -1199,4 +1196,261 @@ fn texts_are_found_replaced_and_undone() {
     ed(&mut h).load_texts(b.as_bytes());
     settle(&mut h);
     assert_eq!(ed(&mut h).texts.loaded.as_ref().unwrap().changed, 1);
+}
+
+/// Дождаться менеджера скриптов: он работает в своих потоках.
+fn managed(h: &mut Harness<'static, fk_app::App>) {
+    let t = std::time::Instant::now();
+    steps(h, 1);
+    while ed(h).manager.busy() || ed(h).busy() { assert!(t.elapsed().as_secs() < 20, "менеджер скриптов не закончил"); std::thread::sleep(std::time::Duration::from_millis(5)); steps(h, 1); }
+    steps(h, 2);
+}
+#[test]
+fn many_scripts_are_built_filled_found_and_renamed() {
+    use egui_kittest::kittest::NodeT;
+    use fk_app::manager::{Page, Which};
+    let (t, mut h) = harness();
+    isolate();
+    let src = t.path().join("Source/Scripts");
+    std::fs::create_dir_all(&src).unwrap();
+    let put = |n: &str, x: &str| std::fs::write(src.join(format!("{n}.psc")), x).unwrap();
+    put("Form", "ScriptName Form Hidden\n");
+    put("Keyword", "ScriptName Keyword extends Form Hidden\n");
+    put("Quest", "ScriptName Quest extends Form Hidden\n");
+    put("Alias", "ScriptName Alias Hidden\n");
+    put("ReferenceAlias", "ScriptName ReferenceAlias extends Alias Hidden\n");
+    put("MyJob", "ScriptName MyJob extends Quest\nKeyword Property UiWord Auto\nReferenceAlias Property Alias_Hero Auto\nFunction Go() global\nEndFunction\n");
+    put("Helper", "ScriptName Helper extends Quest\nFunction Run()\n  MyJob.Go() ; MyJob\nEndFunction\n");
+    put("Broken", "ScriptName Broken extends Quest\nInt x = \"a\" +\n");
+    steps(&mut h, 3);
+    click(&mut h, "Скрипты");
+    click(&mut h, "Обновить");
+    managed(&mut h);
+    click(&mut h, "Собрать много…");
+    managed(&mut h);
+    let e = ed(&mut h);
+    assert_eq!((e.manager.which, e.manager.list.iter().map(|x| (x.name.to_lowercase(), x.on)).collect::<Vec<_>>().len()), (Which::Changed, 8));
+    assert!(e.manager.list.iter().all(|x| x.on && x.note.is_none()));
+    click(&mut h, "Собрать отмеченные (8)");
+    managed(&mut h);
+    assert_eq!(ed(&mut h).manager.said.as_ref().unwrap().0, "Собрано: 7, с ошибками: 1");
+    let e = ed(&mut h);
+    // Остался только несобранный, и видно почему.
+    assert_eq!(e.manager.list.iter().map(|x| x.name.as_str()).collect::<Vec<_>>(), ["Broken"]);
+    assert!(e.manager.built.iter().any(|b| b.name == "Broken" && !b.diags.is_empty()));
+    let pex = |n: &str| t.path().join(format!("Scripts/{n}.pex"));
+    assert!(pex("MyJob").is_file() && pex("Helper").is_file() && !pex("Broken").exists());
+
+    // Скрипт из чужого архива сам не отмечается, даже если рядом лежит отдельный файл: это может быть правка SKSE.
+    fk_core::bsa::write(&t.path().join("Packed.bsa"), &[("scripts\\helper.pex".into(), fk_core::bsa::From::Bytes(std::fs::read(pex("Helper")).unwrap()))], true, &|_| true).unwrap();
+    // В окне менеджера есть кнопка с такой же подписью.
+    ed(&mut h).manager.open = false;
+    steps(&mut h, 2);
+    click(&mut h, "Обновить");
+    managed(&mut h);
+    ed(&mut h).open_manager(Page::Build);
+    ed(&mut h).manager.which = Which::All;
+    ed(&mut h).list_scripts();
+    managed(&mut h);
+    let e = ed(&mut h);
+    let item = |e: &Editor, n: &str| e.manager.list.iter().find(|x| x.name == n).map(|x| (x.on, x.note.is_some())).unwrap();
+    assert_eq!((item(e, "Helper"), item(e, "MyJob")), ((false, true), (true, false)));
+
+    // Свойства заполняются кнопкой в форме и отменяются одним шагом.
+    let q = e.s.create(*b"QUST", "UiJob").unwrap();
+    let word = e.s.create(*b"KYWD", "UiWord").unwrap();
+    e.s.edit(q, &[EOp::Add("ReferenceAlias".into()), EOp::Set("ReferenceAlias[0].AliasID".into(), EVal::Val(Val::Int(4))), EOp::Set("ReferenceAlias[0].AliasName".into(), EVal::Val(Val::Str("Hero".into())))]).unwrap();
+    e.s.edit(q, &[EOp::AddScript("Scripts".into(), "MyJob".into())]).unwrap();
+    e.manager.open = false;
+    e.go(fk_app::Mode::Table);
+    e.open(q);
+    steps(&mut h, 3);
+    click(&mut h, "Заполнить свойства");
+    settle(&mut h);
+    let said = ed(&mut h).msg.clone().unwrap();
+    assert!(!said.1 && said.0.starts_with("Заполнено свойств: 2") && said.0.contains("Alias_Hero → Hero"), "{said:?}");
+    assert_eq!(ed(&mut h).s.form_of(q, "Scripts.Script[0].Property[0].Form"), Some(word));
+    // Алиас называют свойство скрипта и ничего больше.
+    ed(&mut h).alias_seek(q, 4, "Hero");
+    let at = std::time::Instant::now();
+    while ed(&mut h).alias_uses.as_ref().unwrap().list.is_none() { assert!(at.elapsed().as_secs() < 20); std::thread::sleep(std::time::Duration::from_millis(5)); steps(&mut h, 1); }
+    steps(&mut h, 2);
+    let uses = ed(&mut h).alias_uses.as_ref().unwrap().list.clone().unwrap();
+    assert!(uses.len() == 1 && uses[0].0 == q && uses[0].1.contains("Alias_Hero"), "{uses:?}");
+    ed(&mut h).alias_uses = None;
+
+    // Переименование: сначала видно, что изменится; на диск до сохранения не пишется ничего.
+    ed(&mut h).manager.name = "myjob".into();
+    ed(&mut h).open_manager(Page::Rename);
+    ed(&mut h).manager.name = "MyJob".into();
+    steps(&mut h, 2);
+    assert!(h.query_all_by_label("Переименовать").last().is_some_and(|n| n.accesskit_node().is_disabled()), "до поиска переименовать нельзя");
+    ed(&mut h).find_script();
+    managed(&mut h);
+    let u = &ed(&mut h).manager.used.as_ref().unwrap().1;
+    assert_eq!((u.0.iter().map(|x| x.0).collect::<Vec<_>>(), u.1.clone()), (vec![q], vec!["Helper".to_string()]));
+    ed(&mut h).manager.to = "Helper".into();
+    ed(&mut h).rename_script();
+    assert!(ed(&mut h).manager.said.as_ref().unwrap().1, "занятое имя не берём");
+    ed(&mut h).manager.to = "MyNewJob".into();
+    ed(&mut h).rename_script();
+    managed(&mut h);
+    let e = ed(&mut h);
+    assert!(!e.manager.said.as_ref().unwrap().1, "{:?}", e.manager.said);
+    assert_eq!(e.s.script_users("MyNewJob").len(), 1);
+    let text = |e: &Editor, n: &str| e.code.docs.iter().find(|d| d.name == n).unwrap().text.clone();
+    assert!(text(e, "MyNewJob").starts_with("ScriptName MyNewJob extends Quest"));
+    // Комментарий остаётся как был.
+    assert!(text(e, "Helper").contains("MyNewJob.Go() ; MyJob"));
+    assert!(!src.join("MyNewJob.psc").exists() && pex("MyJob").is_file());
+    e.save(false);
+    settle(&mut h);
+    managed(&mut h);
+    assert!(!failed(&mut h), "{:?}", ed(&mut h).msg);
+    assert!(src.join("MyNewJob.psc").is_file() && pex("MyNewJob").is_file());
+    ed(&mut h).s.undo();
+    assert_eq!(ed(&mut h).s.script_users("MyJob").len(), 1);
+}
+
+#[test]
+fn dialog_graph_dims_what_will_not_be_said() {
+    let (_t, mut h) = harness();
+    isolate();
+    steps(&mut h, 3);
+    let (a, b) = talk(ed(&mut h));
+    let e = ed(&mut h);
+    let q = e.s.resolve("TalkQuest").unwrap();
+    let boris = e.s.create(*b"NPC_", "Boris").unwrap();
+    e.s.edit(q, &[EOp::Add("Stages".into()), EOp::Set("Stages[0].StageIndex.StageIndex".into(), EVal::Val(Val::Int(10)))]).unwrap();
+    e.s.edit(b, &[EOp::Add("Conditions".into()), EOp::Set("Conditions[0].Condition.Function".into(), EVal::Val(Val::Int(58))), EOp::Set("Conditions[0].Condition.Param1".into(), EVal::Form(Some(q))), EOp::Set("Conditions[0].Condition.Value".into(), EVal::Val(Val::F32(50.0)))]).unwrap();
+    e.open_quest(a);
+    steps(&mut h, 4);
+    assert!(h.query_by_label_contains("прозвучат").is_none(), "без отбора ничего не гаснет");
+    ed(&mut h).qw.graph.stage = Some(10);
+    steps(&mut h, 3);
+    assert!(h.query_by_label("прозвучат 1 из 2").is_some());
+    assert_eq!(ed(&mut h).qw.graph.mute.1.keys().copied().collect::<Vec<_>>(), [b]);
+    // Борис не скажет реплику Анны; список людей собирается в фоне.
+    ed(&mut h).qw.graph.who = Some(boris);
+    let t = std::time::Instant::now();
+    while ed(&mut h).qw.graph.mute.1.len() < 2 { assert!(t.elapsed().as_secs() < 20, "говорящий не учтён"); std::thread::sleep(std::time::Duration::from_millis(5)); steps(&mut h, 1); }
+    steps(&mut h, 1);
+    assert!(h.query_by_label("прозвучат 0 из 2").is_some());
+    click(&mut h, "Говорит любой");
+    ed(&mut h).qw.graph.stage = None;
+    steps(&mut h, 2);
+    assert!(ed(&mut h).qw.graph.mute.1.is_empty());
+}
+
+#[test]
+fn an_empty_voice_pane_says_what_to_do() {
+    let (_t, mut h) = harness();
+    steps(&mut h, 3);
+    ed(&mut h).go(fk_app::Mode::Voice);
+    let t = std::time::Instant::now();
+    while h.query_by_label_contains("В вашем плагине пока нет реплик").is_none() {
+        assert!(t.elapsed().as_secs() < 20, "подсказки нет");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        steps(&mut h, 1);
+    }
+    click(&mut h, "Показать все реплики");
+    assert!(h.query_by_label("В загруженных плагинах нет реплик.").is_some());
+    // Реплики есть, но ничего не выбрано; после выбора подсказка уступает место голосам.
+    talk(ed(&mut h));
+    let t = std::time::Instant::now();
+    while h.query_by_label("Меня зовут Анна").is_none() { assert!(t.elapsed().as_secs() < 20); std::thread::sleep(std::time::Duration::from_millis(10)); steps(&mut h, 1); }
+    assert!(h.query_by_label_contains("Щёлкните реплику").is_some());
+    click(&mut h, "Меня зовут Анна");
+    assert!(h.query_by_label_contains("Щёлкните реплику").is_none() && h.query_by_label("● Записать").is_some());
+    assert!(h.query_by_label_contains("новая запись заменит").is_none(), "реплика своя");
+    // Отбор, под который ничего не подходит.
+    ed(&mut h).voice.q = "такого текста нет".into();
+    steps(&mut h, 3);
+    assert!(h.query_by_label("Под эти условия отбора не подходит ни одна реплика.").is_some());
+}
+
+/// Низкая панель, как у окна под другими окнами: голоса реплики не ложатся поверх списка.
+#[test]
+fn a_low_voice_pane_keeps_the_list_and_the_line_apart() {
+    let (_t, mut h) = harness();
+    steps(&mut h, 3);
+    talk(ed(&mut h));
+    ed(&mut h).go(fk_app::Mode::Voice);
+    let t = std::time::Instant::now();
+    while h.query_by_label("Меня зовут Анна").is_none() { assert!(t.elapsed().as_secs() < 20); std::thread::sleep(std::time::Duration::from_millis(10)); steps(&mut h, 1); }
+    click(&mut h, "Меня зовут Анна");
+    for height in [900.0, 380.0, 300.0, 700.0] {
+        h.set_size([1050.0, height].into());
+        steps(&mut h, 4);
+        let head = h.get_by_label("Озвучено").rect();
+        let name = h.get_by_label("Копировать имя").rect();
+        assert!(name.top() > head.bottom() + 24.0, "высота {height}: заголовок списка до {}, реплика от {}", head.bottom(), name.top());
+        // В совсем низкой панели до кнопок можно докрутить.
+        h.get_by_label("● Записать").scroll_to_me();
+        steps(&mut h, 12);
+        let b = h.get_by_label("● Записать").rect();
+        assert!(b.top() > head.bottom() + 24.0 && b.bottom() <= height, "высота {height}: кнопка {b:?}");
+    }
+}
+
+#[test]
+fn a_chest_shows_what_drops_from_it() {
+    let (_t, mut h) = harness();
+    steps(&mut h, 3);
+    let int = |p: &str, v: i64| EOp::Set(p.into(), EVal::Val(Val::Int(v)));
+    let form = |p: &str, k: Key| EOp::Set(p.into(), EVal::Form(Some(k)));
+    let s = &mut ed(&mut h).s;
+    let (a, b) = (s.resolve("AlphaSword").unwrap(), s.resolve("BetaSword").unwrap());
+    let l = s.create(*b"LVLI", "UiList").unwrap();
+    for (i, (k, lv)) in [(a, 1), (b, 30)].into_iter().enumerate() { s.edit(l, &[EOp::Add("Entries".into()), int(&format!("Entries[{i}].Entry.Level"), lv), form(&format!("Entries[{i}].Entry.Item"), k), int(&format!("Entries[{i}].Entry.Count"), 1)]).unwrap(); }
+    s.edit(l, &[int("Flags", 1), int("ChanceNone", 40)]).unwrap();
+    let c = s.create(*b"CONT", "UiChest").unwrap();
+    s.edit(c, &[EOp::Add("Items".into()), form("Items[0].Item.Item", l), int("Items[0].Item.Count", 2)]).unwrap();
+    ed(&mut h).open(c);
+    steps(&mut h, 3);
+    click(&mut h, "Что выпадет");
+    steps(&mut h, 10);
+    // На двадцатом уровне доступен один меч: два одинаковых с вероятностью 60%.
+    assert!(h.query_by_label("60%").is_some() && h.query_by_label("1,20").is_some() && h.query_by_label("Ничего не выпадет: 40%").is_some());
+    ed(&mut h).loot.level = 40;
+    steps(&mut h, 3);
+    assert_eq!(h.query_all_by_label("30%").count(), 2);
+    // Меч, другой меч или ничего: за сорок бросков выпадает каждое.
+    let mut seen = [false; 3];
+    for _ in 0..40 {
+        click(&mut h, "Бросить");
+        for (n, t) in ["Пример: AlphaSword ×2", "Пример: BetaSword ×2", "Пример: ничего"].iter().enumerate() { seen[n] |= h.query_by_label(t).is_some(); }
+    }
+    assert_eq!(seen, [true; 3]);
+}
+
+#[test]
+fn stale_prices_are_shown_and_recalculated() {
+    let (_t, mut h) = harness();
+    steps(&mut h, 3);
+    let int = |p: &str, v: i64| EOp::Set(p.into(), EVal::Val(Val::Int(v)));
+    let real = |p: &str, v: f32| EOp::Set(p.into(), EVal::Val(Val::F32(v)));
+    let s = &mut ed(&mut h).s;
+    let fire = s.create(*b"MGEF", "UiFire").unwrap();
+    s.edit(fire, &[real("Data.BaseCost", 1.2)]).unwrap();
+    let k = s.create(*b"SPEL", "UiBolt").unwrap();
+    s.edit(k, &[EOp::Add("Effects".into()), EOp::Set("Effects[0].Effect".into(), EVal::Form(Some(fire))), real("Effects[0].Data.Magnitude", 15.0), int("Data.Flags", 0), int("Data.CastType", 1), int("Data.Cost", 4)]).unwrap();
+    ed(&mut h).open(k);
+    steps(&mut h, 3);
+    assert!(h.query_by_label_contains("записано 4, по расчёту 23").is_some());
+    click(&mut h, "Пересчитать");
+    assert!(h.query_by_label("записанные числа верны").is_some());
+    ed(&mut h).s.undo();
+    steps(&mut h, 3);
+    ed(&mut h).sel = [k].into_iter().collect();
+    ed(&mut h).recount();
+    settle(&mut h);
+    assert!(ed(&mut h).s.auto(k).iter().all(|x| x.have == x.want));
+    // Добыча зоны считается в фоне.
+    let z = ed(&mut h).s.create(*b"ECZN", "UiZone").unwrap();
+    ed(&mut h).open(z);
+    steps(&mut h, 3);
+    click(&mut h, "Посчитать");
+    let t = std::time::Instant::now();
+    while h.query_by_label("К этой зоне не отнесена ни одна ячейка.").is_none() { assert!(t.elapsed().as_secs() < 20); std::thread::sleep(std::time::Duration::from_millis(5)); steps(&mut h, 1); }
 }

@@ -23,7 +23,7 @@ pub struct QuestWin {
     pub(super) sel: usize,
     pub(super) empty: bool,
     pub(super) parts: Option<(Key, u64, bool, Parts)>,
-    pub(super) graph: Graph,
+    pub graph: Graph,
     pub(super) scene: Option<Key>,
     /// Выбранное в сцене: действие или фаза.
     pub(super) pick: ScenePick,
@@ -95,7 +95,7 @@ impl Editor {
         let ready = matches!(self.refs, RefState::Ready(_));
         if self.qw.parts.as_ref().is_none_or(|p| (p.0, p.1) != (q, self.s.revision)) {
             // Без индекса ссылок придётся просмотреть все записи: в большой сборке это заметно, поэтому результат хранится.
-            let r = if let RefState::Ready(r) = &self.refs { Some(r) } else { None };
+            let r = if let RefState::Ready(r) = &self.refs { Some(&**r) } else { None };
             self.qw.parts = Some((q, self.s.revision, ready, self.s.quest_parts(q, r)));
         }
         self.qw.parts.as_ref().unwrap().3.clone()
@@ -221,7 +221,7 @@ impl Editor {
         };
         let (mut ops, mut select) = (vec![], None);
         self.qw.sel = self.qw.sel.min(items.len().saturating_sub(1));
-        egui::Panel::left(("qlist", what)).resizable(true).default_size(280.0).show(ui, |ui| {
+        egui::Panel::left(("qlist", what)).resizable(true).default_size(280.0).max_size(side(ui.available_width(), 260.0)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 match what {
                     "Stages" => {
@@ -308,7 +308,11 @@ impl Editor {
                 let body: Vec<(&tree::Node, String)> = n.children.iter().map(|c| (c, format!("{path}.{}", c.key))).collect();
                 self.nodes_form(ui, q, p, &body, vec![]);
                 if what == "Alias" {
-                    self.alias_scripts(ui, q, p, d, int(n, "AliasID"));
+                    let id = int(n, "AliasID");
+                    if ui.button(t!("Где используется")).on_hover_text(t!("Условия, сцены, цели, пакеты, другие алиасы и свойства скриптов")).clicked() {
+                        self.alias_seek(q, id, &txt(n, "AliasName"));
+                    }
+                    self.alias_scripts(ui, q, p, d, id);
                 }
             }
             ui.add_space(30.0);

@@ -6,10 +6,12 @@ license.workspace = true
 description = "Модели и текстуры Skyrim: NIF, DDS, поиск файлов в папках и BSA"
 
 [dependencies]
+rayon = "1.12"
 fk-lang = { path = "../fk-lang" }
 fk-core = { path = "../fk-core" }
 anyhow = "1"
 rustc-hash = "2"
+serde = { version = "1", features = ["derive"] }
 bcdec_rs = "0.2"
 texpresso = "2"
 

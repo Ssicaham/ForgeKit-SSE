@@ -36,7 +36,8 @@ pub struct View {
     /// Роды объектов, которые показываются: бит — номер в [`Class`].
     pub classes: u32,
     /// Ровный яркий свет вместо света ячейки.
-    pub bright: bool,
+    /// Ровный свет вместо света ячейки или погоды.
+    pub even: bool,
     pub wire: bool,
     /// Изнанка поверхностей.
     pub backs: bool,
@@ -382,9 +383,10 @@ pub fn cell_light(c: &CellLight) -> Light {
     let [xy, z] = c.turn.map(|a| a.to_radians());
     Light { dir: [z.sin() * xy.cos(), z.sin() * xy.sin(), z.cos()], color: c.sun.map(|x| x * c.fade.max(0.0)), ambient, fog: Fog { near: c.fog[0], far: c.fog[1], range: c.fog_range } }
 }
-/// Яркий свет: видно всё, как бы ячейка ни была освещена.
-pub fn bright(cam: &Camera) -> Light {
-    Light { color: [0.45; 3], ambient: [[0.0, 0.0, 0.12, 0.75]; 3], ..Light::behind(cam) }
+/// Ровный свет, как в CK до клавиши A: видны собственные цвета текстур, без света ячейки и тумана.
+/// Самая светлая сторона получает ровно единицу: больше нельзя, иначе снег и светлый камень становятся сплошным белым.
+pub fn even(cam: &Camera) -> Light {
+    Light { color: [0.34; 3], ambient: [[0.0, 0.0, 0.08, 0.58]; 3], ..Light::behind(cam) }
 }
 
 /// Рисование через Direct3D 11 по файлам игры из папки `data`.
@@ -725,18 +727,18 @@ mod direct {
             let busy: FxHashSet<Key> = moved.keys().copied().collect();
             items.extend(self.around.items(&v.sight, &v.hidden, &busy));
             let air = v.sight.weather.as_ref().filter(|_| self.around.outside()).map(|w| (w.0.at(&w.1, v.sight.hour), w));
-            let mut light = match (&s.light, v.bright) {
-                (_, true) => bright(&v.cam),
+            let mut light = match (&s.light, v.even) {
+                (_, true) => even(&v.cam),
                 (Some(l), _) => cell_light(l),
                 _ if air.is_some() => air_light(&air.as_ref().unwrap().0),
                 // Наружный свет зависит от погоды и времени суток: здесь ясный день.
                 (None, _) => Light { dir: [0.35, -0.45, 0.82], color: [1.0, 0.97, 0.9], ambient: [[0.0, 0.0, 0.06, 0.38]; 3], fog: Fog::default() },
             };
-            if v.bright {
+            if v.even {
                 lamps.clear();
                 self.r.beams.clear();
             }
-            if !v.sight.fog || v.bright {
+            if !v.sight.fog || v.even {
                 light.fog = Fog::default();
             }
             let time = v.time.unwrap_or(0.0);
@@ -747,7 +749,7 @@ mod direct {
             }));
             // Ниже горизонта купола нет: там цвет дымки.
             let back = match &self.r.sky { Some((_, t)) => [t.lower[0], t.lower[1], t.lower[2], 1.0], None => BACK };
-            let grade = air.as_ref().map(|a| a.0.grade).or(s.grade).filter(|_| v.sight.film && !v.bright);
+            let grade = air.as_ref().map(|a| a.0.grade).or(s.grade).filter(|_| v.sight.film && !v.even);
             self.r.film = grade.map(|g| Film { look: [g.saturation, g.brightness, g.contrast], tint: g.tint });
             let flora = self.around.flora(&v.sight);
             self.r.smooth = if self.spent.as_millis() > 24 { Smooth::Edges } else { Smooth::Full };
@@ -788,5 +790,17 @@ mod direct {
                 m.world = t;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn even_light_never_burns_a_surface_out() {
+        let l = even(&Camera::world([0.0; 3], 500.0));
+        let top = l.color[0] + l.ambient[0][2] + l.ambient[0][3];
+        assert!(!l.fog.on() && top <= 1.0 && top > 0.95, "{top}");
+        assert!(l.color.iter().all(|c| *c == l.color[0]) && l.ambient.iter().all(|a| *a == l.ambient[0]), "свет белый");
     }
 }

@@ -233,7 +233,7 @@ FormID изменён, ссылки обновлены	FormID changed, reference
 Поиск	Search
 iron sword · damage>=10 вес<5 · kw:silver · mod:dawnguard · is:edited · -unique	iron sword · damage>=10 weight<5 · kw:silver · mod:dawnguard · is:edited · -unique
 Клавиши	Keys
-Ctrl+S сохранить · Ctrl+Z / Ctrl+Y отмена и повтор · Ctrl+F поиск\nCtrl+N создать · Ctrl+D дублировать · Ctrl+F4 лица NPC · Ctrl+B массовая правка · Del удалить\nCtrl/Shift+щелчок, Ctrl+A — выделение · ↑ ↓ по таблице · Alt+← → история · F5 проверка\nCtrl+1…5 таблица, квест, скрипты, менеджер сюжетов, мир · F7 собрать скрипт\nВ коде: подсказки сами или по Ctrl+Space · ↑ ↓ выбрать, Tab или Enter вставить, Esc закрыть	Ctrl+S save · Ctrl+Z / Ctrl+Y undo and redo · Ctrl+F search\nCtrl+N create · Ctrl+D duplicate · Ctrl+F4 NPC faces · Ctrl+B batch edit · Del delete\nCtrl/Shift+click, Ctrl+A select · ↑ ↓ move in the table · Alt+← → history · F5 check\nCtrl+1…5 table, quest, scripts, story manager, world · F7 compile script\nIn code: suggestions appear by themselves or with Ctrl+Space · ↑ ↓ choose, Tab or Enter insert, Esc close
+Ctrl+S сохранить · Ctrl+Z / Ctrl+Y отмена и повтор · Ctrl+F поиск\nCtrl+N создать · Ctrl+D дублировать · Ctrl+F4 лица NPC · Ctrl+B массовая правка · Del удалить\nCtrl/Shift+щелчок, Ctrl+A — выделение · ↑ ↓ по таблице · Alt+← → история · F5 проверка\nCtrl+1…6 таблица, квест, скрипты, менеджер сюжетов, мир, озвучка · F7 собрать скрипт\nCtrl+H тексты и выгрузки\nВ коде: подсказки сами или по Ctrl+Space · ↑ ↓ выбрать, Tab или Enter вставить, Esc закрыть	Ctrl+S save · Ctrl+Z / Ctrl+Y undo and redo · Ctrl+F search\nCtrl+N create · Ctrl+D duplicate · Ctrl+F4 NPC faces · Ctrl+B batch edit · Del delete\nCtrl/Shift+click, Ctrl+A select · ↑ ↓ move in the table · Alt+← → history · F5 check\nCtrl+1…6 table, quest, scripts, story manager, world, voice · F7 compile script\nCtrl+H texts and exports\nIn code: suggestions appear by themselves or with Ctrl+Space · ↑ ↓ choose, Tab or Enter insert, Esc close
 Окно мира: камера	World window: camera
 Shift+мышь облёт · пробел или средняя кнопка — сдвиг · колесо или V+мышь — ближе · Shift+F к выбранному · T сверху · C следующий вид · 0 без перспективы	Shift+mouse orbit · Space or middle button pan · wheel or V+mouse zoom · Shift+F to selection · T top · C next view · 0 no perspective
 Окно мира: правка	World window: editing
@@ -243,9 +243,8 @@ Shift+мышь облёт · пробел или средняя кнопка —
 Выпуск мода	Releasing a mod
 Ctrl+F4 — лица выбранных NPC (FaceGen) · «Файл → Дальняя земля (LOD)» — плитки для дальнего вида · «Файл → Упаковать мод в архив» — нужные файлы, чего не хватает, запись BSA	Ctrl+F4 — faces of the selected NPCs (FaceGen) · “File → Distant terrain (LOD)” — tiles for the distant view · “File → Pack mod into archive” — required files, what is missing, BSA writing
 Земля (H)	Landscape (H)
-левая кнопка — выбранное действие, правая — текстура · [ и ] радиус · I взять текстуру под указателем · Esc во время мазка — отменить его	left button — the chosen action, right button — texture · [ and ] radius · I pick the texture under the cursor · Esc during a stroke cancels it
 Окно мира: вид	World window: view
-Y небо · 8 трава · 1 прозрачно, скрыто · Alt+1 показать всё · M маркеры · L радиусы света · A яркий свет · 7 каркас · F4 столкновения · Shift+W вода · B границы ячеек · P движение огня · F5 обновить	Y sky · 8 grass · 1 transparent, hidden · Alt+1 show all · M markers · L light radii · A bright light · 7 wireframe · F4 collision · Shift+W water · B cell borders · P moving fire · F5 refresh
+Y небо · 8 трава · 1 прозрачно, скрыто · Alt+1 показать всё · M маркеры · L радиусы света · A свет ячейки · 7 каркас · F4 столкновения · Shift+W вода · B границы ячеек · P движение огня · F5 обновить	Y sky · 8 grass · 1 transparent, hidden · Alt+1 show all · M markers · L light radii · A cell light · 7 wireframe · F4 collision · Shift+W water · B cell borders · P moving fire · F5 refresh
 Числа	Numbers
 Тяните поле мышью или щёлкните и введите значение.	Drag the field with the mouse, or click it and type a value.
 Настройки, копии и автосохранения: {}	Settings, backups and autosave: {}
@@ -513,7 +512,6 @@ PapyrusCompiler.exe из установленного Creation Kit	PapyrusCompil
 Текстура: {}	Texture: {}
 Найти текстуру	Find texture
 Поиск текстуры земли	Find land texture
-Красит правая кнопка мыши. I — взять текстуру под указателем	The right mouse button paints. I picks the texture under the cursor
 до	up to
 Предел доли текстуры	Maximum texture opacity
 Плотнее этого мазок не красит	A stroke never paints denser than this
@@ -640,19 +638,19 @@ PapyrusCompiler.exe из установленного Creation Kit	PapyrusCompil
 Точки	Vertices
 Стороны	Edges
 Треугольники	Triangles
-Треугольник из трёх точек, четырёхугольник из четырёх (A)	A triangle from three vertices, a quad from four (A)
+Треугольник из трёх точек, четырёхугольник из четырёх	A triangle from three vertices, a quad from four
 Слить	Merge
-Слить точки в одну (Q)	Merge vertices into one (Q)
+Слить точки в одну	Merge vertices into one
 На пол	To floor
-Опустить точки на поверхность (F)	Drop vertices to the surface (F)
+Опустить точки на поверхность	Drop vertices to the surface
 Повернуть	Flip
-Провести диагональ между другими углами (S)	Draw the diagonal between the other corners (S)
+Провести диагональ между другими углами	Draw the diagonal between the other corners
 Разрезать	Split
-Новая точка посередине стороны (X)	A new vertex in the middle of the edge (X)
+Новая точка посередине стороны	A new vertex in the middle of the edge
 Переход	Portal
-Связать две стороны: NPC пройдёт из одной в другую (P)	Link two edges: an NPC can walk from one to the other (P)
+Связать две стороны: NPC пройдёт из одной в другую	Link two edges: an NPC can walk from one to the other
 Спрыгивание	Drop-down
-С верхней стороны на нижнюю (Shift+P)	From the upper edge to the lower one (Shift+P)
+С верхней стороны на нижнюю	From the upper edge to the lower one
 Убрать переходы	Remove portals
 Отвязать выбранные стороны	Unlink the selected edges
 Укрытие	Cover
@@ -662,18 +660,18 @@ PapyrusCompiler.exe из установленного Creation Kit	PapyrusCompil
 240 и выше	240 and higher
 Высота стены вдоль стороны в единицах игры	Height of the wall along the edge, in game units
 Вода	Water
-Треугольник под водой (O)	Underwater triangle (O)
+Треугольник под водой	Underwater triangle
 Предпочтительный	Preferred
-NPC выбирают такие треугольники охотнее (P)	NPCs are more willing to choose these triangles (P)
+NPC выбирают такие треугольники охотнее	NPCs are more willing to choose these triangles
 Без крупных	No large creatures
 Крупные существа сюда не заходят	Large creatures do not come here
 Связанные	Connected
-Выбрать всё, куда отсюда можно дойти (F)	Select everything that can be reached from here (F)
+Выбрать всё, куда отсюда можно дойти	Select everything that can be reached from here
 Остальные	Others
-Выбрать всё, что с этим не связано (I)	Select everything that is not connected to this (I)
+Выбрать всё, что с этим не связано	Select everything that is not connected to this
 R или Del	R or Del
 Связать границы и двери	Finalize borders and doors
-Сшить навмеш с соседними ячейками, связать двери, отделить несвязанные куски (Finalize, Ctrl+1)	Stitch the navmesh to the neighboring cells, link doors, separate unconnected pieces (Finalize, Ctrl+1)
+Сшить навмеш с соседними ячейками, связать двери, отделить несвязанные куски (в CK это Finalize)	Stitch the navmesh to the neighboring cells, link doors, separate unconnected pieces (Finalize in the CK)
 Проверить навмеш	Check navmesh
 За предметами	Behind objects
 Сквозь предметы	Through objects
@@ -1164,7 +1162,6 @@ Creation Kit не найден рядом с игрой: губ и .fuz не б�
 Физика	Physics
 Выбранные предметы падают и сталкиваются с соседями (Run Havok Sim). Ещё раз — оставить как есть, Esc — вернуть на место. То, что вы не двигали, спит, пока его не заденут; Shift+щелчок будит всё	The selected objects fall and collide with their neighbors (Run Havok Sim). Press again to keep the result, Esc to put them back. What you have not moved sleeps until it is touched; Shift+click wakes everything
 Показать	Show
-Яркий свет	Bright light
 Радиусы света	Light radii
 Трава	Grass
 Дальняя земля	Distant terrain
@@ -1179,7 +1176,6 @@ Creation Kit не найден рядом с игрой: губ и .fuz не б�
 Все маркеры	All markers
 Показать скрытое ({n})	Show hidden ({n})
 моделей осталось: {}	models left: {}
-объектов: {n} · щелчок — выбрать · Shift+мышь — облёт · пробел+мышь — сдвиг камеры · колесо — ближе · F1 — все клавиши	objects: {n} · click to select · Shift+mouse to orbit · Space+mouse to pan · wheel to zoom · F1 for all keys
 Открыть свойства объекта	Open object properties
 и ещё {}	and {} more
 радиус 	radius 
@@ -1415,7 +1411,6 @@ LipGenerator записал незнакомый файл	LipGenerator wrote an 
 разобрано полностью	fully parsed
 не распознано: {}	not recognized: {}
 {name}: навмешей {}, с ошибками {}; {}	{name}: navmeshes {}, with errors {}; {}
-Проверка чтения плагинов, файлы не изменяются.\n\n  forgekit-cli verify "C:\\...\\Skyrim Special Edition\\Data"\n  forgekit-cli verify Мод.esp\n\nСамопроверка навмешей: битые номера, оборванные связи, щели, границы ячеек.\n\n  forgekit-cli navmesh "C:\\...\\Data" Мод.esp	Reads plugins and checks them; the files are not changed.\n\n  forgekit-cli verify "C:\\...\\Skyrim Special Edition\\Data"\n  forgekit-cli verify MyMod.esp\n\nNavmesh self-check: bad indices, broken links, gaps, cell borders.\n\n  forgekit-cli navmesh "C:\\...\\Data" MyMod.esp
 \nФайлов: {}, с ошибками: {bad}	\nFiles: {}, with errors: {bad}
 {}: из {} вариантов показан первый	{}: the first of {} variants is shown
 {}: шаблон пуст	{}: the template is empty
@@ -3413,3 +3408,440 @@ CSMD (служебное)	CSMD (internal)
 @Размер	Size
 @Замок	Lock Data
 Сила (Power)	Power
+Все исходники	All sources
+Всё, что лежит в папке исходников	Everything in the source folder
+Где используется алиас {}	Where alias {} is used
+Записей изменено: {n}, исходников: {m}. Сохраните (Ctrl+S) — новые файлы соберутся. Прежние {old}.psc и {old}.pex останутся на диске: удалите их сами	Records changed: {n}, sources: {m}. Save (Ctrl+S) to build the new files. The old {old}.psc and {old}.pex stay on disk: delete them yourself
+Записей: {}, исходников: {}	Records: {}, sources: {}
+Записи, на которых висит скрипт, и исходники, где он назван	Records the script is attached to and sources that mention it
+Заполнение свойств	Filling properties
+Заполнено свойств: {}. {}	Properties filled: {}. {}
+Заполнить свойства	Auto-fill properties
+Заполнять нечего: подходящих по имени и типу записей нет	Nothing to fill: no records match by name and type
+Здесь пусто: всё собрано.	Nothing here: everything is compiled.
+Из плагина	In the plugin
+Изменённые	Changed
+Имя скрипта	Script name
+Исходник новее собранного файла или ещё не собран	The source is newer than the compiled file or was never compiled
+Исходника {old}.psc нет в папке: переименовать можно только свой скрипт	There is no {old}.psc in the source folder: only your own scripts can be renamed
+Исходники ищутся в папках, а не в Scripts.zip	Sources are searched in folders, not in Scripts.zip
+Меняются записи, сам исходник и исходники, где скрипт упомянут. Записи чужих плагинов станут правками активного.	Changes the records, the source itself and the sources that mention the script. Records of other plugins become overrides in the active one.
+Мест: {}	Places: {}
+Незаданным свойствам — запись с таким же EditorID и подходящим типом, алиасам — алиас с таким именем. Заданное не меняется	Unset properties get the record with the same EditorID and a fitting type, alias properties get the alias of that name. Properties already set do not change
+Нигде не используется.	Not used anywhere.
+Новое имя скрипта	New script name
+Новое имя совпадает с прежним	The new name is the same as the old one
+Новое имя:	New name:
+Переименование	Rename
+Переименование скрипта	Renaming the script
+Переименовать	Rename
+Переименовать…	Rename…
+Правки в редакторе сначала сохраняются. Прежние .pex уходят в резервные копии	Edits in the editor are saved first. Previous .pex files go to the backups
+Сборка	Compile
+Сборка прервалась, подробности в crash.log	Compiling was interrupted, see crash.log
+Скрипт {new} уже есть	Script {new} already exists
+Скрипт переименован, записей: {n}. Отмена — Ctrl+Z	Script renamed, records: {n}. Undo with Ctrl+Z
+Скрипт:	Script:
+Скрипты мода	Mod scripts
+Скрипты мода…	Mod scripts…
+Скрипты, которые названы в активном плагине	Scripts named in the active plugin
+Сначала «Найти»: нужно видеть, что изменится	Press Find first: you need to see what will change
+Собрано: {ok}, с ошибками: {bad}{}	Compiled: {ok}, with errors: {bad}{}
+Собрать все изменённые или выбранные скрипты разом	Compile all changed or selected scripts at once
+Собрать много…	Compile many…
+Собрать отмеченные ({n})	Compile checked ({n})
+Условия, сцены, цели, пакеты, другие алиасы и свойства скриптов	Conditions, scenes, objectives, packages, other aliases and script properties
+исходник	source
+нет исходника	no source
+уже собран в архиве игры или мода	already compiled in an archive of the game or a mod
+, остановлено до сборки: {left}	, stopped before compiling: {left}
+скрипт игры или мода; сборка заменит отдельный файл, например от SKSE	a script of the game or a mod; compiling replaces the loose file, for example one from SKSE
+Свет ячейки и погоды	Cell and weather light
+{}: Свет, туман и лампы, как в игре. Без галочки — ровный белый свет, при котором видны собственные цвета текстур	{}: Light, fog and lamps as in the game. Unchecked, an even white light shows the textures in their own colors
+{}\nНе прозвучит: {why}	{}\nWill not be said: {why}
+любой	anyone
+любая	any
+Говорит: {who}	Speaker: {who}
+Реплики, которые этот NPC сказать не может, погаснут	Lines this NPC cannot say are dimmed
+Говорит любой	Any speaker
+Стадия: {now}	Stage: {now}
+Стадия квеста	Quest stage
+прозвучат {} из {all}	{} of {all} can be said
+Проверяются говорящий и стадия этого квеста. Остальные условия без игры не проверить, они считаются выполненными	The speaker and the stage of this quest are checked. Other conditions cannot be checked without the game and count as met
+это говорит другой	said by someone else
+Под эти условия отбора не подходит ни одна реплика.	No lines match these filters.
+В вашем плагине пока нет реплик. Создайте их в панели «Квест», вкладка «Диалоги», или нажмите «Все», чтобы увидеть реплики игры.	Your plugin has no lines yet. Create them in the Quest pane, Dialogue tab, or press “All” to see the lines of the game.
+В открытом квесте нет реплик, или квест не выбран в панели «Квест».	The open quest has no lines, or no quest is chosen in the Quest pane.
+В загруженных плагинах нет реплик.	The loaded plugins have no lines.
+Показать все реплики	Show all lines
+Щёлкните реплику: внизу появятся её голоса и кнопки «● Записать» и «Из файла…».	Click a line: its voices and the “● Record” and “From file…” buttons appear below.
+Реплика из {home}: новая запись заменит её озвучку в игре	This line is from {home}: a new recording will replace its voice in the game
+{}: список содержит сам себя	{}: the list contains itself
+Вещи	Items
+Что выпадет	What drops
+Уровень игрока	Player level
+Бросить	Roll
+Другой случайный результат, как «Preview Calculated Result» в CK	Another random result, like “Preview Calculated Result” in the CK
+Шанс получить хотя бы один	Chance to get at least one
+В среднем	On average
+Пример: {}	Example: {}
+ничего	nothing
+Ничего не выпадет: {}%	Nothing drops: {}%
+Показаны первые {}, всего {}	Showing the first {} of {}
+{}%	{}%
+объектов: {n} · {}	objects: {n} · {}
+объектов: {n}	objects: {n}
+левая кнопка — выбранное действие, правая (в современном управлении Shift+левая) — текстура · [ и ] радиус · I взять текстуру под указателем · Esc во время мазка — отменить его	left button — the chosen action, right button (Shift+left with modern controls) — texture · [ and ] radius · I pick the texture under the cursor · Esc during a stroke cancels it
+Красит правая кнопка мыши, в современном управлении — Shift+левая. I — взять текстуру под указателем	Paint with the right mouse button, or Shift+left with modern controls. I picks the texture under the cursor
+щелчок выбрать, Ctrl+щелчок добавить, протянуть по пустому месту — рамка · тянуть выбранное — сдвиг, S+мышь — размер · W, E, R ручки сдвига, поворота, размера · Z, X, C держат ось Z, X, Y · G свои оси · Q сетка, Ctrl+Q угол, Shift+Q сетка от объекта · End на поверхность · стрелки, PgUp, PgDn — шаг · D снять выбор\nCtrl+C, X, V копировать, вырезать, вставить; Ctrl+Shift+V на прежнее место · Ctrl+M перенести · Ctrl+D дублировать · Del удалить	click to select, Ctrl+click to add, drag over empty space for a box · drag the selection to move, S+mouse to scale · W, E, R move, rotate and scale gizmos · Z, X, C lock to the Z, X, Y axis · G local axes · Q grid snap, Ctrl+Q angle snap, Shift+Q grid from an object · End drop to surface · arrows, PgUp, PgDn nudge · D deselect\nCtrl+C, X, V copy, cut, paste; Ctrl+Shift+V paste in place · Ctrl+M move here · Ctrl+D duplicate · Del delete
+правая кнопка + мышь — смотреть вокруг · правая + WASD — лететь, Q и E вниз и вверх, Shift быстрее, Ctrl медленнее, колесо — скорость · Alt+левая — облёт выбранного или точки под курсором · средняя кнопка или пробел — сдвиг · колесо — к точке под курсором · F или Shift+F к выбранному · T сверху · C следующий вид · 0 без перспективы\nУправление как в CK: «Правка → Настройки»	right button + mouse to look around · right + WASD to fly, Q and E down and up, Shift faster, Ctrl slower, wheel changes the speed · Alt+left to orbit the selection or the point under the cursor · middle button or Space to pan · wheel to zoom to the point under the cursor · F or Shift+F to the selection · T top view · C next view · 0 no perspective\nCreation Kit controls: Edit → Settings
+скорость ×{} · колесо меняет · Shift быстрее · Ctrl медленнее	speed ×{} · wheel changes it · Shift faster · Ctrl slower
+щелчок — выбрать · Shift+мышь — облёт · пробел+мышь — сдвиг камеры · колесо — ближе · F1 — все клавиши	click to select · Shift+mouse to orbit · Space+mouse to pan · wheel to zoom · F1 for all keys
+правая кнопка + WASD — лететь · Alt+левая — облёт · средняя — сдвиг · Shift+левая — текстура · F1 — все клавиши	right button + WASD to fly · Alt+left to orbit · middle to pan · Shift+left for texture · F1 for all keys
+щелчок — выбрать · правая кнопка + WASD — лететь · Alt+левая — облёт · средняя — сдвиг · колесо — ближе · F1 — все клавиши	click to select · right button + WASD to fly · Alt+left to orbit · middle to pan · wheel to zoom · F1 for all keys
+Как управлять камерой?	How do you want to control the camera?
+Современно	Modern
+Современная	Modern
+Как в Creation Kit	Like the Creation Kit
+Зажмите правую кнопку: мышь смотрит вокруг, WASD — полёт. Как в Unreal и Unity	Hold the right button: the mouse looks around, WASD flies. As in Unreal and Unity
+Shift+мышь — облёт, пробел+мышь — сдвиг. Клавиши и правая кнопка как в CK	Shift+mouse to orbit, Space+mouse to pan. Keys and the right button as in the CK
+Поменять можно в «Правка → Настройки».	You can change it in Edit → Settings.
+Окно мира: камера и клавиши	World window: camera and keys
+Камера	Camera
+Клавиши ручек	Gizmo keys
+W сдвиг, E поворот, R размер · F к выбранному · End на поверхность	W move, E rotate, R scale · F to the selection · End drop to surface
+E сдвиг, W поворот, 2 размер · Shift+F к выбранному · F на поверхность	E move, W rotate, 2 scale · Shift+F to the selection · F drop to surface
+Скорость полёта	Flight speed
+Чувствительность мыши	Mouse sensitivity
+Плавный разгон и остановка	Smooth start and stop
+Вертикаль наоборот	Invert vertical look
+Угол обзора	Field of view
+Подсказка с клавишами внизу окна мира	Key hints at the bottom of the world window
+Пересчитать ({})	Recalculate ({})
+Сундуки и ящики	Chests and containers
+Жители	Inhabitants
+Лежит на виду	Lying around
+Расчёт прервался, подробности в crash.log	The calculation stopped, see crash.log
+Добыча зоны	Zone loot
+Посчитать	Calculate
+Сундуки, жители и предметы во всех ячейках зоны, как «Analyze Loot» в CK. Цены без зачарований	Containers, inhabitants and items in every cell of the zone, like “Analyze Loot” in the CK. Prices without enchantments
+Посчитано для других условий	Calculated for other conditions
+К этой зоне не отнесена ни одна ячейка.	No cell belongs to this zone.
+ячеек {} · уровень {} · всего на {:.0} золотых · вес {:.0}	cells {} · level {} · worth {:.0} gold in total · weight {:.0}
+{t}: {n}, на {:.0}	{t}: {n}, worth {:.0}
+Цена всех штук	Value of all of them
+Авторасчёт	Auto-calc
+записанные числа верны	the stored numbers are right
+Пересчитать	Recalculate
+Записать числа, которые посчитал бы CK	Write the numbers the CK would calculate
+{}: записано {}, по расчёту {}	{}: stored {}, calculated {}
+Пересчитано	Recalculated
+Пересчёт	Recalculation
+Пересчитывать нечего: числа верны или авторасчёт выключен	Nothing to recalculate: the numbers are right or auto-calc is off
+Пересчитано записей: {n}. Отмена — Ctrl+Z	Records recalculated: {n}. Undo with Ctrl+Z
+Пересчитать цены и характеристики	Recalculate costs and stats
+Действие над объектами ({})	Batch action ({})
+Включать вместе с объектом	Enable together with an object
+Связать с объектом (Linked Ref)	Link to an object (Linked Ref)
+Активировать вместе с объектом	Activate together with an object
+Назначить владельца	Set owner
+Назначить зону столкновений	Set encounter zone
+Назначить постоянную локацию	Set persist location
+Назначить тип в локации	Set location ref type
+Назначить MultiBound	Set MultiBound
+Прикрепить к объекту	Attach to an object
+Брать предмет из списка уровней	Take the item from a leveled list
+Светиться от лампы или погоды (Emittance)	Glow with a light or weather (Emittance)
+Шаблон освещения комнаты	Room lighting template
+Отражать в воде	Reflect in water
+Отражать в обычной воде сам	Reflected by auto water
+Не укладывать физикой при загрузке	Don't Havok settle on load
+Не возрождать	No respawn
+Скрыть с местной карты	Hide from local map
+Выровнять по объекту	Align to an object
+Дать EditorID по порядку	Give numbered EditorIDs
+Действия над выбранными	Batch actions
+Действия над выбранными…	Batch actions…
+Выбрано объектов: {}	Objects selected: {}
+Действие	Action
+{} в {:08X}	{} at {:08X}
+не выбран	not chosen
+Объект:	Object:
+Последний выбранный	Last selected
+Действие получат остальные	The others get the action
+Наоборот: включать, когда он выключен	Opposite: enable when it is disabled
+И преломлять	Refract as well
+Ключевое слово:	Keyword:
+без слова	no keyword
+Без ключевого слова	Without a keyword
+Задержка, с: от	Delay, s: from
+Наименьшая задержка	Shortest delay
+Наибольшая задержка	Longest delay
+У каждого объекта своя случайная задержка из этого промежутка	Every object gets its own random delay from this range
+Активируется только так	Activated only this way
+Начало имени	Name prefix
+Получится: {} … {}	Result: {} … {}
+Такого скрипта в папке и архивах нет	There is no such script in the folder or archives
+включить	on
+выключить	off
+Выполнить	Apply
+Убрать это у выбранных объектов	Remove this from the selected objects
+Действие над объектами	Batch action
+Изменено: {}, пропущено: {} — им это не подходит. Отмена — Ctrl+Z	Changed: {}, skipped: {} (does not apply to them). Undo with Ctrl+Z
+Изменено: {}. Отмена — Ctrl+Z	Changed: {}. Undo with Ctrl+Z
+Выбрать	Choose
+{}: эта клавиша занята программой	{}: this key belongs to the program
+Без перспективы	No perspective
+Вернуть все клавиши	Restore all keys
+Вернуть обычную клавишу	Restore the default key
+Вернуть: {}	Restore: {}
+Взять текстуру под указателем	Pick the texture under the pointer
+Вид навмеша	Navmesh view
+Вид сверху	Top view
+Вперёд по истории	Forward in history
+Вся программа	Whole program
+Всё	Everything
+Выбирать	Pick
+Выбирать: {}	Pick: {}
+Выбрать остальное	Select the rest
+Выделить всё	Select all
+Высоты, текстуры и цвет земли ({})	Terrain heights, textures and color ({})
+Где искать	Where to search
+Дублировать запись	Duplicate the record
+Дублировать объект	Duplicate the object
+Замена объектов	Replacing objects
+Камера к выбранному	Camera to the selection
+Клавиша: {}	Key: {}
+Клавиши…	Keys…
+На пол или всё связанное	To the floor, or everything connected
+Нажмите сочетание. Esc — оставить как было, Backspace — без клавиши	Press a key combination. Esc keeps the old one, Backspace removes the key
+Назад по истории	Back in history
+Найти и заменить объекты	Find and replace objects
+Найти команду	Find a command
+Оси самого объекта вместо осей мира ({})	The axes of the object instead of the world axes ({})
+Осталось без клавиши: {}	Left without a key: {}
+Остальное мышь не замечает: удобно, когда мешают стены, растения или объёмы	The mouse ignores the rest: handy when walls, plants or volumes get in the way
+Открыть квест	Open the quest
+Открыть менеджер сюжетов	Open the story manager
+Открыть озвучку	Open the voice pane
+Открыть окно мира	Open the world window
+Открыть скрипты	Open scripts
+Открыть таблицу	Open the table
+Отменить	Undo
+Перенести, сохранив координаты	Move here, keeping the coordinates
+Повернуть сторону	Flip an edge
+Поворот с шагом	Snap rotation
+Повторить	Redo
+Под водой	Under water
+Показать подсказки	Show suggestions
+Правка земли	Terrain editing
+Правка навмеша	Navmesh editing
+Правка навмеша ({})	Navmesh editing ({})
+Предпочтительный или переход	Preferred, or a portal
+Предыдущий найденный	Previous match
+Привязать сетку к объекту: нажмите и щёлкните по нему. Ещё раз или {} — снова сетка мира	Attach the grid to an object: press and click it. Press again or use {} for the world grid
+Пробел	Space
+Прочитать сцену заново	Reload the scene
+Радиус кисти больше	Larger brush
+Радиус кисти меньше	Smaller brush
+Разрезать сторону	Split an edge
+Ручка поворота	Rotate gizmo
+Ручка размера	Scale gizmo
+Ручка сдвига	Move gizmo
+Свои клавиши для любой команды	Your own keys for any command
+Свои оси объекта	Local axes
+Сетка от объекта	Grid from an object
+Следующий вид	Next view
+Следующий найденный	Next match
+Слить точки	Merge points
+Снять выбор	Clear the selection
+Снять выбор навмеша	Clear the navmesh selection
+Собрать скрипт	Compile the script
+Создать запись	Create a record
+Создать треугольник	Create a triangle
+Сохранить исходник и записать .pex ({})	Save the source and write the .pex ({})
+Спрятать предметы	Hide objects
+Таблица записей	Record table
+Только: {}	Only: {}
+Удалить запись из плагина	Remove the record from the plugin
+Удалить из навмеша	Delete from the navmesh
+Удалить объект	Delete the object
+Удалить точку границы	Delete a border point
+Что можно выбрать мышью	What the mouse can pick
+Чужие объекты получат правку в активном плагине. Отмена — одним шагом	Objects of other plugins get an override in the active plugin. One undo step
+Шаг по сетке	Snap to grid
+Щёлкните клавишу, чтобы заменить её. Стрелки, Esc, Enter, копирование и клавиши, которые держат вместе с мышью, не меняются	Click a key to change it. Arrows, Esc, Enter, copying and keys held together with the mouse cannot be changed
+Это сочетание занято копированием и вставкой	This combination is used for copy and paste
+без основы	no base
+в выбранном	in the selection
+в открытой ячейке	in the open cell
+во всей игре	in the whole game
+во всём этом мире	in this whole world
+команда или клавиша	command or key
+нажмите…	press…
+только	only
+{k}: ссылка в никуда	{k}: a reference to nowhere
+в модели есть {k}: анимация, частицы или кости не складываются	the model has {k}: animation, particles or bones cannot be merged
+необычный корень модели	unusual model root
+складывать нечего	nothing to merge
+у тела есть сочленения	the body has constraints
+модели старого и нового Skyrim в одну не складываются	models of the old and the new Skyrim cannot be merged into one
+необычные материалы формы	unusual shape materials
+Разобрать сборную статику ({})	Take apart a merged static ({})
+Собрать в одну статику ({})	Merge into one static ({})
+для сборки нужны хотя бы два объекта	merging needs at least two objects
+модель не сборная: частей в ней нет	this is not a merged model: it has no parts
+на объект ссылаются	other records refer to the object
+объект выключен	the object is disabled
+объекты стоят в разных местах	the objects are in different places
+у объекта свои настройки: {name}	the object has its own settings: {name}
+у основы замена текстур	the base has replaced textures
+у основы нет модели	the base has no model
+это метка редактора	this is an editor marker
+это не статика	this is not a static
+нет файла модели {path}	no model file {path}
+размер не 1, а у модели есть столкновения	the scale is not 1 and the model has collision
+модель другого формата, чем у большинства	the model has a different format than most
+в модели нет ни одной формы	the model has no shapes
+Чтение моделей прервалось, подробности в crash.log	Reading models stopped, see crash.log
+Собрать в одну статику	Merge into one static
+Собрать в одну статику…	Merge into one static…
+Читаю модели…	Reading models…
+Подходит объектов: {}	Objects that fit: {}
+Не подходит: {}. Они останутся на месте	Do not fit: {}. They stay in place
+EditorID новой статики	EditorID of the new static
+Модель запишется в Data\\meshes\\scol. Столкновения частей сохраняются. Отмена вернёт объекты, а файл останется	The model is written to Data\\meshes\\scol. The parts keep their collision. Undo brings the objects back, the file stays
+Сборка статики	Merging statics
+Собрано в одну модель: {m}. Ctrl+Z вернёт объекты	Merged into one model: {m}. Ctrl+Z brings the objects back
+Разборка статики	Taking a static apart
+не разобрать: у частей ({lost}) основы нет среди загруженных плагинов	cannot take apart: the bases of some parts ({lost}) are not in the loaded plugins
+Разобрано на части: {}	Taken apart, parts: {}
+Разобрать на части	Take apart
+Слои действуют, но не записались: {e}	Layers work but were not saved: {e}
+Слои	Layers
+Слои видны только в редакторе и в плагин не пишутся. Отмеченный слой получает новые объекты	Layers exist only in the editor and are not written to the plugin. The marked layer gets new objects
+Новое — без слоя	New objects: no layer
+без слоя	no layer
+Сюда выбранное	Selection here
+Новое — в слой «{title}»	New objects: layer “{title}”
+виден	shown
+Виден: {title}	Shown: {title}
+заперт	locked
+Заперт: {title}	Locked: {title}
+Мышь не выбирает объекты этого слоя	The mouse does not select objects of this layer
+Имя слоя {}	Layer name {}
+Выбрать слой «{title}»	Select layer “{title}”
+Выбрать объекты слоя в открытой ячейке	Select the objects of the layer in the open cell
+Убрать слой «{title}»	Remove layer “{title}”
+Убрать слой. Объекты останутся	Remove the layer. The objects stay
+Выбранное — в слой «{title}»	Selection to layer “{title}”
+Новый слой	New layer
+Слой {i}	Layer {i}
+Спрятать или запереть сразу много объектов	Hide or lock many objects at once
+Собрать модель	Merge
+{level} {name}, по уровню игрока	{level} {name}, leveled
+Важность	Severity
+Зона	Zone
+Кого ставят	Actor
+Мест	Places
+Уровень зоны сейчас	Zone level now
+Уровни зоны	Zone levels
+Уровни существ	Actor levels
+Что не так	Problem
+базового объекта {} нет среди загруженных	the base object {} is not loaded
+внимание	warning
+дверь {} не ведёт обратно	door {} does not lead back
+дверь ведёт к объекту, которого нет	the door leads to an object that does not exist
+дверь ведёт к удалённой двери	the door leads to a deleted door
+двойник объекта {} на том же месте	a duplicate of {} in the same place
+нет базового объекта	no base object
+никого	nobody
+ошибка	error
+размер ноль	zero scale
+стоит в клетке {x},{y}, а записан в {},{} мира {}	stands in cell {x},{y} but is stored in {},{} of world {}
+только ключом	key only
+ и ещё {}	 and {} more
+Архив	Archive
+Всего	Total
+Записей	Records
+КБ	KB
+КБ модели	Model KB
+КБ текстур	Texture KB
+Кому нужен	Needed by
+Обновить габариты и списки текстур	Update bounds and texture lists
+Стоит в мире	Placed
+Текстур	Textures
+Треугольников	Triangles
+Форм	Shapes
+Что устарело	What is stale
+Штук	Count
+габариты и список текстур	bounds and texture list
+габариты меньше модели	the bounds are smaller than the model
+повреждён блок {i}: {e}	block {i} is damaged: {e}
+список текстур	texture list
+текстуры нет	the texture is missing
+Пропавшие модели, значки и текстуры	Missing models, icons and textures
+Ошибки в ячейках	Errors in cells
+Все загруженные плагины	All loaded plugins
+Устаревшие габариты и списки текстур	Stale bounds and texture lists
+Размеры моделей	Model sizes
+Нагрузка открытой ячейки	Load of the open cell
+Лишнее в архиве мода	Unused files in the mod archive
+Все замки	All locks
+Кто появится в зонах	Actors by encounter zone
+Файлов нет ни в папке Data, ни в архивах загруженных плагинов	The files are neither in the Data folder nor in the archives of the loaded plugins
+Двойники на одном месте, двери в никуда, объекты без основы или не в своей клетке	Duplicates in one place, doors to nowhere, objects without a base or in the wrong cell
+Битые ссылки и неподходящие типы в каждом плагине, а не только в активном	Broken references and wrong types in every plugin, not only in the active one
+Модель сменили, а запись помнит прежнюю: предмет может пропадать у края экрана	The model was changed but the record remembers the old one: the object may vanish at the edge of the screen
+Самые тяжёлые модели сверху	The heaviest models first
+Сколько в ячейке треугольников и вызовов рисования. Снаружи считаются загруженные клетки	Triangles and draw calls in the cell. Outside, the loaded cells are counted
+Файлы, которые не нужны ни записям мода, ни его моделям, ни скриптам	Files that no record, model or script of the mod needs
+Двери и сундуки с замками, их сложность и ключи	Locked doors and containers, their difficulty and keys
+NPC по зонам столкновений и их уровни для игрока этого уровня	Actors by encounter zone and their levels for a player of this level
+Проверки	Checks
+Какая проверка	Which check
+мой плагин	my plugin
+Созданное и изменённое активным плагином	Created and changed by the active plugin
+всё загруженное	everything loaded
+Идёт проверка…	Checking…
+Найти в таблице	Find in the table
+Строк: {}	Rows: {}
+Копировать таблицу	Copy the table
+С табуляцией: вставляется в Excel	Tab-separated: paste it into Excel
+Обновить записи ({})	Update records ({})
+Записать верные значения в активный плагин. Отмена — одним шагом	Write the right values to the active plugin. One undo step
+Плагин с тех пор изменился	The plugin has changed since
+Обновление записей	Updating records
+Обновлено записей: {n}. Отмена — Ctrl+Z	Records updated: {n}. Undo with Ctrl+Z
+Активный плагин	Active plugin
+EditorID мира	EditorID of the world
+{n}: файлов {}, {} КБ	{n}: files {}, {} KB
+{world} — не мир	{world} is not a worldspace
+{}: квестов {}	{}: quests {}
+{}: лёгкий плагин, своих записей {own}, сменили номер {n}	{}: light plugin, own records {own}, renumbered {n}
+{}: строк {}	{}: rows {}
+Дальняя земля: файлов {}, {} КБ	Distant land: files {}, {} KB
+Записано: {f}	Written: {f}
+Квестов, которые стартуют вместе с игрой, нет: файл Seq не нужен	No quests start with the game: the Seq file is not needed
+Лица и озвучка лежат под прежними номерами: создайте их заново. Начатые сохранения игры прежних номеров не найдут	Faces and voice files keep the old numbers: make them again. Existing saves will not find the old numbers
+Лица: нужны {}, создано {made}, не вышло {bad}, остальные уже верны	Faces: needed {}, made {made}, failed {bad}, the rest are up to date
+ОШИБКА	ERROR
+Прежние файлы — в {}	The previous files are in {}
+Прежний плагин — в {}	The previous plugin is in {}
+Упаковывать нечего	There is nothing to pack
+замена файла игры, не взята	replaces a game file, not taken
+имя плагина	plugin name
+не хватает: {what}	missing: {what}
+незнакомый ключ {x}	unknown option {x}
+нет выгрузки {x}; есть {}	no export {x}; there are {}
+нет отчёта {what}; есть {}	no report {what}; there are {}
+нет файла	missing file
+номера сменятся у записей ({n}), а на этот плагин ссылаются {}: их ссылки сломаются. Ключ --all — всё равно сделать	{n} records will be renumbered, but {} depend on this plugin and their references will break. Use --all to do it anyway
+папка Data	Data folder
+папка для таблиц	folder for the tables
+плагин не найден	plugin not found
+после {x} нужно значение	{x} needs a value
+уровень — число от 1 до 255	the level is a number from 1 to 255
+уровни: 4, 8, 16, 32 через запятую	levels: 4, 8, 16, 32 separated by commas
+ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.	ForgeKit without a window.\n\nChecks, no files are changed:\n  verify Data | Mod.esp        can the plugins be read\n  check Data Mod.esp           errors of the plugin\n  navmesh Data Mod.esp         errors of the navmeshes\n  report Data Mod.esp REPORT   {} [--all] [--level N] [--out file]\n\nBuilding a mod, previous files are copied to backups:\n  faces Data Mod.esp           NPC faces that are missing or stale [--all]\n  lod Data Mod.esp WORLD       distant land [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Mod.esp             quests that start with the game\n  pack Data Mod.esp            BSA archive [--sources] [--one] [--plain]\n  texts Data Mod.esp FOLDER    exports to tables [names] [--all]\n  esl Data Mod.esp             make the plugin light\n\nLanguage: --lang ru or --lang en. Exit code: 0 fine, 1 errors were found, 2 failed.
+Ничего не найдено	Nothing found

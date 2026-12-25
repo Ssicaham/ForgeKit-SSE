@@ -47,6 +47,8 @@ impl Technique {
         let on = |c: bool, f: u32| if c { f } else { 0 };
         // Вид берётся из материала, но действует только вместе со своим флагом: так же решает игра.
         let k = match p.kind {
+            // У материалов PBR свои виды; в шейдерах игры есть только свечение.
+            _ if p.pbr() => if has(p, 38) { kind::GLOW } else { kind::PLAIN },
             1 if has(p, 7) => kind::ENVMAP,
             2 if has(p, 38) => kind::GLOW,
             3 if has(p, 11) => kind::PARALLAX,
@@ -58,15 +60,16 @@ impl Technique {
             _ if has(p, 61) => kind::TREE,
             _ => kind::PLAIN,
         };
+        let own = !p.pbr();
         Technique(k << 24
             | on(colors && has(p, 37), flag::VERTEX_COLOR)
             | on(skinned, flag::SKINNED)
             | on(has(p, 12), flag::MODEL_SPACE_NORMALS)
             | on(has(p, 0), flag::SPECULAR)
-            | on(has(p, 57), flag::SOFT)
-            | on(has(p, 58), flag::RIM)
-            | on(has(p, 59), flag::BACK)
-            | on(has(p, 53), flag::ANISO)
+            | on(own && has(p, 57), flag::SOFT)
+            | on(own && has(p, 58), flag::RIM)
+            | on(own && has(p, 59), flag::BACK)
+            | on(own && has(p, 53), flag::ANISO)
             | on(alpha_test, flag::ALPHA_TEST))
     }
     pub fn kind(self) -> u32 {
@@ -217,6 +220,15 @@ pub fn vertex_buffers(s: &Shader, t: Technique, p: &Lighting, world: &Transform,
     f.b
 }
 
+/// Срединная шероховатость карт `_rmaos` (396 карт из 2772): сами карты шейдер игры не читает.
+const ROUGH: f32 = 0.74;
+/// Блик шейдера игры, похожий на блик шероховатой поверхности: сила и резкость.
+/// Степень 2/r⁴ − 2 и множитель (n + 2)/8 — обычная замена микрограней степенью косинуса.
+fn gloss(share: f32, rough: f32) -> (f32, f32) {
+    let n = (2.0 / rough.clamp(0.2, 1.0).powi(4) - 2.0).max(1.0);
+    (share.clamp(0.0, 1.0) * (n + 2.0) / 8.0, n)
+}
+
 /// `lamps` — места ламп от камеры, как и `world`.
 pub fn pixel_buffers(s: &Shader, t: Technique, p: &Lighting, world: &Transform, light: &Light, lamps: &[Lamp], env_mask: bool) -> Buffers {
     let mut f = Fill::new(s, [19, 24, 3]);
@@ -240,7 +252,9 @@ pub fn pixel_buffers(s: &Shader, t: Technique, p: &Lighting, world: &Transform, 
         _ => {}
     }
     if t.is(flag::SPECULAR) {
-        f.set(1, 25, &[p.specular[0] * p.specular_mult, p.specular[1] * p.specular_mult, p.specular[2] * p.specular_mult, p.glossiness]);
+        let (k, sharp) = if p.pbr() { gloss(p.glossiness, ROUGH * p.specular_mult) } else { (p.specular_mult, p.glossiness) };
+        let color = if p.pbr() { [k; 3] } else { p.specular.map(|x| x * k) };
+        f.set(1, 25, &[color[0], color[1], color[2], sharp]);
     }
     if t.is(flag::SOFT | flag::RIM) {
         f.set(1, 28, &p.effects);
@@ -346,6 +360,20 @@ mod tests {
         let b = pixel_buffers(&s, Technique::new(&p, false, false, true), &p, &w, &Light::default(), &l[..1], false);
         assert_eq!((b[2][116], &b[2][60..64]), (1.0, &[5.0, 4.0, 6.0, 100.0][..]));
         assert_eq!(pixel_buffers(&s, Technique::new(&p, false, false, false), &p, &w, &Light::default(), &[], false)[2][116], 0.0);
+    }
+    /// Числа стены из мода с PBR: как обычный блик 0,04 — это степень, при которой он ложится на всю поверхность.
+    #[test]
+    fn pbr_material_does_not_burn_out() {
+        let s = shader(64, [2, 15, 30], &[(25, 16)]);
+        let p = Lighting { flags: [0x8240_0301, 0x0080_8021 | 0xF << 25], specular: [1.0; 3], specular_mult: 1.0, glossiness: 0.04, ..Default::default() };
+        let t = Technique::new(&p, true, false, false);
+        assert!(p.pbr() && t.kind() == kind::PLAIN && t.is(flag::SPECULAR) && !t.is(flag::SOFT | flag::RIM | flag::BACK));
+        let b = pixel_buffers(&s, t, &p, &Transform::default(), &Light::default(), &[], false);
+        assert!(b[1][16] < 0.05 && b[1][19] > 1.0, "{:?}", &b[1][16..20]);
+        // Свечение из карты остаётся, а без признака PBR числа идут в шейдер как есть.
+        assert_eq!(Technique::new(&Lighting { flags: [1, 1 << 23 | 1 << 6], ..Default::default() }, false, false, false).kind(), kind::GLOW);
+        let old = Lighting { flags: [1, 0], ..p };
+        assert_eq!(&pixel_buffers(&s, Technique::new(&old, false, false, false), &old, &Transform::default(), &Light::default(), &[], false)[1][16..20], [1.0, 1.0, 1.0, 0.04]);
     }
     #[test]
     fn light_moves_into_object_space() {

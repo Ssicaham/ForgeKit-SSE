@@ -22,10 +22,17 @@ pub struct Graph {
     pub focus: Option<Key>,
     /// Подобрать масштаб, чтобы был виден весь граф.
     fit: bool,
+    /// Условия, при которых смотрим на разговор: кто говорит и на какой стадии квест.
+    pub who: Option<Key>,
+    pub stage: Option<i64>,
+    /// Что при этом не прозвучит и почему; ключ — для чего посчитано.
+    pub mute: (Option<Mood>, HashMap<Key, String>),
 }
+/// Квест, ревизия записей, говорящий, стадия и готов ли список людей.
+type Mood = (Key, u64, Option<Key>, Option<i64>, bool);
 impl Default for Graph {
     fn default() -> Graph {
-        Graph { built: None, nodes: vec![], moved: HashMap::new(), pos: HashMap::new(), pan: vec2(20.0, 20.0), zoom: 1.0, drag: None, focus: None, fit: false }
+        Graph { built: None, nodes: vec![], moved: HashMap::new(), pos: HashMap::new(), pan: vec2(20.0, 20.0), zoom: 1.0, drag: None, focus: None, fit: false, who: None, stage: None, mute: Default::default() }
     }
 }
 
@@ -104,6 +111,7 @@ impl Editor {
             g.pos.extend(g.moved.iter().filter(|(k, _)| g.nodes.iter().any(|n| n.0.key == **k)).map(|(k, p)| (*k, *p)).collect::<Vec<_>>());
             g.built = Some((q, self.s.revision));
         }
+        self.graph_mood(q);
         self.graph_bar(ui, q);
         let mut g = std::mem::take(&mut self.qw.graph);
         let (area, bg) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
@@ -168,7 +176,9 @@ impl Editor {
             let h = Rect::from_min_size(r.min, vec2(W, HEAD) * z);
             painter.rect_filled(h, 5.0 * z, if n.start { Color32::from_rgb(52, 74, 58) } else { Color32::from_rgb(48, 54, 68) });
             painter.rect_stroke(r, 5.0 * z, Stroke::new(if sel { 2.0 } else { 1.0 }, if sel { ACCENT } else { Color32::from_gray(75) }), egui::StrokeKind::Outside);
-            label(h, title, if mine { OKC } else { Color32::from_gray(225) });
+            // Тема, в которой ничего не прозвучит, гаснет целиком.
+            let silent = !n.infos.is_empty() && n.infos.iter().all(|i| g.mute.1.contains_key(&i.key));
+            label(h, title, if silent { Color32::from_gray(95) } else if mine { OKC } else { Color32::from_gray(225) });
             let hr = ui.interact(h.intersect(area), ui.scope_id().with(("topic", n.key)), Sense::click_and_drag());
             hr.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tf!("Тема: {title}")));
             if hr.clicked() {
@@ -200,13 +210,14 @@ impl Editor {
                 }
                 t += if inf.text.is_empty() { t!("(без текста)") } else { &inf.text };
                 let t = format!("{}{}", if inf.conditions > 0 { format!("({}) ", inf.conditions) } else { String::new() }, short(&t, 90));
-                label(rr, &t, if self.s.active.records.contains_key(&inf.key) { Color32::from_gray(225) } else { Color32::from_gray(165) });
+                let mute = g.mute.1.get(&inf.key);
+                label(rr, &t, if mute.is_some() { Color32::from_gray(85) } else if self.s.active.records.contains_key(&inf.key) { Color32::from_gray(225) } else { Color32::from_gray(165) });
                 let ir = ui.interact(rr.intersect(area), ui.scope_id().with(("info", inf.key)), Sense::click());
                 ir.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tf!("Реплика: {t}")));
                 if ir.clicked() {
                     open = Some(inf.key);
                 }
-                ir.on_hover_text(&inf.text);
+                ir.on_hover_text(match mute { Some(why) => tf!("{}\nНе прозвучит: {why}", inf.text), None => inf.text.clone() });
                 // Кружок справа — начало новой связи.
                 let port = rr.right_center() - vec2(8.0, 0.0) * z;
                 let pr = ui.interact(Rect::from_center_size(port, vec2(16.0, 16.0) * z), ui.scope_id().with(("port", inf.key)), Sense::drag()).on_hover_text(t!("Потяните к теме, чтобы добавить выбор игрока"));
@@ -247,6 +258,32 @@ impl Editor {
         }
     }
 
+    /// Номера стадий квеста по порядку.
+    fn stages(&self, q: Key) -> Vec<i64> {
+        let Ok((_, d)) = self.s.decode_winner(q) else { return vec![] };
+        let mut v: Vec<i64> = tree::find(&d.nodes, "Stages").into_iter().flat_map(|n| &n.children).filter_map(|n| match tree::find(&n.children, "StageIndex.StageIndex")?.val()? { fk_core::tree::Val::Int(i) => Some(*i), _ => None }).collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+    /// Что не прозвучит при выбранном говорящем и стадии.
+    fn graph_mood(&mut self, q: Key) {
+        let (who, stage) = (self.qw.graph.who, self.qw.graph.stage);
+        if who.is_none() && stage.is_none() { return self.qw.graph.mute = Default::default() }
+        let cast = if who.is_some() { self.people() } else { None };
+        let now = (q, self.s.revision, who, stage, cast.is_some());
+        if self.qw.graph.mute.0 == Some(now) { return }
+        let mut out = HashMap::new();
+        for i in self.qw.graph.nodes.iter().flat_map(|n| &n.0.infos) {
+            let why = stage.and_then(|s| self.s.blocked_at(i.key, q, s)).or_else(|| {
+                let v = cast.as_ref()?.cast.voices(&self.s, i.key);
+                (v.known && !v.people.contains(&who?)).then(|| t!("это говорит другой").to_string())
+            });
+            if let Some(w) = why { out.insert(i.key, w); }
+        }
+        self.qw.graph.mute = (Some(now), out);
+    }
+
     fn graph_bar(&mut self, ui: &mut Ui, q: Key) {
         let sig = self.current.and_then(|k| self.s.sig_of(k));
         let cur = self.current.unwrap_or_default();
@@ -285,6 +322,25 @@ impl Editor {
             }
             ui.weak(t!("колесо — прокрутка, Ctrl+колесо — масштаб"));
         });
+        let (mut pick, stages) = (false, self.stages(q));
+        ui.horizontal_wrapped(|ui| {
+            let who = self.qw.graph.who.and_then(|k| self.s.row(k)).map_or(t!("любой").to_string(), |r| if r.name.is_empty() { r.edid.to_string() } else { r.name.to_string() });
+            let g = &mut self.qw.graph;
+            pick = ui.button(tf!("Говорит: {who}")).on_hover_text(t!("Реплики, которые этот NPC сказать не может, погаснут")).clicked();
+            if g.who.is_some() && named(ui.small_button("✕"), t!("Говорит любой")).clicked() { g.who = None }
+            let now = g.stage.map_or(t!("любая").to_string(), |s| s.to_string());
+            let r = egui::ComboBox::from_id_salt("graph-stage").selected_text(tf!("Стадия: {now}")).show_ui(ui, |ui| {
+                ui.selectable_value(&mut g.stage, None, t!("любая"));
+                for s in &stages { ui.selectable_value(&mut g.stage, Some(*s), s.to_string()); }
+            });
+            named(r.response, t!("Стадия квеста"));
+            if g.who.is_some() || g.stage.is_some() {
+                let all: usize = g.nodes.iter().map(|n| n.0.infos.len()).sum();
+                ui.weak(tf!("прозвучат {} из {all}", all - g.mute.1.len())).on_hover_text(t!("Проверяются говорящий и стадия этого квеста. Остальные условия без игры не проверить, они считаются выполненными"));
+                if g.who.is_some() && g.mute.0.is_some_and(|m| !m.4) { ui.spinner(); }
+            }
+        });
+        if pick { self.picker = Some(Picker::new(Target::Talker, &[*b"NPC_", *b"TACT"])) }
         let info = topic.filter(|_| sig == Some(*b"INFO")).and_then(|t| {
             let n = &self.qw.graph.nodes.iter().find(|n| n.0.key == t)?.0;
             let i = n.infos.iter().position(|i| i.key == cur)?;

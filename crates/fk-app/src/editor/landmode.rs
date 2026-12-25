@@ -169,7 +169,7 @@ impl Editor {
                         }
                     }
                 });
-            }).response.on_hover_text(t!("Красит правая кнопка мыши. I — взять текстуру под указателем"));
+            }).response.on_hover_text(t!("Красит правая кнопка мыши, в современном управлении — Shift+левая. I — взять текстуру под указателем"));
             l.texture = pick;
             ui.label(t!("до"));
             let mut m = l.most * 100.0;
@@ -199,7 +199,9 @@ impl Editor {
         w.soil.under = under.filter(|_| r.hovered());
         let (dt, mods) = ui.input(|i| (i.stable_dt.min(0.1), i.modifiers));
         let down = |b| ui.input(|i| i.pointer.button_down(b));
-        let start = if steer { None } else if r.drag_started_by(B::Primary) || r.clicked() { Some(w.soil.job) } else if r.drag_started_by(B::Secondary) || r.secondary_clicked() { Some(Job::Paint) } else { None };
+        let modern = w.handling.modern();
+        // В современном управлении правая кнопка у камеры, поэтому текстуру кладёт Shift+левая.
+        let start = if steer { None } else if r.drag_started_by(B::Primary) || r.clicked() { Some(if modern && mods.shift { Job::Paint } else { w.soil.job }) } else if !modern && (r.drag_started_by(B::Secondary) || r.secondary_clicked()) { Some(Job::Paint) } else { None };
         // Мазок начинается там, где нажали кнопку: пока egui решал, что это протягивание, мышь уже ушла.
         let press = ui.input(|i| i.pointer.press_origin()).map_or(m, |p| [(p.x - r.rect.left()) / r.rect.width(), (p.y - r.rect.top()) / r.rect.height()]);
         let first = start.and_then(|_| w.soil_under(press, aspect));
@@ -273,14 +275,15 @@ impl Editor {
         }
     }
     pub(super) fn land_keys(&mut self, ui: &mut Ui) {
-        let hit = |m: Modifiers, k: K| ui.input_mut(|i| i.consume_key(m, k));
-        let n = Modifiers::NONE;
-        if hit(n, K::H) { self.world.tool = Tool::Objects; return }
-        if hit(Modifiers::COMMAND, K::E) { self.world.tool = Tool::Nav; return }
+        let keys = self.bound();
+        let ctx = ui.ctx().clone();
+        let hit = |c: Cmd| keys.hit(&ctx, c);
+        if hit(Cmd::Land) { self.world.tool = Tool::Objects; return }
+        if hit(Cmd::Nav) { self.world.tool = Tool::Nav; return }
         let l = &mut self.world.soil;
-        if hit(n, K::OpenBracket) { l.radius = (l.radius / 1.25).max(64.0) }
-        if hit(n, K::CloseBracket) { l.radius = (l.radius * 1.25).min(8192.0) }
-        if hit(n, K::I) {
+        if hit(Cmd::BrushLess) { l.radius = (l.radius / 1.25).max(64.0) }
+        if hit(Cmd::BrushMore) { l.radius = (l.radius * 1.25).min(8192.0) }
+        if hit(Cmd::BrushPick) {
             if let (Some(p), Some((w, _))) = (self.world.soil.under, self.land_world()) {
                 let g = Spot { pos: p, ..Default::default() }.grid();
                 if let Some(t) = self.s.open_ground(w, &[g]).texture_at([p[0], p[1]]) {
@@ -288,10 +291,10 @@ impl Editor {
                 }
             }
         }
-        if hit(n, K::B) { self.world.borders ^= true }
-        if hit(n, K::A) { self.world.bright ^= true }
-        if hit(n, K::Num7) { self.world.wire ^= true }
+        if hit(Cmd::Borders) { self.world.borders ^= true }
+        if hit(Cmd::Light) { self.world.lit ^= true }
+        if hit(Cmd::Wire) { self.world.wire ^= true }
         let turn = |c: &mut Camera| (c.yaw, c.pitch) = (0.0, 1.55);
-        if let (true, Some(c)) = (hit(n, K::T), &mut self.world.cam) { turn(c) }
+        if let (true, Some(c)) = (hit(Cmd::Top), &mut self.world.cam) { turn(c) }
     }
 }

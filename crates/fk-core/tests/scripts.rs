@@ -105,3 +105,15 @@ fn script_is_found_and_renamed_everywhere() {
     assert!(s.rename_script("Other", "плохое имя").is_err());
     assert_eq!(mentions(&[t.path().join("Source/Scripts")], "Other").iter().map(|p| p.file_stem().unwrap().to_string_lossy().into_owned()).collect::<Vec<_>>(), ["MyQuest"]);
 }
+
+#[test]
+fn scripts_of_other_mods_are_told_from_own() {
+    let t = data();
+    let put = |n: &str, s: &[&str]| fk_core::bsa::write(&t.path().join(n), &s.iter().map(|x| (format!("scripts\\{x}.pex"), fk_core::bsa::From::Bytes(vec![1]))).collect::<Vec<_>>(), true, &|_| true).unwrap();
+    put("Skyrim - Misc.bsa", &["actor", "quest"]);
+    put("Fill.bsa", &["myquest"]);
+    std::fs::write(t.path().join("Scripts/Actor.pex"), b"x").unwrap();
+    let l = Library::scan(t.path());
+    assert!(l.foreign("actor", "Fill.esp") && l.foreign("quest", "Fill.esp"), "отдельный файл рядом ничего не меняет");
+    assert!(!l.foreign("myquest", "Fill.esp") && l.foreign("myquest", "Other.esp") && !l.foreign("nothing", "Fill.esp"));
+}

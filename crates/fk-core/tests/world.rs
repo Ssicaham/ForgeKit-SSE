@@ -581,3 +581,211 @@ fn zero_height_is_not_water_indoors() {
     assert_eq!(level(0.0), Vec::<f32>::new());
     assert_eq!(level(-120.0), [-120.0]);
 }
+
+#[test]
+fn one_action_changes_many_objects_at_once() {
+    use fk_core::batch::{Batch, Mark, Slot};
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let k = |s: &Session, n: &str| s.resolve(n).unwrap();
+    let (room, rock, gate, guard, word) = (k(&s, "Room"), k(&s, "Rock"), k(&s, "Gate"), k(&s, "Guard"), k(&s, "Link"));
+    let faction = s.create(*b"FACT", "Miners").unwrap();
+    let lamp = s.create(*b"LIGH", "Lamp").unwrap();
+    let mut put = |b, x: f32| s.place(b, Site::Cell(room), spot(x, 0.0, 0.0)).unwrap();
+    let (a, b, door, man, light) = (put(rock, 1.0), put(rock, 2.0), put(gate, 3.0), put(guard, 4.0), put(lamp, 5.0));
+    let all = [a, b, door, man, light];
+    let field = |s: &Session, k: Key, p: &str| fk_core::tree::find(&s.decode_winner(k).unwrap().1.nodes, p).and_then(|n| n.val().cloned());
+    let flags = |s: &Session, k: Key| s.placed(k).unwrap().flags;
+    let steps = s.revision;
+
+    // Владелец: у NPC его тоже задают; повтор заменяет, а не добавляет второе поле.
+    let r = s.batch(&all, &Batch::Field(Slot::Owner, Some(faction))).unwrap();
+    assert_eq!((r.changed, r.skipped), (5, 0));
+    let owner = |s: &Session, k: Key| { let (_, d) = s.decode_winner(k).unwrap(); match fk_core::tree::find(&d.nodes, "Owner").and_then(|n| n.val().cloned()) { Some(Val::Form(f)) => s.global(key_plugin(k), f), _ => None } };
+    assert!(all.iter().all(|k| owner(&s, *k) == Some(faction)));
+    s.undo();
+    assert!(all.iter().all(|k| field(&s, *k, "Owner").is_none()), "отмена одна на всех");
+    s.redo();
+    let r = s.batch(&[a, rock], &Batch::Field(Slot::Owner, None)).unwrap();
+    assert_eq!((r.changed, r.skipped), (1, 1), "у базового предмета владельца размещения нет");
+    assert!(field(&s, a, "Owner").is_none() && field(&s, b, "Owner").is_some());
+
+    // Скрыть с карты: у двери это другой бит, у лампы девятый бит — тени, у NPC — «мёртв с начала».
+    let r = s.batch(&all, &Batch::Flag(Mark::OffMap, true)).unwrap();
+    assert_eq!((r.changed, r.skipped), (3, 2));
+    assert_eq!((flags(&s, a) & 0x240, flags(&s, door) & 0x240, flags(&s, man) & 0x240, flags(&s, light) & 0x240), (0x200, 0x40, 0, 0));
+    let r = s.batch(&all, &Batch::Flag(Mark::OffMap, true)).unwrap();
+    assert_eq!((r.changed, r.skipped), (0, 5), "уже скрытые не трогаются");
+    s.batch(&all, &Batch::Flag(Mark::Off, true)).unwrap();
+    assert!(all.iter().all(|k| flags(&s, *k) & F_DISABLED != 0));
+    let r = s.batch(&all, &Batch::Flag(Mark::Once, true)).unwrap();
+    assert_eq!((r.changed, flags(&s, a) >> 30), (2, 0), "у камня тридцатый бит — навмеш");
+
+    // Цель среди выбранных сама себе не назначается и становится постоянной.
+    let r = s.batch(&[a, b, door], &Batch::Enable(Some(door), true)).unwrap();
+    assert_eq!((r.changed, r.skipped), (2, 1));
+    assert_eq!((s.placed(a).unwrap().enable, s.placed(door).unwrap().enable), (Some((door, 1)), None));
+    assert!(s.placed(door).unwrap().persistent());
+    s.batch(&[a, b], &Batch::Enable(None, false)).unwrap();
+    assert_eq!(s.placed(a).unwrap().enable, None);
+
+    // Связь с тем же словом заменяется, со словом и без слова живут рядом.
+    s.batch(&[a, b], &Batch::Link(Some(door), None)).unwrap();
+    s.batch(&[a, b], &Batch::Link(Some(man), Some(word))).unwrap();
+    s.batch(&[a, b], &Batch::Link(Some(light), None)).unwrap();
+    assert_eq!(s.placed(a).unwrap().links, vec![(None, light), (Some(word), man)]);
+    let r = s.batch(&all, &Batch::Link(None, None)).unwrap();
+    assert_eq!((r.changed, s.placed(b).unwrap().links), (2, vec![(Some(word), man)]));
+
+    // Задержка у каждого своя, но в промежутке.
+    s.batch(&[a, b], &Batch::Activate { by: door, delay: [1.0, 3.0], only: true }).unwrap();
+    let wait = |s: &Session, k| match field(s, k, "ActivateParentRefs[0].Delay") { Some(Val::F32(x)) => x, x => panic!("{x:?}") };
+    assert!([a, b].iter().all(|k| (1.0..=3.0).contains(&wait(&s, *k))) && wait(&s, a) != wait(&s, b));
+    assert_eq!(field(&s, a, "ParentActivateOnly"), Some(Val::Int(1)));
+
+    // Выравнивание трогает только отмеченные оси.
+    s.move_to(&[(door, Spot { pos: [70.0, 80.0, 90.0], rot: [0.0, 0.0, 1.0], scale: 1.0 })]).unwrap();
+    s.batch(&[a, b, door], &Batch::Align { to: door, pos: [false, true, true], turn: [false, false, true] }).unwrap();
+    let p = s.placed(b).unwrap().spot;
+    assert_eq!((p.pos, p.rot[2]), ([2.0, 80.0, 90.0], 1.0));
+
+    s.batch(&[a, b], &Batch::Script("MyScript".into())).unwrap();
+    let r = s.batch(&[a, b], &Batch::Script("myscript".into())).unwrap();
+    assert_eq!(r.changed, 0, "второй раз тот же скрипт не нужен");
+    s.batch(&[a, b], &Batch::Names("Rubble".into())).unwrap();
+    assert_eq!((s.placed(a).unwrap().edid, s.placed(b).unwrap().edid), ("Rubble01".into(), "Rubble02".into()));
+    let was = s.revision;
+    assert!(s.batch(&[door], &Batch::Names("Rubble".into())).is_err(), "имя занято");
+    assert!(s.batch(&[a], &Batch::Enable(Some(rock), false)).is_err(), "базовый предмет не может быть целью");
+    assert_eq!(s.revision, was, "после отказа ничего не изменилось");
+
+    // Всё переживает запись на диск, а отмена возвращает начало.
+    let n = again(&mut s, &d);
+    let same = n.placed_in(n.resolve("Room").unwrap()).into_iter().find(|p| p.edid == "Rubble02").unwrap();
+    assert_eq!((same.spot.pos, same.links.len(), field(&n, same.key, "ActivateParentRefs[0].Delay")), ([2.0, 80.0, 90.0], 1, field(&s, b, "ActivateParentRefs[0].Delay")));
+    while s.placed(b).is_some_and(|p| flags(&s, b) & F_DISABLED != 0 || !p.edid.is_empty()) { s.undo(); }
+    assert!(field(&s, a, "Scripts").is_none() && s.revision != steps);
+}
+
+/// Биты признаков совпадают с подписями таблицы флагов.
+#[test]
+fn marks_match_the_flag_table() {
+    use fk_core::batch::Mark;
+    let sch = fk_core::schema::schema();
+    let bases = sch.records.iter().map(|r| r.sig).filter(|b| sch.flags_of(*b"REFR", Some(*b)).is_some_and(|f| f.items.len() > 2)).collect::<Vec<_>>();
+    assert_eq!(bases.len(), 28, "{bases:?}");
+    for b in bases {
+        let f = sch.flags_of(*b"REFR", Some(b)).unwrap();
+        let at = |n: &str| f.items.iter().find(|x| x.1 == n).map(|x| x.0 as u8);
+        for (m, n) in [(Mark::AutoWater, "Reflected By Auto Water"), (Mark::Still, "Don't Havok Settle"), (Mark::Once, "No Respawn"), (Mark::OffMap, "Hidden From Local Map")] {
+            assert_eq!(m.bit(*b"REFR", Some(b)), at(n), "{n} у {}", String::from_utf8_lossy(&b));
+        }
+        assert_eq!(f.items.iter().filter(|x| x.0 == 10 || x.0 == 11).count(), 2);
+    }
+}
+
+#[test]
+fn objects_are_hunted_in_a_world_or_everywhere() {
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let ids = |s: &Session, q: &str, w: Option<Key>| s.hunt(q, w).iter().map(|f| s.form_id(f.key)).collect::<Vec<_>>();
+    let k = |s: &Session, id: &str| s.resolve(id).unwrap();
+    let land = k(&s, "Land");
+    assert_eq!(ids(&s, "rock", None).len(), 2);
+    assert_eq!(ids(&s, "rock", Some(land)).len(), 1);
+    assert_eq!(ids(&s, "GATE door", None).len(), 2, "слова ищутся и в типе");
+    assert!(ids(&s, "rock door", None).is_empty() && ids(&s, "  ", None).is_empty());
+    // Своё имя объекта и новый объект активного плагина.
+    let (room, rock) = (k(&s, "Room"), k(&s, "Rock"));
+    let new = s.place(rock, Site::Cell(room), spot(1.0, 2.0, 3.0)).unwrap();
+    s.edit(new, &[EOp::Add("EditorID".into()), EOp::Set("EditorID".into(), EVal::Val(Val::Str("Pebble".into())))]).unwrap();
+    assert_eq!(s.hunt("pebble rock", None), [fk_core::hunt::Found { cell: room, key: new, base: Some(rock) }]);
+    let id = s.form_id(new);
+    assert_eq!(ids(&s, &id, None), [id.clone()]);
+    s.erase(&[new]).unwrap();
+    assert!(s.hunt("pebble", None).is_empty());
+}
+
+#[test]
+fn only_plain_statics_go_into_a_pile() {
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let k = |s: &Session, n: &str| s.resolve(n).unwrap();
+    let (room, gate, bare) = (k(&s, "Room"), k(&s, "Gate"), k(&s, "Rock"));
+    let rock = s.create(*b"STAT", "Stone").unwrap();
+    s.edit(rock, &[EOp::Add("Model".into()), EOp::Set("Model".into(), EVal::Val(Val::Str("stone.nif".into())))]).unwrap();
+    let mut put = |b, x: f32| s.place(b, Site::Cell(room), spot(x, 0.0, 0.0)).unwrap();
+    let (a, b, c, door, plain, far) = (put(rock, 1.0), put(rock, 2.0), put(rock, 3.0), put(gate, 4.0), put(bare, 5.0), put(rock, 6.0));
+    let land = k(&s, "Land");
+    let out = s.place(rock, Site::World(land), spot(10.0, 10.0, 0.0)).unwrap();
+    assert_eq!((s.unpilable(a), s.unpilable(b)), (None, None));
+    assert!(s.unpilable(door).is_some() && s.unpilable(plain).is_some() && s.unpilable(rock).is_some());
+    s.batch(&[c], &fk_core::batch::Batch::Field(fk_core::batch::Slot::Owner, Some(k(&s, "Guard")))).unwrap();
+    assert!(s.unpilable(c).unwrap().contains("Владелец"), "{:?}", s.unpilable(c));
+    s.set_enable_parent(&[door], far, false).unwrap();
+    assert!(s.unpilable(far).is_some(), "на него ссылается дверь");
+    let box_ = [[-1.5, 0.0, -2.0], [1.2, 3.0, 4.0]];
+    let was = s.revision;
+    for (keys, name) in [(vec![a, c], "P1"), (vec![a], "P2"), (vec![a, out], "P3"), (vec![a, b], "Stone")] {
+        assert!(s.pile(&keys, name, "scol\\x.nif", box_, spot(0.0, 0.0, 0.0)).is_err(), "{name}");
+    }
+    assert_eq!(s.revision, was);
+    let p = s.pile(&[a, b], "Heap", "scol\\x.nif", box_, spot(1.5, 0.0, 0.0)).unwrap();
+    let heap = k(&s, "Heap");
+    assert!(s.placed(a).is_none() && s.placed(b).is_none() && s.placed(p).unwrap().base == Some(heap));
+    assert_eq!(s.look(heap).bounds, [[-2.0, 0.0, -2.0], [2.0, 3.0, 4.0]]);
+    s.undo();
+    assert!(s.placed(a).is_some() && s.placed(b).is_some() && s.resolve("Heap").is_err());
+    s.redo();
+    let v = s.unpile(p, &[(rock, spot(1.0, 0.0, 0.0)), (rock, spot(2.0, 0.0, 0.0))]).unwrap();
+    assert_eq!(v.len(), 2);
+    assert!(s.placed(p).is_none());
+    // Имя без порядка загрузки ведёт туда же.
+    for k in [rock, bare, room] { assert_eq!(s.from_stable(&s.stable(k)), Some(k)) }
+    assert_eq!(s.from_stable("Skyrim.esm|ABCDEF"), None);
+}
+
+#[test]
+fn reports_show_locks_faults_and_spawns() {
+    use fk_core::reports::Scope;
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let k = |s: &Session, n: &str| s.resolve(n).unwrap();
+    let (room, gate, rock, guard, land) = (k(&s, "Room"), k(&s, "Gate"), k(&s, "Rock"), k(&s, "Guard"), k(&s, "Land"));
+    let int = |p: &str, v: i64| EOp::Set(p.into(), EVal::Val(Val::Int(v)));
+    // Замки: обычный с ключом и «по уровню».
+    let key = s.create(*b"KEYM", "RustyKey").unwrap();
+    let a = s.place(gate, Site::Cell(room), spot(1.0, 0.0, 0.0)).unwrap();
+    let b = s.place(gate, Site::Cell(room), spot(2.0, 0.0, 0.0)).unwrap();
+    s.edit(a, &[EOp::Add("LockData".into()), int("LockData.Level", 50), EOp::Set("LockData.Key".into(), EVal::Form(Some(key)))]).unwrap();
+    s.edit(b, &[EOp::Add("LockData".into()), int("LockData.Level", 255), int("LockData.Flags", 4)]).unwrap();
+    let r = s.locks(Scope::Mine);
+    assert_eq!(r.lines.iter().map(|l| l.key.unwrap()).collect::<Vec<_>>(), [a, b]);
+    assert!(r.lines[0].cells[3].starts_with("50 адепт") && r.lines[0].cells[4].contains("RustyKey") && r.lines[1].cells[3].contains("по уровню игрока"), "{r:?}");
+    assert_eq!(r.text().lines().count(), 3);
+    // Ошибки ячеек: двойник, дверь без обратной, чужая клетка.
+    assert!(s.cell_faults(Scope::All).lines.is_empty(), "{:?}", s.cell_faults(Scope::All));
+    let c = s.place(rock, Site::Cell(room), spot(7.0, 0.0, 0.0)).unwrap();
+    let e = s.place(rock, Site::Cell(room), spot(7.0, 0.0, 0.1)).unwrap();
+    s.join_doors(a, b).unwrap();
+    assert_eq!(s.cell_faults(Scope::Mine).lines.iter().map(|l| l.key.unwrap()).collect::<Vec<_>>(), [c.max(e)], "соединённые двери верны, двойник один");
+    let third = s.place(gate, Site::Cell(room), spot(3.0, 0.0, 0.0)).unwrap();
+    s.edit(b, &[EOp::Set("TeleportDestination.Door".into(), EVal::Form(Some(third)))]).unwrap();
+    let r = s.cell_faults(Scope::Mine);
+    assert!([a, b].iter().all(|k| r.lines.iter().any(|l| l.key == Some(*k) && l.cells[2].contains("не ведёт обратно"))), "{r:?}");
+    // Кто появится: NPC в зоне ячейки, уровень по доле уровня игрока.
+    let zone = s.create(*b"ECZN", "Lair").unwrap();
+    s.edit(zone, &[int("DATA.MinLevel", 10), int("DATA.MaxLevel", 30)]).unwrap();
+    s.create(*b"ECZN", "Empty").unwrap();
+    s.edit(room, &[EOp::Add("EncounterZone".into()), EOp::Set("EncounterZone".into(), EVal::Form(Some(zone)))]).unwrap();
+    let boss = s.create(*b"NPC_", "Boss").unwrap();
+    s.edit(boss, &[int("Config.Flags", 128), EOp::Set("Config.Level".into(), EVal::Val(Val::Div(1.5))), int("Config.MinLevel", 5), int("Config.MaxLevel", 40)]).unwrap();
+    for x in [10.0, 20.0] { s.place(boss, Site::Cell(room), spot(x, 0.0, 0.0)).unwrap(); }
+    let row = |s: &Session, l: i64, n: &str| s.spawns(l).lines.iter().find(|x| x.cells[0].contains(n)).unwrap().cells[1..].to_vec();
+    assert_eq!(row(&s, 20, "Lair")[1..].iter().map(|c| c.split(' ').next().unwrap()).collect::<Vec<_>>(), ["20", "Boss", "2", "30"]);
+    assert_eq!((row(&s, 1, "Lair")[4].as_str(), row(&s, 50, "Lair")[4].as_str()), ("15", "40"), "зона не даёт уровню выйти за свои пределы");
+    assert_eq!(row(&s, 20, "Empty")[2], "никого");
+    let _ = (guard, land);
+    // Битая ссылка в чужом плагине видна в проверке всех.
+    assert!(s.faults_of_all().lines.iter().all(|l| l.cells[0] != "Skyrim.esm" || !l.cells[3].is_empty()));
+}

@@ -38,12 +38,13 @@ struct Cond {
     value: f32,
     func: u16,
     p1: u32,
+    p2: u32,
     run: u32,
     plugin: u16,
 }
 impl Cond {
     fn read(plugin: u16, d: &[u8]) -> Option<Cond> {
-        (d.len() >= 28).then(|| Cond { op: d[0], value: f32::from_le_bytes(d[4..8].try_into().unwrap()), func: u16at(d, 8), p1: u32at(d, 12), run: u32at(d, 20), plugin })
+        (d.len() >= 28).then(|| Cond { op: d[0], value: f32::from_le_bytes(d[4..8].try_into().unwrap()), func: u16at(d, 8), p1: u32at(d, 12), p2: u32at(d, 16), run: u32at(d, 20), plugin })
     }
     /// Что даст сравнение, если функция вернёт `x`.
     fn holds(&self, x: f32) -> bool {
@@ -62,6 +63,8 @@ impl Cond {
         self.run == 0 && self.op & 0x14 == 0
     }
 }
+const GET_STAGE: u16 = 58;
+const STAGE_DONE: u16 = 59;
 const IS_CLASS: u16 = 68;
 const IS_RACE: u16 = 69;
 const IS_SEX: u16 = 70;
@@ -368,6 +371,29 @@ fn loose(c: &Cond) -> bool {
 /// Условия, связанные «или», идут вместе.
 fn groups(list: &[Cond]) -> impl Iterator<Item = &[Cond]> {
     list.split_inclusive(|c| c.op & 1 == 0)
+}
+impl Session {
+    /// Мешает ли стадия квеста прозвучать реплике: условие, которое на этой стадии точно не выполнено.
+    /// Остальные условия без игры не проверить, они считаются выполненными. **[П]** Стадии идут по возрастанию:
+    /// те, что больше нынешней, ещё не пройдены, а про меньшие ничего не утверждается — их могли пропустить.
+    pub fn blocked_at(&self, info: Key, quest: Key, stage: i64) -> Option<String> {
+        let mut own = vec![];
+        let (p, _) = self.peek(info, &mut |t, d| { if t == *b"CTDA" { own.push(d.to_vec()) } true })?;
+        let list: Vec<Cond> = own.iter().filter_map(|d| Cond::read(p, d)).collect();
+        let know = |c: &Cond| {
+            // Значение из глобальной переменной неизвестно.
+            if c.op & 4 != 0 || self.global(p, c.p1) != Some(quest) { return None }
+            match c.func {
+                GET_STAGE => Some(c.holds(stage as f32)),
+                STAGE_DONE if c.p2 as i64 == stage => Some(c.holds(1.0)),
+                STAGE_DONE if c.p2 as i64 > stage => Some(c.holds(0.0)),
+                _ => None,
+            }
+        };
+        let show = |c: &Cond| format!("{} {} {}", if c.func == GET_STAGE { "GetStage".to_string() } else { format!("GetStageDone {}", c.p2) }, ["=", "≠", ">", "≥", "<", "≤"].get((c.op >> 5) as usize).unwrap_or(&"?"), c.value);
+        let bad = groups(&list).find(|g| g.iter().all(|c| know(c) == Some(false)))?;
+        Some(bad.iter().map(show).collect::<Vec<_>>().join(" / "))
+    }
 }
 pub fn quest_of_topic(s: &Session, topic: Key) -> Option<Key> {
     let mut q = None;

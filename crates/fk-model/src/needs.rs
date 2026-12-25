@@ -117,8 +117,11 @@ impl Search {
         v.extend(self.old.iter().flat_map(|o| o.2.keys()).filter(|k| k.starts_with(dir)).cloned());
         v.sort();
         v.dedup();
-        for p in v.into_iter().filter(|p| keep(p)) {
-            self.pair(p, why);
+        // `.fuz` уже содержит звук и губы: лежащие рядом заготовки игре не нужны.
+        let whole: FxHashSet<String> = v.iter().filter_map(|p| p.strip_suffix(".fuz").map(String::from)).collect();
+        let spare = |p: &str| [".wav", ".xwm", ".lip"].iter().any(|e| p.strip_suffix(e).is_some_and(|s| whole.contains(s)));
+        for p in v.iter().filter(|p| keep(p) && !spare(p)) {
+            self.pair(p.clone(), why);
         }
     }
     fn run(&mut self) {
