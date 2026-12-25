@@ -1,0 +1,9 @@
+[package]
+name = "fk-lang-macros"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Макросы перевода: проверяют, что у каждой строки есть перевод"
+
+[lib]
+proc-macro = true

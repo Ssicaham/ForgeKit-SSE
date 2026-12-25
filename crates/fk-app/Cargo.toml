@@ -1,0 +1,44 @@
+[package]
+name = "fk-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "fk_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ForgeKit"
+path = "src/main.rs"
+
+[features]
+# Начатое для 0.8 (озвучка, тексты и выгрузки): в выпуск 0.7 не входит.
+next = []
+
+[dependencies]
+fk-lang = { path = "../fk-lang" }
+anyhow = "1"
+eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+egui_dock = { version = "0.23", features = ["serde"] }
+egui_extras = "0.38"
+fk-core = { path = "../fk-core" }
+fk-model = { path = "../fk-model" }
+fk-render = { path = "../fk-render" }
+fk-physics = { path = "../fk-physics" }
+rayon = "1.12"
+rustc-hash = "2"
+rfd = "0.18"
+ron = "0.12"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media", "Win32_Media_Audio", "Win32_Media_DxMediaObjects", "Win32_System_Com"] }
+windows-core = "0.62"
+
+[build-dependencies]
+winresource = "0.1"
+
+[dev-dependencies]
+egui_kittest = "0.38"
+tempfile = "3"

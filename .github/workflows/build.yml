@@ -1,0 +1,30 @@
+# Builds and tests ForgeKit on Windows. Runs only by hand or for a version tag.
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test --locked --workspace
+      - run: cargo build --release --locked -p fk-app -p fk-cli
+      - name: Pack
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          $d = "ForgeKit-$v"
+          New-Item -ItemType Directory $d, "$d/licenses" | Out-Null
+          Copy-Item target/release/ForgeKit.exe, target/release/forgekit-cli.exe, README.md, README.ru.md, CHANGELOG.md, KNOWN-ISSUES.md, CONTRIBUTING.md, LICENSE-MIT, LICENSE-APACHE $d
+          Copy-Item licenses/*, crates/fk-app/assets/DejaVuSans-LICENSE.txt "$d/licenses"
+          Compress-Archive $d "$d.zip"
+          (Get-FileHash "$d.zip" -Algorithm SHA256).Hash.ToLower() + "  $d.zip" | Out-File "$d.zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForgeKit
+          path: ForgeKit-*.zip*

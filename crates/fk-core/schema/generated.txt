@@ -1,0 +1,1943 @@
+# Создано tools/xedit2schema.py из определений TES5Edit. This Source Code Form is subject to the terms of
+# the Mozilla Public License, v. 2.0 (https://mozilla.org/MPL/2.0/). Вручную не править.
+enum X1 { 0 "Topic Ref" 1 "Topic Subtype" }
+enum X2 { 1128350529 "ActorCollidewithActor" 1230586689 "AcceptYield" 1163020097 "Agree" 1279872065 "AlertIdle" 1280003137 "AllyKilled" 1129598017 "AlertToCombat" 1314147393 "AlertToNormal" 1179341633 "Ask Favor" 1196118849 "Ask Gift" 1129206593 "AssaultNC" 1095979841 "Assault" 1262703681 "Attack" 1213486657 "AvoidThreat" 1480933698 "BarterExit" 1213415746 "Bash" 1145392194 "BleedOut" 1129270338 "Block" 1095062082 "EnterSprintBreath" 1112101442 "Bribe" 1330401091 "CombatToLost" 1314148163 "CombatToNormal" 1414747459 "Custom" 1112491332 "DestroyObject" 1213482308 "Смерть" 1094993476 "DetectFriendDie" 1514294853 "EnterBowZoomBreath" 1514297413 "ExitBowZoomBreath" 1331052870 "Favor" 1415071046 "ExitFavorState" 1163348294 "ShootBow" 1413565510 "Flatter" 1162169414 "Flee" 1413565766 "FlyingMountAcceptTarget" 1380207942 "FlyingMountDestinationReached" 1481395526 "FlyingMountLand" 1414417734 "FlyingMountNoTarget" 1414679878 "FlyingMountRejectTarget" 1280855366 "FlyingMountCancelLand" 1280069446 "Follow" 1414156870 "Reject" 1279546950 "Custom?" 1163477575 "Goodbye" 1179011399 "Gift" 1414419015 "CombatGrunt" 1414746695 "GroupStrategy" 1330398536 "Hello" 1599359304 "Hit" 1413563465 "SharedInfo" 1162626121 "Анимация (idle)" 1230261833 "Intimidate" 1347245386 "Jump" 1330597451 "KnockOverObject" 1279872844 "LostIdle" 1112493900 "LockedObject" 1129598796 "LostToCombat" 1314148172 "LostToNormal" 1396856652 "LeaveWaterBreath" 1178948173 "MoralRefusal" 1129207117 "MurderNC" 1146246477 "Murder" 1096044366 "NormalToAlert" 1129598798 "NormalToCombat" 1230262094 "NoticeCorpse" 1329807951 "ObserveCombat" 1112823119 "OutofBreath" 1397769040 "PlayerCastProjectileSpell" 1213416272 "PlayerShout" 1397965648 "PlayerCastSelfSpell" 1413957200 "ForceGreet" 1128483152 "PickpocketCombat" 1313032528 "PickpocketNC" 1413695824 "PickpocketTopic" 1314015568 "PlayerinIronSights" 1413566288 "PowerAttack" 1397904720 "PursueIdleTopic" 1480934226 "RechargeExit" 1212368210 "Recharge" 1480934738 "RepairExit" 1430668626 "Refuse" 1095779666 "Repair" 1330468178 "Rumors" 1313162067 "Сцены" 1431455059 "ServiceRefusal" 1464813651 "Show" 1163020371 "Show Relationships" 1095062611 "Steal" 1313231955 "StealFromNC" 1179604051 "StandonFurniture" 1464686419 "SwingMeleeWeapon" 1414873428 "Taunt" 1196706132 "TimeToGo" 1229017684 "Training" 1312903764 "TrespassAgainstNC" 1447121492 "Travel" 1397051988 "Trespass" 1480938068 "TrainingExit" 1279610966 "VoicePowerEndLong" 1397051478 "VoicePowerEndShort" 1280528470 "VoicePowerStartLong" 1397968982 "VoicePowerStartShort" 1380144215 "WereTransformCrime" 1279609177 "Yield" 1497713498 "ZKeyObject" }
+enum X3 { 0 "Easy" 1 "Medium" 2 "Hard" 3 "Very Hard" }
+enum X4 { 0 "Нет" 1 "Да" }
+flags X5 { 0 "Set Enable State to Opposite of Parent" 1 "Pop In" }
+flags X6 { 0 "No Displacement" 1 "Игнорируется песочницей" }
+flags X7 { 0 "Reflection" 1 "Refraction" }
+flags X8 { 0 "Is Interior Cell" 1 "Has Water" 2 "Can't Travel From Here" 3 "No LOD Water" 5 "Public Area" 6 "Hand Changed" 7 "Show Sky" 8 "Use Sky Lighting" }
+flags X9 { 0 "Hide - Quad 1" 1 "Hide - Quad 2" 2 "Hide - Quad 3" 3 "Hide - Quad 4" }
+flags X10 { 0 "Рассеянный свет" 1 "Направленный свет" 2 "Fog Color" 3 "Туман: ближняя граница" 4 "Туман: дальняя граница" 5 "Directional Rotation" 6 "Затухание направленного света" 7 "Clip Distance" 8 "Степень тумана" 9 "Макс. туман" 10 "Light Fade Distances" }
+enum X11 { 0 "Rain" 1 "Snow" }
+flags X12 { 0 "Rotate to Face Target" 1 "Attach to Camera" 2 "Inherit Rotation" }
+enum X13 { 0 "Player" 1 "Favor" 2 "Сцены" 3 "Бой" 4 "Favors" 5 "Detection" 6 "Service" 7 "Miscellaneous" }
+enum X14 { 0 "Custom" 1 "ForceGreet" 2 "Rumors" 3 "Custom?" 4 "Intimidate" 5 "Flatter" 6 "Bribe" 7 "Ask Gift" 8 "Gift" 9 "Ask Favor" 10 "Favor" 11 "Show Relationships" 12 "Follow" 13 "Reject" 14 "Сцены" 15 "Show" 16 "Agree" 17 "Refuse" 18 "ExitFavorState" 19 "MoralRefusal" 20 "FlyingMountLand" 21 "FlyingMountCancelLand" 22 "FlyingMountAcceptTarget" 23 "FlyingMountRejectTarget" 24 "FlyingMountNoTarget" 25 "FlyingMountDestinationReached" 26 "Attack" 27 "PowerAttack" 28 "Bash" 29 "Hit" 30 "Flee" 31 "Bleedout" 32 "AvoidThreat" 33 "Смерть" 34 "GroupStrategy" 35 "Block" 36 "Taunt" 37 "AllyKilled" 38 "Steal" 39 "Yield" 40 "AcceptYield" 41 "PickpocketCombat" 42 "Assault" 43 "Murder" 44 "AssaultNC" 45 "MurderNC" 46 "PickpocketNC" 47 "StealFromNC" 48 "TrespassAgainstNC" 49 "Trespass" 50 "WereTransformCrime" 51 "VoicePowerStartShort" 52 "VoicePowerStartLong" 53 "VoicePowerEndShort" 54 "VoicePowerEndLong" 55 "AlertIdle" 56 "LostIdle" 57 "NormalToAlert" 58 "AlertToCombat" 59 "NormalToCombat" 60 "AlertToNormal" 61 "CombatToNormal" 62 "CombatToLost" 63 "LostToNormal" 64 "LostToCombat" 65 "DetectFriendDie" 66 "ServiceRefusal" 67 "Repair" 68 "Travel" 69 "Training" 70 "BarterExit" 71 "RepairExit" 72 "Recharge" 73 "RechargeExit" 74 "TrainingExit" 75 "ObserveCombat" 76 "NoticeCorpse" 77 "TimeToGo" 78 "GoodBye" 79 "Hello" 80 "SwingMeleeWeapon" 81 "ShootBow" 82 "ZKeyObject" 83 "Jump" 84 "KnockOverObject" 85 "DestroyObject" 86 "StandonFurniture" 87 "LockedObject" 88 "PickpocketTopic" 89 "PursueIdleTopic" 90 "SharedInfo" 91 "PlayerCastProjectileSpell" 92 "PlayerCastSelfSpell" 93 "PlayerShout" 94 "Анимация (idle)" 95 "EnterSprintBreath" 96 "EnterBowZoomBreath" 97 "ExitBowZoomBreath" 98 "ActorCollidewithActor" 99 "PlayerinIronSights" 100 "OutofBreath" 101 "CombatGrunt" 102 "LeaveWaterBreath" }
+flags X15 { 1 "Automatic" 2 "Hidden" 3 "Minimal Use" 4 "Sliding" 5 "Do Not Open in Combat Search" }
+flags X16 { 0 "No Membrane Shader" 1 "Membrane Grayscale Color" 2 "Membrane Grayscale Alpha" 3 "No Particle Shader" 4 "Edge Effect Inverse" 5 "Affect Skin Only" 6 "Ignore Alpha" 7 "Project UVs" }
+enum X17 { 0 "" 1 "Zero" 2 "One" 3 "Source Color" 4 "Source Inverse Color" 5 "Source Alpha" 6 "Source Inverted Alpha" 7 "Dest Alpha" 8 "Dest Inverted Alpha" 9 "Dest Color" 10 "Dest Inverse Color" 11 "Source Alpha SAT" 12 "" 13 "" 14 "" 15 "" 16 "" 17 "" }
+enum X18 { 0 "" 1 "Add" 2 "Subtract" 3 "Reverse Subtract" 4 "Minimum" 5 "Maximum" }
+enum X19 { 1 "" 2 "" 3 "Equal To" 4 "Normal" 5 "Greater Than" 7 "Greater Than or Equal To" 8 "Always Show" }
+flags X20 { 0 "No Membrane Shader" 1 "Membrane Grayscale Color" 2 "Membrane Grayscale Alpha" 3 "No Particle Shader" 4 "Edge Effect Inverse" 5 "Affect Skin Only" 6 "Ignore Alpha" 7 "Project UVs" 8 "Ignore Base Geometry Alpha" 9 "Освещение" 10 "No Weapons" 15 "Particle Animated" 16 "Particle Grayscale Color" 17 "Particle Grayscale Alpha" 24 "Use Blood Geometry" }
+flags X21 { 0 "Доступен игроку" 1 "Not Male" 2 "Not Female" }
+flags X22 { 1 "Игнорируется песочницей" }
+flags X23 { 0 "Sit 0" 1 "Sit 1" 2 "Sit 2" 3 "Sit 3" 4 "Sit 4" 5 "Sit 5" 6 "Sit 6" 7 "Sit 7" 8 "Sit 8" 9 "Sit 9" 10 "Sit 10" 11 "Sit 11" 12 "Sit 12" 13 "Sit 13" 14 "Sit 14" 15 "Sit 15" 16 "Sit 16" 17 "Sit 17" 18 "Sit 18" 19 "Sit 19" 20 "Sit 20" 21 "Sit 21" 22 "Sit 22" 23 "Sit 23" 25 "Disables Activation" 26 "Is Perch" 27 "Must Exit to Talk" 28 "Has Lean Marker" 30 "Has Sit Marker" 31 "Has Sleep Marker" }
+enum X24 { 0 "Нет" 1 "Create object" 2 "Smithing Weapon" 3 "Enchanting" 4 "Enchanting Experiment" 5 "Alchemy" 6 "Alchemy Experiment" 7 "Smithing Armor" }
+enum X25 { -1 "Нет" 6 "One Handed" 7 "Two Handed" 8 "Archery" 9 "Block" 10 "Smithing" 11 "Heavy Armor" 12 "Light Armor" 13 "Pickpocket" 14 "Lockpicking" 15 "Sneak" 16 "Alchemy" 17 "Speech" 18 "Alteration" 19 "Conjuration" 20 "Destruction" 21 "Illusion" 22 "Restoration" 23 "Enchanting" }
+flags X26 { 0 "Front" 1 "Behind" 2 "Right" 3 "Left" 4 "Up" }
+enum X27 { 0 "" 1 "Sit" 2 "Lay" 3 "" 4 "Lean" }
+flags X28 { 0 "Parallax" 1 "Alpha - Blending" 2 "Alpha - Testing" 3 "No Subtextures" }
+flags X29 { 0 "No Specular Map" 1 "Facegen Textures" 2 "Has Model Space Normal Map" }
+flags X30 { 0 "Доступен игроку" 1 "Мужской" 2 "Женский" 3 "Is Extra Part" 4 "Use Solid Tint" }
+enum X31 { 0 "Misc" 1 "Face" 2 "Глаза" 3 "Hair" 4 "Facial Hair" 5 "Scar" 6 "Eyebrows" }
+enum X32 { 0 "Race Morph" 1 "Tri" 2 "Chargen Morph" }
+flags X33 { 0 "On Local Map" 2 "Статика" }
+flags X34 { 0 "Run In Sequence" 2 "Do Once" 4 "Игнорируется песочницей" }
+enum X35 { 0 "Нет" 3977607907 "BGSAutoWeaponSoundDef" 1415912003 "BGSCompoundSoundDef" 603355331 "BGSMusicPaletteTrack" 2712257749 "BGSMusicSilenceTrack" 1859641416 "BGSMusicSingleTrack" 519001098 "BGSStandardSoundDef" 411269967 "BSDelayEffect" 2252866750 "BSOverdrive" 87354673 "BSPathingRequest" 2086792155 "BSPathingSolution" 4284120057 "BSPathingStreamSimpleBufferRead" 3099141803 "BSPathingStreamSimpleBufferWrite" 3673771885 "BSPathingTraversalLink" 4015480703 "BSStateVariableFilter" 3534855040 "CharacterBumper" 3755594389 "Combat Area Shape" 4216207720 "Combat Cluster Shape" 1864149639 "CombatAcquireSearchDebugData" 2261987488 "CombatAimController" 3342165380 "CombatAnimatedPath" 431820143 "CombatApproachTargetPathController" 1442493525 "CombatAreaHoldPosition" 1438721403 "CombatAreaReference" 99096483 "CombatAreaShape" 2847779582 "CombatAreaStandard" 2381779083 "CombatChangePositionPathController" 745932271 "CombatChargingSearch" 3234170005 "CombatCluster" 1326546475 "CombatCoverLocation" 2470484821 "CombatCoverSearch" 3472009340 "CombatCoverSearchDebugData" 1003533399 "CombatCoverSearchResult" 796348462 "CombatCoveredPath" 2600789703 "CombatCoveredPathDebugData" 3499289866 "CombatDebugTaskPath" 3994862791 "CombatDisableActionController" 3189992137 "CombatDisableAimController" 1190525213 "CombatEnterCoverPathController" 2286368726 "CombatFindCoverPathSpeedController" 3602691990 "CombatFlankingSearch" 4246130165 "CombatFollowTargetPathController" 3506583512 "CombatInventoryItemGrenade" 2620001095 "CombatInventoryItemMagic" 2216848341 "CombatInventoryItemMagicT" 1523292616 "CombatInventoryItemMelee" 2166446109 "CombatInventoryItemOneHandedBlock" 2890902078 "CombatInventoryItemPotion" 1907830321 "CombatInventoryItemRanged" 200156176 "CombatInventoryItemScroll" 4167747707 "CombatInventoryItemShield" 3611431419 "CombatInventoryItemStaff" 637767439 "CombatInventoryItemThrown" 1725290782 "CombatInventoryItemTorch" 286420040 "CombatMagicCasterArmor" 1035615386 "CombatMagicCasterBoundItem" 3784306040 "CombatMagicCasterChameleon" 578309796 "CombatMagicCasterCloak" 3065052333 "CombatMagicCasterDisarm" 2735037691 "CombatMagicCasterInvisibility" 3308244547 "CombatMagicCasterLight" 1101483921 "CombatMagicCasterOffensive" 3959506843 "CombatMagicCasterParalyze" 50654367 "CombatMagicCasterReanimate" 1487276769 "CombatMagicCasterRestore" 35728048 "CombatMagicCasterScript" 3868507153 "CombatMagicCasterStagger" 3536474211 "CombatMagicCasterSummon" 1523759377 "CombatMagicCasterTargetEffect" 587060949 "CombatMagicCasterWard" 1490205698 "CombatMantlePathController" 1289411745 "CombatMatchTargetAimController" 1687321468 "CombatMeleeAimController" 2673651155 "CombatMeleeDebugData" 1286478577 "CombatMovementRequestFollowActor" 3829955501 "CombatPath" 1048893803 "CombatPathBuilderOpen" 515638094 "CombatPathBuilderStandard" 106194021 "CombatPathDestinationActor" 2369910579 "CombatPathDestinationFollowActor" 4107228448 "CombatPathDestinationLocation" 4069969691 "CombatPathDestinationLocations" 3813703872 "CombatPathDestinationNone" 3531860033 "CombatPathDestinationRef" 3355824744 "CombatPathDestinationRefs" 2164507637 "CombatPathMovementMessage" 4173290280 "CombatPathMovementMessageEvent" 4257005617 "CombatPathRequestFlight" 1108373874 "CombatPathRequestFlyingAttack" 4061431877 "CombatPathRequestGeneric" 2878481748 "CombatPathRequestHover" 2338449283 "CombatPathRequestLanding" 3200829835 "CombatPathRequestMultiGoal" 3845691283 "CombatPathRequestOrbit" 1649733113 "CombatPathRequestRotatePath" 3690812754 "CombatPathRequestStandard" 404367197 "CombatPathRequestStraightPath" 287766061 "CombatPathRequestWeightedMultiGoal" 1774313050 "CombatPathTeleportEvent" 246093354 "CombatPathingDebugData" 2437945004 "CombatPathingGoalPolicyAvoidThreat" 3992155463 "CombatPathingGoalPolicyCharge" 3127703440 "CombatPathingGoalPolicyCovered" 2345494319 "CombatPathingGoalPolicyDistract" 3165609079 "CombatPathingGoalPolicyFindAttackLocation" 198349747 "CombatPathingGoalPolicyFindCover" 2424607453 "CombatPathingGoalPolicyFindFlankCover" 1528549127 "CombatPathingGoalPolicyFindPotentialCoverLocations" 2390329851 "CombatPathingGoalPolicyFindTargetLocation" 2769519817 "CombatPathingGoalPolicyFindValidLocation" 3820318388 "CombatPathingGoalPolicyFlank" 3669662748 "CombatPathingGoalPolicyFlankDistant" 635157103 "CombatPathingGoalPolicyFlee" 3500971267 "CombatPathingGoalPolicyFollow" 2878835861 "CombatPathingGoalPolicyInvestigateLocation" 3934383067 "CombatPathingGoalPolicyLocation" 232922975 "CombatPathingGoalPolicyRetreat" 4005394292 "CombatPathingGoalPolicyReturnToCombatArea" 208145108 "CombatPathingGoalPolicySearch" 3018353308 "CombatPathingGoalPolicySearchWander" 29441422 "CombatPathingGoalPolicyWithdraw" 3123118095 "CombatPathingRequestAdapter" 35767353 "CombatPathingRequestCovered" 901039520 "CombatPathingRequestGeneric" 2511090863 "CombatPathingRequestMultiGoal" 190505960 "CombatPathingRequestStandard" 807994985 "CombatPathingSearchArea" 1551233374 "CombatPathingSearchPolicyCharge" 3736525268 "CombatPathingSearchPolicyCovered" 4195891336 "CombatPathingSearchPolicyDistract" 1859670927 "CombatPathingSearchPolicyFlank" 3577604656 "CombatPathingSearchPolicyStandard" 1880384041 "CombatPathingSearchPolicyWithdraw" 954547474 "CombatPathingTweener" 2698846825 "CombatPositionTracker" 4033772177 "CombatProjectileAimController" 2865735682 "CombatProjectileDebugData" 3579642195 "CombatSearchLockData" 3573784222 "CombatSharedPath" 353054625 "CombatSuppressiveFireBehavior" 518336529 "CombatTargetLocation" 2620140026 "CombatTargetLocationSearch" 3274785694 "CombatTargetLocationSearchResult" 3605617543 "CombatTargetSelector" 4155603900 "CombatTargetSelectorFixed" 1458032841 "CombatTargetSelectorPreferred" 3461407690 "CombatTargetSelectorRandom" 3279002501 "CombatTargetSelectorStandard" 929553599 "CombatThreatExplosion" 1009668116 "CombatThreatLOF" 2812417382 "CombatThreatMelee" 2707468047 "CombatThreatProjectile" 1524217151 "CombatTrackTargetAimController" 888574894 "CombatTunnelPathController" 3415245644 "CombatViewController" 1378018103 "CombatViewControllerGlance" 3311675475 "CombatViewControllerPath" 3368846076 "CombatViewControllerStandard" 302482169 "Covered Path Shape" 2980725208 "CoveredPath" 1486147445 "DiveBombPathController" 1648478049 "EquippedWeaponData" 1996237907 "MasterFilePathingStreamGetSize" 1057996340 "MasterFilePathingStreamWriteToBuffer" 1556259383 "MovementMessageActivateDoor" 2007202810 "MovementMessageActorCollision" 1986263146 "MovementMessageApproachingDoor" 3367245118 "MovementMessageBlocked" 1005404939 "MovementMessageFreezeDirection" 14452494 "MovementMessageJump" 3454881635 "MovementMessageNewPath" 3302487377 "MovementMessageNewPathImmediate" 3612839833 "MovementMessagePathComplete" 2345596612 "MovementMessagePathFailed" 295003110 "MovementMessagePlayIdle" 1634096085 "MovementMessageSetStaticPath" 1742376995 "MovementMessageWarpToLocation" 1022584044 "MovementMessageWarpToMultiple" 1922115098 "MovementNodeAvoidance" 991465547 "MovementNodeGoal" 204001733 "MovementParameters" 3168597800 "MovementParametersFixed" 3444467653 "NoSupport" 2783551548 "PathingCell" 3834344435 "PathingDoor" 1478927837 "PathingLockData" 856600803 "PathingRequest" 3948861556 "PathingRequestClosePoint" 4078257067 "PathingRequestClosestGoal" 102294899 "PathingRequestCover" 4196885454 "PathingRequestFlee" 1012920628 "PathingRequestFly" 2768377681 "PathingRequestFlyAction" 2203258939 "PathingRequestFlyHover" 4034260727 "PathingRequestFlyLand" 3455689468 "PathingRequestFlyOrbit" 2563032697 "PathingRequestFlyTakeOff" 86566743 "PathingRequestHide" 1423624789 "PathingRequestLOS" 3395429672 "PathingRequestOptimalLocation" 3338845019 "PathingRequestRotate" 1198764317 "PathingRequestSafeStraightLine" 2334216879 "PathingRequestStopMoving" 329436994 "PathingStreamLoadGame" 1937243600 "PathingStreamMasterFileRead" 3317009419 "PathingStreamSaveGame" 1794183568 "QuestPathingRequest" 4241542339 "Вода" }
+enum X36 { 0 "Portal" 1 "Ledge Up" 2 "Ledge Down" 3 "Enable/Disable Portal" }
+flags X37 { 5 "Is Island" 6 "Not Edited" }
+enum X38 { 16384 "Radius 0" 16672 "Radius 1" 16784 "Radius 2" 16848 "Radius 3" 16904 "Radius 4" 16936 "Radius 5" 16968 "Radius 6" 17000 "Radius 7" 16576 "No Sky, Radius 0" 16736 "No Sky, Radius 1" 16816 "No Sky, Radius 2" 16880 "No Sky, Radius 3" 16920 "No Sky, Radius 4" 16952 "No Sky, Radius 5" 16984 "No Sky, Radius 6" 17016 "No Sky, Radius 7" }
+flags X39 { 0 "Mode - Front" 1 "Mode - Back" 2 "No Sky" 3 "Blur Radius Bit 0" 4 "Blur Radius Bit 1" 5 "Blur Radius Bit 2" }
+flags X40 { 0 "Severable" 1 "IK Data" 2 "IK Data - Biped Data" 3 "Explodable" 4 "IK Data - Is Head" 5 "IK Data - Headtracking" 6 "To Hit Chance - Absolute" }
+enum X41 { 0 "Torso" 1 "Голова" 2 "Eye" 3 "LookAt" 4 "Fly Grab" 5 "Saddle" }
+enum X42 { 1 "Master Particle System" 3 "Always Loaded" }
+enum X43 { 0 "Нет" 1 "Бой" 2 "Magic" 3 "Stealth" }
+enum X44 { 0 "Shoot" 1 "Fly" 2 "Hit" 3 "Zoom" }
+enum X45 { 0 "Attacker" 1 "Projectile" 2 "Цель" 3 "Lead Actor" }
+flags X46 { 0 "Position Follows Location" 1 "Rotation Follows Target" 2 "Don't Follow Bone" 3 "First Person Camera" 4 "No Tracer" 5 "Start At Time Zero" }
+enum X47 { 0 "Default, Must Have Camera Shots" 1 "Disable, Must Have Camera Shots" 2 "Shot List, Must Have Camera Shots" 128 "Default" 129 "Disable" 130 "Shot List" }
+flags X48 { 0 "Allow Default Dialog" 1 "Женский" }
+flags X49 { 0 "Stair Material" 1 "Arrows Stick" }
+enum X50 { 0 "Surface Normal" 1 "Projectile Vector" 2 "Projectile Reflection" }
+enum X51 { 0 "Loud" 1 "Normal" 2 "Silent" 3 "Very Loud" }
+flags X52 { 0 "No Decal Data" }
+enum X53 { 0 "Default" 1 "Destroy" 2 "Bounce" 3 "Impale" 4 "Stick" }
+flags X54 { 0 "Never Resets" 1 "Match PC Below Minimum Level" 2 "Disable Combat Boundary" }
+flags X55 { 0 "Message Box" 1 "Auto Display" }
+enum X56 { 0 "Нет" 1128350017 "Action - Activate" 826425665 "Action - Bleedout Start" 843202881 "Action - Bleedout Stop" 1094861121 "Action - Block Anticipate" 1212301633 "Action - Block Hit" 1229078849 "Action - Bumped Into" 1162101057 "Action - Death" 1464090945 "Action - Death Wait" 1380204865 "Action - Draw" 1095779393 "Action - Dual Power Attack" 1094992193 "Action - Dual Attack" 1279541569 "Action - Dual Release" 1095123265 "Action - Fall" 826687809 "Action - Fly Start" 843465025 "Action - Fly Stop" 1363558721 "Action - Force Equip" 1430733121 "Action - Get Up" 826818881 "Action - Hover Start" 843596097 "Action - Hover Stop" 1145651521 "Action - Idle" 1397309761 "Action - Idle Stop" 1145656129 "Action - Idle Stop Instant" 1464092993 "Action - Idle Warn" 1347043649 "Action - Jump" 1313098561 "Action - Knockdown" 1313620289 "Action - Land" 1296843073 "Action - Large Movement Delta" 844251457 "Action - Large Recoil" 1095781441 "Action - Left Power Attack" 1095516481 "Action - Left Attack" 1229734209 "Action - Left Interrupt" 1145848129 "Action - Left Ready" 1380729153 "Action - Left Release" 1230261313 "Action - Listen Idle" 1263288641 "Action - Look" 1262636353 "Action - Move Backward" 1145457985 "Action - Move Forward" 1414286657 "Action - Move Left" 1414679873 "Action - Move Right" 1414745409 "Action - Move Start" 1347636545 "Action - Move Stop" 1162887489 "Action - Path End" 1397768513 "Action - Path Start" 1229410881 "Action - Ragdoll Instant" 1129464129 "Action - Recoil" 1279611457 "Action - Reload" 1195463233 "Action - Reset Animation Graph" 1095778625 "Action - Right Power Attack" 1095909697 "Action - Right Attack" 1230127425 "Action - Right Interrupt" 1146241345 "Action - Right Ready" 1381122369 "Action - Right Release" 1213415745 "Action - Sheath" 1129529665 "Action - Shield Change" 1314079041 "Action - Sneak" 1414742337 "Action - Sprint Start" 1347633473 "Action - Sprint Stop" 827539777 "Action - Stagger Start" 1397965121 "Action - Summoned Start" 1465073985 "Action - Swim State Change" 1229673537 "Action - Talking Idle" 1162630209 "Action - Turn Left" 1230132289 "Action - Turn Right" 1347638337 "Action - Turn Stop" 1129726273 "Action - Voice" 1230389569 "Action - Voice Interrupt" 1146503489 "Action - Voice Ready" 1381384513 "Action - Voice Release" 1213677889 "Action - Ward Hit" 1398232897 "Action - Waterwalk Start" 1213419585 "Allow Player Shout" 1280594497 "Armor Material List" 1163084353 "Art Object - Absorb Effect" 1296321601 "Ash LOD Material" 1145588801 "Ash LOD Material (HD)" 1095648578 "Base Armor Enchantment" 1397768514 "Base Poison" 1330659650 "Base Potion" 1464747330 "Base Weapon Enchantment" 1465341761 "Bunny Faction" 1498698563 "Стиль боя" 1094926659 "Commanded Actor Ability" 1481657667 "Complex Scene Object" 1179140676 "Dark Brotherhood Faction" 1279675716 "Default MovementType - Fly" 1314016580 "Default MovementType - Run" 1314082116 "Default MovementType - Sneak" 1347636548 "Default MovementType - Sprint" 1465077060 "Default MovementType - Swim" 1280789828 "Default MovementType - Walk" 1414745168 "Default Pack List" 844123972 "Dialogue Output Model (2D)" 860901188 "Dialogue Output Model (3D)" 1129530436 "Dialogue Voice Category" 1279674180 "Dialogue Follower Quest" 1297761092 "Dragon Crash Zone Marker" 1297763396 "Dragon Land Zone Marker" 1280855364 "Dragon Mount No Land List" 1397310788 "Drug Wears Off Image Space" 1178882117 "Eat Package Default Food" 1363494981 "Equip - Either Hand" 1363494988 "Equip - Left Hand" 1363496784 "Equip - Potion" 1363494994 "Equip - Right Hand" 1363496790 "Equip - Voice" 1094926661 "Every Actor Ability" 1279479878 "Favor - Cost Large" 1296257094 "Favor - Cost Medium" 1396920390 "Favor - Cost Small" 1146111814 "Favor - Gifts Per Day" 1280136262 "Favor - Travel Marker Location" 1179800646 "Female Face Texture Set: Eyes" 1179145286 "Female Face Texture Set: Head" 1179472966 "Female Face Texture Set: Mouth" 1179079750 "Fighters' Guild Faction" 1398361414 "Flying Mount - Allowed Spells" 1397640518 "Flying Mount - Disallowed Spells" 1179012422 "Flying Mount - Fly Fast Worldspaces" 1398031940 "Наборы шагов" 1280066376 "FormList - Hair Color List" 1347310662 "Furniture Test NPC" 1145851719 "Gold" 1128351303 "Guard Faction" 1397118536 "Harvest Failed Sound" 1397970504 "Звук сбора" 1146308168 "Heartbeat Sound Fast" 1146311496 "Heartbeat Sound Slow" 1413562952 "Help - Attack Target" 1380074056 "Help - Barter" 1279345224 "Help - Basic Alchemy" 1329807944 "Help - Basic Cooking" 1128612424 "Help - Basic Enchanting" 1195786824 "Help - Basic Forging" 1481392712 "Help - Basic Lockpicking (Console)" 1263288904 "Help - Basic Lockpicking (PC)" 1129267784 "Help - Basic Object Creation" 1280131656 "Help - Basic Smelting" 1095975496 "Help - Basic Smithing Armor" 1297302088 "Help - Basic Smithing Weapon" 1096041032 "Help - Basic Tanning" 1397113416 "Help - Favorites" 1296450120 "Help - Flying Mount" 1246249544 "Help - Jail" 1279935048 "Help - Journal" 1431061064 "Help - Leveling up" 1212957256 "Help - Low Health" 1296843336 "Help - Low Magicka" 1397506632 "Help - Low Stamina" 1296908872 "Help - Map Menu" 1263747656 "Help - Skills Menu" 1280590408 "Help - Target Lock" 1413890632 "Help - Teammate Favor" 1129792072 "Help - Weapon Charge" 1161907528 "Help Manual - Creation Club AE" 1128484168 "Help Manual - Creation Club" 1129336136 "Help Manual - PC" 1113083208 "Help Manual - XBox" 1145654601 "ImageSpaceModifier For Inventory Menu." 1397314380 "Imagespace: Load screen" 1212960073 "Imagespace: Low Health" 1297108809 "Interface Output Model" 1347833417 "Inventory Player" 1179406922 "Jarl Faction" 1347307073 "Keyword - Activator Furniture No Player" 1280134721 "Keyword - Animal" 1094995777 "Keyword - Armor Material Daedric" 1111772993 "Keyword - Armor Material Dragonbone" 1346654017 "Keyword - Armor Material Dragonplate" 1396985665 "Keyword - Armor Material Dragonscale" 1464094529 "Keyword - Armor Material Dwarven" 1111838529 "Keyword - Armor Material Ebony" 1279610689 "Keyword - Armor Material Elven" 1397051201 "Keyword - Armor Material Elven Splinted" 1279676225 "Keyword - Armor Material FullLeather" 1279741761 "Keyword - Armor Material Glass" 1296189505 "Keyword - Armor Material Heavy Bonemold" 1212368961 "Keyword - Armor Material Heavy Chitin" 1129203777 "Keyword - Armor Material Heavy Nordic" 1297303617 "Keyword - Armor Material Heavy Stalhrim" 1229475649 "Keyword - Armor Material Hide" 1296650049 "Keyword - Armor Material Imperial" 1212763969 "Keyword - Armor Material Imperial Heavy" 1380536129 "Keyword - Armor Material Imperial Reinforced" 1162235713 "Keyword - Armor Material Iron" 1112100673 "Keyword - Armor Material Iron Banded" 1296190529 "Keyword - Armor Material Light Bonemold" 1212369985 "Keyword - Armor Material Light Chitin" 1129204801 "Keyword - Armor Material Light Nordic" 1297304641 "Keyword - Armor Material Light Stalhrim" 1380929345 "Keyword - Armor Material Orcish" 1129533249 "Keyword - Armor Material Scaled" 1414745921 "Keyword - Armor Material Steel" 1347637057 "Keyword - Armor Material Steel Plate" 1263750977 "Keyword - Armor Material Stormcloak" 1146310465 "Keyword - Armor Material Studded" 1380079435 "Keyword - BeastRace" 1162762051 "Keyword - Civil War Neutral" 1263490883 "Keyword - Civil War Owner" 1329878859 "Keyword - ClearableLocation" 1480937283 "Keyword - Conditional Explosion" 1263488835 "Keyword - Cooking Pot" 1430476619 "Keyword - Cuirass" 1145389380 "Keyword - Daedra" 1313163588 "Keyword - Disallow Enchanting" 1262572100 "Keyword - Dragon" 1296324427 "Keyword - Dummy Object" 1196576582 "Keyword - Forge" 1346782790 "Keyword - Furniture Forces 1st Person" 1347700294 "Keyword - Furniture Forces 3rd Person" 827016007 "Keyword - Generic Craftable Keyword 01" 843793223 "Keyword - Generic Craftable Keyword 02" 860570439 "Keyword - Generic Craftable Keyword 03" 877347655 "Keyword - Generic Craftable Keyword 04" 894124871 "Keyword - Generic Craftable Keyword 05" 910902087 "Keyword - Generic Craftable Keyword 06" 927679303 "Keyword - Generic Craftable Keyword 07" 944456519 "Keyword - Generic Craftable Keyword 08" 961233735 "Keyword - Generic Craftable Keyword 09" 1481327431 "Keyword - Generic Craftable Keyword 10" 1330137932 "Keyword - Hold Location" 1263751752 "Keyword - Horse" 1380734794 "Keyword - Jewelry" 1263816269 "Keyword - Mount" 844385869 "Keyword - Mount Dragon" 1279415885 "Keyword - Movable" 1397577547 "Keyword - Must Stop" 1262702670 "Keyword - NPC" 1414419022 "Keyword - Nirnroot" 1196643666 "Keyword - Reusable SoulGem" 1346716994 "Keyword - Robot" 827605331 "Keyword - Scale Actor To 1.0" 1414485835 "Keyword - Skip Outfit Items" 1414286675 "Keyword - Smelter" 1262899283 "Keyword - Special Furniture" 1313751380 "Keyword - Tanning Rack" 1296124756 "Keyword - Type Ammo" 1380010836 "Keyword - Type Armor" 1262635860 "Keyword - Type Book" 1195985748 "Keyword - Type Ingredient" 1498106708 "Keyword - Type Key" 1397574484 "Keyword - Type Misc" 1414548308 "Keyword - Type Potion" 1196641108 "Keyword - Type Soul Gem" 1347898196 "Keyword - Type Weapon" 1262767701 "Keyword - Undead" 1096111947 "Keyword - Update During Archery" 1162303307 "Keyword - Use Geometry Emitter" 1347240278 "Keyword - Vampire" 1094995287 "Keyword - Weapon Material Daedric" 1380207959 "Keyword - Weapon Material Draugr" 1212435799 "Keyword - Weapon Material Draugr Honed" 1464094039 "Keyword - Weapon Material Dwarven" 1111838039 "Keyword - Weapon Material Ebony" 1279610199 "Keyword - Weapon Material Elven" 1095126359 "Keyword - Weapon Material Falmer" 1212566871 "Keyword - Weapon Material Falmer Honed" 1279741271 "Keyword - Weapon Material Glass" 1296649559 "Keyword - Weapon Material Imperial" 1380535639 "Keyword - Weapon Material Iron" 1129205847 "Keyword - Weapon Material Nordic" 1380928855 "Keyword - Weapon Material Orcish" 1297305687 "Keyword - Weapon Material Stalhrim" 1414745431 "Keyword - Weapon Material Steel" 1331121495 "Keyword - Weapon Material Wood" 1094866007 "Keyword - Weapon Type Bound Arrow" 1279674443 "Kinect Help FormList" 1414351940 "Landscape Material" 1330860620 "LocRefType - Civil War Soldier" 1146245708 "LocRefType - Resource Destructible" 1112822348 "LocRefType - Boss" 1346915660 "Local Map Hide Plane" 1263553356 "Lockpick" 1179076429 "Mages' Guild Faction" 1314080333 "Magic Fail Sound" 1279479117 "Main Menu Cell" 1279611974 "Male Face Texture Set: Eyes" 1145590854 "Male Face Texture Set: Head" 1330467910 "Male Face Texture Set: Mouth" 1146309965 "Map Menu Looping Sound" 1129534541 "Master Sound Category" 1279674445 "Mods Help Form List" 1397576770 "Music - Battle" 1397576772 "Music - Death" 1397573188 "Music - Default" 1397572420 "Music - Dungeon Cleared" 1397577036 "Music - Level Up" 1129530445 "Music - Sound Category" 1129534291 "Music - Stats" 1397572435 "Music - Success" 1146306894 "No-Activation Sound" 1129530446 "Non-Dialogue Voice Category" 1296389200 "Шаблон пакета" 1347310672 "Pathing Test NPC" 1129071696 "Pause During Loading Menu Category" 1129137232 "Pause During Menu Category (Fade)" 1129138512 "Pause During Menu Category (Immediate)" 1129270352 "PersistAll Location" 1095980368 "Pickup Sound Armor" 1112757584 "Pickup Sound Book" 1196643664 "Pickup Sound Generic" 1230198096 "Pickup Sound Ingredient" 1465079120 "Pickup Sound Weapon" 1145914192 "Player Can Mount Dragon Here List" 1128351312 "Player Faction" 1448495440 "Player Is Vampire Variable" 1448560976 "Player Is Werewolf Variable" 1095128656 "Player Voice (Female)" 1128683088 "Player Voice (Female Child)" 1095587408 "Player Voice (Male)" 1129141840 "Player Voice (Male Child)" 1297108816 "Player's Output Model (1st Person)" 1297036112 "Player's Output Model (3rd Person)" 1380340816 "Potential Follower Faction" 1095976016 "Putdown Sound Armor" 1112753232 "Putdown Sound Book" 1196639312 "Putdown Sound Generic" 1230193744 "Putdown Sound Ingredient" 1465074768 "Putdown Sound Weapon" 1413633618 "Reverb Type" 1146244430 "Road Marker" 1128547923 "SFX To Fade In Dialogue Category" 1314080339 "Shout Fail Sound" 1414283603 "Sitting Angle Limit" 1263291219 "Skeleton Key" 1347639115 "Skyrim - Worldspace" 1296321619 "Snow LOD Material" 1145588819 "Snow LOD Material (HD)" 1146307411 "Soul Captured Sound" 1129532755 "Stats Mute Category" 1346589267 "Survival - Cold Penalty" 1346916947 "Survival - Hunger Penalty" 1111575379 "Survival - Keyword Armor Body" 1178684243 "Survival - Keyword Armor Feet" 1212238675 "Survival - Keyword Armor Hands" 1329679187 "Survival - Keyword Armor Head" 1111706451 "Survival - Keyword Clothing Body" 1178815315 "Survival - Keyword Clothing Feet" 1212369747 "Survival - Keyword Clothing Hands" 1329810259 "Survival - Keyword Clothing Head" 1145260883 "Survival - Keyword Cold" 1297566547 "Survival - Keyword Warm" 1347637843 "Survival - Sleep Penalty" 1347703379 "Survival - Temperature" 1163285075 "Survival Mode - Enabled" 1398166099 "Survival Mode - Show Option" 1414943315 "Survival Mode - Toggle" 1397181268 "Telekinesis Grab Sound" 1398033236 "Telekinesis Throw Sound" 1179080276 "Thieves' Guild Faction" 1129534292 "Time Sensitive Sound Category" 1397512021 "Underwater Loop Sound" 1414943317 "Underwater Reverb Type" 1347835457 "Vampire Available Perks" 1129203286 "Vampire Feed No Crime Faction" 1381386578 "Vampire Race" 1398163794 "Vampire Spells" 1129728321 "Verlet Cape" 1129270358 "Virtual Location" 1145460560 "Wait-For-Dialogue Package" 1314079063 "Ward Absorb Sound" 1314079319 "Ward Break Sound" 1314079831 "Ward Deflect Sound" 1280132439 "Weapon Material List" 1347900993 "Werewolf Available Perks" 1381452114 "Werewolf Race" 1347639127 "Werewolf Spell" 1163349335 "World Map Weather" 1347571533 "Unused - MORP" 1179867469 "Unused - MYSF" 1314085197 "Unused - MYSN" 1380012112 "Unused - PPAR" 1094992210 "Unused - RADA" }
+flags X57 { 0 "Plays One Selection" 1 "Abrupt Transition" 2 "Cycle Tracks" 3 "Maintain Track Order" 5 "Ducks Current Track" 6 "Doesn't Queue" }
+flags X58 { 0 "Random" 1 "Warn if no child quest started" }
+flags X59 { 0 "Random" 1 "Warn if no child quest started" 16 "Все до повтора" 17 "Shares event" 18 "Запускать квестов" }
+enum X60 { 1329742913 "" 1380140097 "Crime Gold Event" 1095320641 "Actor Dialogue Event" 1447118401 "Player Activate Actor" 1279608897 "Actor Hello Event" 1280330049 "Player Add Item" 1245859649 "" 1414681153 "Arrest Event" 1431524161 "Assault Actor Event" 1112101442 "Bribe" 1414742339 "Cast Magic Event" 1313292867 "" 1381124163 "Change Relationship Rank" 1129270339 "Change Location Event" 1280461891 "" 1413894723 "Craft Item" 1163023683 "Player Cured" 1145128260 "Dead Body" 1262702404 "" 1095390021 "Escape Jail" 1413565510 "Flatter" 1262698824 "" 1129270345 "" 1128681033 "Player Infected" 1297370697 "Intimidate" 1313821257 "" 1279869258 "Jail Event" 1280067915 "Kill Actor Event" 1145979212 "" 1145848652 "" 1196442444 "" 1280722252 "Increase Level" 1262702412 "Lock Pick" 1162892878 "New Voice Power" 1413562703 "" 1313817424 "" 1313424976 "Pay Fine Event" 1262700880 "" 1447449168 "Player Recieves Favor" 1414352977 "" 1381258065 "Quest Start" 1347241298 "Player Remove Item" 1414546259 "Script Event" 1279871827 "Skill Increase" 1246319699 "Served Time" 1162169684 "" 1397051988 "Trespass Actor Event" 1280069720 "" }
+enum X61 { 0 "Player" 1 "Favor" }
+flags X62 { 0 "Top-Level" 1 "Blocking" 2 "Exclusive" }
+enum X63 { 603355331 "Palette" 1859641416 "Single Track" 2712257749 "Silent Track" }
+enum X64 { 0 "Player" 1 "Favor" 2 "Сцены" 3 "Бой" 4 "Favors" 5 "Detection" 6 "Service" 7 "Misc" }
+enum X65 { 0 "Lover" 1 "Ally" 2 "Confidant" 3 "Friend" 4 "Acquaintance" 5 "Rival" 6 "Foe" 7 "Enemy" 8 "Archnemesis" }
+flags X66 { 7 "Secret" }
+flags X67 { 0 "Begin on Quest Start" 1 "Stop Quest on End" 2 "Show All Text" 3 "Repeat Conditions While True" 4 "Interruptible" }
+flags X68 { 0 "No Player Activation" 1 "Optional" }
+flags X69 { 0 "Death Pause (unused)" 1 "Death End" 2 "Combat Pause" 3 "Combat End" 4 "Dialogue Pause" 5 "Dialogue End" 6 "OBS_COM Pause" 7 "OBS_COM End" }
+enum X70 { 0 "Диалог" 1 "Пакеты ИИ" 2 "Таймер" }
+flags X71 { 15 "Face Target" 16 "Повтор" 17 "Headtrack Player" }
+enum X72 { 0 "Neutral" 1 "Anger" 2 "Disgust" 3 "Fear" 4 "Sad" 5 "Happy" 6 "Surprise" 7 "Puzzled" }
+enum X73 { 0 "Set All Normal" 1 "" 2 "Set All End" 3 "Don't Set All" }
+enum X74 { 0 "Set All Normal" 1 "Set All Pause" 2 "Set All End" 3 "Don't Set All" }
+flags X75 { 0 "Family Association" }
+enum X76 { 0 "Magic Casting" 1 "Magic Hit Effect" 2 "Enchantment Effect" }
+enum X77 { 519001098 "Standard" }
+flags X78 { 0 "Unknown 0" 1 "Unknown 1" 2 "Unknown 2" 4 "Loop" }
+enum X79 { 0 "Нет" 8 "Loop" 16 "Envelope Fast" 32 "Envelope Slow" }
+flags X80 { 0 "Hit Effect Art" 1 "Projectile" 2 "Explosion" }
+flags X81 { 0 "Mute When Submerged" 1 "Should Appear on Menu" }
+flags X82 { 0 "Attenuates With Distance" 1 "Allows Rumble" }
+enum X83 { 0 "Uses HRTF" 1 "Defined Speaker Output" }
+flags X84 { 0 "Trigger Volume" 1 "Sensor" 2 "Navmesh Obstacle" }
+enum X85 { 0 "Above - At Least" 1 "Above - At Most" 2 "Below - At Least" 3 "Below - At Most" 4 "Either - At Least" 5 "Either - At Most" 6 "Either - At Most Above" 7 "Either - At Most Below" }
+flags X86 { 0 "Vertex Lighting" 1 "Uniform Scaling" 2 "Fit to Slope" }
+flags X87 { 0 "Loose" 1 "Sequence" 2 "No Attacking" 3 "Blocking" }
+enum X88 { 0 "Player Dialogue" 1 "Favor Dialogue" 2 "Scenes" 3 "Бой" 4 "Favors" 5 "Detection" 6 "Service" 7 "Misc" }
+flags X89 { 0 "Goodbye" 1 "Random" 2 "Say Once" 3 "Requires Player Activation" 4 "Info Refusal" 5 "Random End" 6 "Invisible Continue" 7 "Walk Away" 8 "Walk Away Invisible In Menu" 9 "Force Subtitle" 10 "Can Move While Greeting" 11 "No LIP File" 12 "Requires Post-Processing" 13 "Вывод звука" 14 "Spends Favor Points" }
+flags X90 { 0 "Goodbye" 1 "Random" 2 "Say once" 3 "Requires Player Activation" 4 "Info Refusal" 5 "Random end" 6 "Invisible continue" 7 "Walk Away" 8 "Walk Away Invisible in Menu" 9 "Force subtitle" 10 "Can move while greeting" 11 "No LIP File" 12 "Requires post-processing" 13 "Вывод звука" 14 "Spends favor points" }
+enum X91 { 0 "Нет" 1 "Small" 2 "Medium" 3 "Large" }
+flags X92 { 0 "Has Vertex Normals/Height Map" 1 "Has Vertex Colours" 2 "Has Layers" 4 "Auto-Calc Normals" 10 "Ignored" }
+enum X93 { 0 "Bottom Left" 1 "Bottom Right" 2 "Top Left" 3 "Top Right" }
+enum X94 { 0 "Novice" 1 "Apprentice" 2 "Journeyman" 3 "Expert" 4 "Master" }
+flags X95 { 0 "Offers Services" 2 "Must Complete" 3 "Maintain Speed At Goal" 6 "Unlock Doors At Package Start" 7 "Unlock Doors At Package End" 9 "Continue If PC Near" 10 "Once Per Day" 13 "Скорость" 17 "Always Sneak" 18 "Allow Swimming" 20 "Ignore Combat" 21 "Weapons Unequipped" 23 "Weapon Drawn" 27 "No Combat Alert" 29 "Wear Sleep Outfit" }
+enum X96 { 18 "Пакеты ИИ" 19 "Шаблон пакета" }
+enum X97 { 0 "Нет" 1 "Spectator" 2 "ObserveDead" 3 "GuardWarn" 4 "Бой" }
+enum X98 { 0 "Walk" 1 "Jog" 2 "Run" 3 "Fast Walk" }
+flags X99 { 0 "Hellos to player" 1 "Random conversations" 2 "Observe combat behavior" 3 "Greet corpse behavior" 4 "Reaction to player actions" 5 "Friendly fire comments" 6 "Aggro Radius Behavior" 7 "Allow Idle Chatter" 9 "World Interactions" }
+enum X100 { 0 "Sunday" 1 "Monday" 2 "Tuesday" 3 "Wednesday" 4 "Thursday" 5 "Friday" 6 "Saturday" 7 "Weekdays (MTWTF)" 8 "Weekends (SS)" 9 "Monday, Wednesday, Friday" 10 "Tuesday, Thursday" -1 "Any" }
+enum X101 { 0 "Any" 1 "1" 2 "2" 3 "3" 4 "4" 5 "5" 6 "6" 7 "7" 8 "8" 9 "9" 10 "10" 11 "11" 12 "12" 13 "13" 14 "14" 15 "15" 16 "16" 17 "17" 18 "18" 19 "19" 20 "20" 21 "21" 22 "22" 23 "23" 24 "24" 25 "25" 26 "26" 27 "27" 28 "28" 29 "29" 30 "30" 31 "31" }
+enum X102 { 0 "0" 1 "1" 2 "2" 3 "3" 4 "4" 5 "5" 6 "6" 7 "7" 8 "8" 9 "9" 10 "10" 11 "11" 12 "12" 13 "13" 14 "14" 15 "15" 16 "16" 17 "17" 18 "18" 19 "19" 20 "20" 21 "21" 22 "22" 23 "23" -1 "Any" }
+enum X103 { -1 "Any" 0 "0" 5 "5" 10 "10" 15 "15" 20 "20" 25 "25" 30 "30" 35 "35" 40 "40" 45 "45" 50 "50" 55 "55" }
+enum X104 { 0 "Near reference" 1 "In cell" 2 "Near package start location" 3 "Near editor location" 4 "Object ID" 5 "Object Type" 6 "Near linked reference" 7 "At package location" 8 "Alias (reference)" 9 "Alias (location)" 10 "Unknown 10" 11 "Unknown 11" 12 "Near self" }
+enum X105 { 0 "Нет" 1 "Activators" 2 "Armor" 3 "Books" 4 "Containers" 5 "Doors" 6 "Ingredients" 7 "Lights" 8 "Miscellaneous" 9 "Растения" 10 "Мебель" 11 "Weapons: Any" 12 "Ammo" 13 "Keys" 14 "Alchemy" 15 "Food" 16 "All: Combat Wearable" 17 "All: Wearable" 18 "Weapons: None" 19 "Weapons: Melee" 20 "Weapons: Ranged" 21 "Spells: Any" 22 "Spells: Range Target" 23 "Spells: Range Touch" 24 "Spells: Range Self" 25 "Actors: Any" 26 "Furniture: Beds" 27 "Furniture: Chairs" 28 "Shouts" }
+enum X106 { 0 "Конкретная ссылка" 1 "Object ID" 2 "Object Type" 3 "Linked Reference" 4 "Ref Alias" 5 "Unknown 5" 6 "Self" }
+flags X107 { 0 "Repeat when Complete" 1 "Run Until All Children Complete" }
+flags X108 { 0 "Start Game Enabled" 1 "Completed" 2 "Add Idle topic to Hello" 3 "Allow repeated stages" 4 "Starts Enabled" 5 "Displayed In HUD" 6 "Failed" 7 "Stage Wait" 8 "Run Once" 9 "Exclude from dialogue export" 10 "Warn on alias fill failure" 11 "Active" 12 "Repeats Conditions" 13 "Keep Instance" 14 "Want Dormant" 15 "Has Dialogue Data" }
+enum X109 { 0 "Нет" 1 "Main Quest" 2 "Mages' Guild" 3 "Thieves' Guild" 4 "Dark Brotherhood" 5 "Companion Quests" 6 "Miscellaneous" 7 "Daedric" 8 "Side Quest" 9 "Civil War" 10 "DLC01 - Vampire" 11 "DLC02 - Dragonborn" }
+flags X110 { 1 "Start Up Stage" 2 "Shut Down Stage" 3 "Keep Instance Data From Here On" }
+flags X111 { 0 "Complete Quest" 1 "Fail Quest" }
+flags X112 { 0 "Reserves Reference" 1 "Optional" 2 "Quest Object" 3 "Allow Reuse in Quest" 4 "Allow Dead" 5 "Matching Ref - In Loaded Area" 6 "Essential" 7 "Allow Disabled" 8 "Stores Text" 9 "Allow Reserved" 10 "Protected" 11 "Forced By Aliases" 12 "Allow Destroyed" 13 "Matching Ref - Closest" 14 "Uses Stored Text" 15 "Изначально отключён" 17 "Clear Names When Removed" }
+enum X113 { 0 "At" 32768 "In" }
+enum X114 { 0 "Easy" 1 "Medium" 2 "Hard" 3 "Very Hard" 4 "Нет" }
+enum X115 { 0 "Linked Ref Child" }
+enum X116 { 0 "Нет" 12626 "Actor 1" 12882 "Actor 2" 12623 "Created Object" 12614 "Form" 12619 "Ключевое слово" 12620 "Location 1" 12876 "Location 2" 12625 "Квест" 12630 "Value 1" 12886 "Value 2" }
+flags X117 { 0 "Reserves Location" 1 "Optional" 3 "Allow Reuse in Quest" 8 "Stores Text" 9 "Allow Reserved" 11 "Forced by Aliases" 16 "Allow Cleared" }
+flags X118 { 0 "30 - Head" 1 "31 - Hair" 2 "32 - Body" 3 "33 - Hands" 4 "34 - Forearms" 5 "35 - Amulet" 6 "36 - Ring" 7 "37 - Feet" 8 "38 - Calves" 9 "39 - Shield" 10 "40 - Tail" 11 "41 - LongHair" 12 "42 - Circlet" 13 "43 - Ears" 14 "44 - Unnamed" 15 "45 - Unnamed" 16 "46 - Unnamed" 17 "47 - Unnamed" 18 "48 - Unnamed" 19 "49 - Unnamed" 20 "50 - DecapitateHead" 21 "51 - Decapitate" 22 "52 - Unnamed" 23 "53 - Unnamed" 24 "54 - Unnamed" 25 "55 - Unnamed" 26 "56 - Unnamed" 27 "57 - Unnamed" 28 "58 - Unnamed" 29 "59 - Unnamed" 30 "60 - Unnamed" 31 "61 - FX01" }
+enum X119 { 0 "Light Armor" 1 "Heavy Armor" 2 "Clothing" }
+flags X120 { 0 "(ARMA)Modulates Voice" 4 "(ARMO)Non-Playable" }
+flags X121 { 0 "Доступен игроку" 1 "FaceGen Head" 2 "Ребёнок" 3 "Tilt Front/Back" 4 "Tilt Left/Right" 5 "No Shadow" 6 "Swims" 7 "Flies" 8 "Walks" 9 "Immobile" 10 "Not Pushable" 11 "No Combat In Water" 12 "No Rotating to Head-Track" 13 "Don't Show Blood Spray" 14 "Don't Show Blood Decal" 15 "Uses Head Track Anims" 16 "Spells Align w/Magic Node" 17 "Use World Raycasts For FootIK" 18 "Allow Ragdoll Collision" 19 "Regen HP In Combat" 20 "Can't Open Doors" 21 "Allow PC Dialogue" 22 "No Knockdowns" 23 "Allow Pickpocket" 24 "Always Use Proxy Controller" 25 "Don't Show Weapon Blood" 26 "Overlay Head Part List" 27 "Override Head Part List" 28 "Can Pickup Items" 29 "Allow Multiple Membrane Shaders" 30 "Can Dual Wield" 31 "Avoids Roads" }
+enum X122 { 0 "Small" 1 "Medium" 2 "Large" 3 "Extra Large" }
+enum X123 { 0 "30 - Head" 1 "31 - Hair" 2 "32 - Body" 3 "33 - Hands" 4 "34 - Forearms" 5 "35 - Amulet" 6 "36 - Ring" 7 "37 - Feet" 8 "38 - Calves" 9 "39 - Shield" 10 "40 - Tail" 11 "41 - LongHair" 12 "42 - Circlet" 13 "43 - Ears" 14 "44 - Unnamed" 15 "45 - Unnamed" 16 "46 - Unnamed" 17 "47 - Unnamed" 18 "48 - Unnamed" 19 "49 - Unnamed" 20 "50 - DecapitateHead" 21 "51 - Decapitate" 22 "52 - Unnamed" 23 "53 - Unnamed" 24 "54 - Unnamed" 25 "55 - Unnamed" 26 "56 - Unnamed" 27 "57 - Unnamed" 28 "58 - Unnamed" 29 "59 - Unnamed" 30 "60 - Unnamed" 31 "61 - FX01" -1 "Нет" }
+flags X124 { 0 "Use Advanced Avoidance" 1 "Non-Hostile" 4 "Allow Mounted Combat" }
+flags X125 { 0 "Ignore Weapon" 1 "Bash Attack" 2 "Power Attack" 3 "Left Attack" 4 "Rotating Attack" 31 "Override Data" }
+flags X126 { 0 "Hand To Hand Melee" 1 "One Hand Sword" 2 "One Hand Dagger" 3 "One Hand Axe" 4 "One Hand Mace" 5 "Two Hand Sword" 6 "Two Hand Axe" 7 "Bow" 8 "Staff" 9 "Spell" 10 "Shield" 11 "Torch" 12 "Crossbow" }
+flags X127 { 0 "NoseType0" 1 "NoseType1" 2 "NoseType2" 3 "NoseType3" 4 "NoseType4" 5 "NoseType5" 6 "NoseType6" 7 "NoseType7" 8 "NoseType8" 9 "NoseType9" 10 "NoseType10" 11 "NoseType11" 12 "NoseType12" 13 "NoseType13" 14 "NoseType14" 15 "NoseType15" 16 "NoseType16" 17 "NoseType17" 18 "NoseType18" 19 "NoseType19" 20 "NoseType20" 21 "NoseType21" 22 "NoseType22" 23 "NoseType23" 24 "NoseType24" 25 "NoseType25" 26 "NoseType26" 27 "NoseType27" 28 "NoseType28" 29 "NoseType29" 30 "NoseType30" 31 "NoseType31" }
+flags X128 { 0 "BrowType0" 1 "BrowType1" 2 "BrowType2" 3 "BrowType3" 4 "BrowType4" 5 "BrowType5" 6 "BrowType6" 7 "BrowType7" 8 "BrowType8" 9 "BrowType9" 10 "BrowType10" 11 "BrowType11" 12 "BrowType12" 13 "BrowType13" 14 "BrowType14" 15 "BrowType15" 16 "BrowType16" 17 "BrowType17" 18 "BrowType18" 19 "BrowType19" 20 "BrowType20" }
+flags X129 { 0 "EyesType0" 1 "EyesType1" 2 "EyesType2" 3 "EyesType3" 4 "EyesType4" 5 "EyesType5" 6 "EyesType6" 7 "EyesType7" 8 "EyesType8" 9 "EyesType9" 10 "EyesType10" 11 "EyesType11" 12 "EyesType12" 13 "EyesType13" 14 "EyesType14" 15 "EyesType15" 16 "EyesType16" 17 "EyesType17" 18 "EyesType18" 19 "EyesType19" 20 "EyesType20" 21 "EyesType21" 22 "EyesType22" 23 "EyesType23" 24 "EyesType24" 25 "EyesType25" 26 "EyesType26" 27 "EyesType27" 28 "EyesType28" 29 "EyesType29" 30 "EyesType30" 31 "EyesType31" }
+flags X130 { 0 "EyesType32" 1 "EyesType33" 2 "EyesType34" 3 "EyesType35" 4 "EyesType36" 5 "EyesType37" 6 "EyesType38" }
+flags X131 { 0 "LipType0" 1 "LipType1" 2 "LipType2" 3 "LipType3" 4 "LipType4" 5 "LipType5" 6 "LipType6" 7 "LipType7" 8 "LipType8" 9 "LipType9" 10 "LipType10" 11 "LipType11" 12 "LipType12" 13 "LipType13" 14 "LipType14" 15 "LipType15" 16 "LipType16" 17 "LipType17" 18 "LipType18" 19 "LipType19" 20 "LipType20" 21 "LipType21" 22 "LipType22" 23 "LipType23" 24 "LipType24" 25 "LipType25" 26 "LipType26" 27 "LipType27" 28 "LipType28" 29 "LipType29" 30 "LipType30" 31 "LipType31" }
+enum X132 { 0 "Нет" 1 "Lip Color" 2 "Cheek Color" 3 "Eyeliner" 4 "EyeSocket Upper" 5 "EyeSocket Lower" 6 "Skin Tone" 7 "Paint" 8 "Laugh Lines" 9 "Cheek Color Lower" 10 "Nose" 11 "Chin" 12 "Neck" 13 "Forehead" 14 "Dirt" 15 "Unknown 16" }
+enum X133 { 0 "Нет" 1 "Box" 2 "Sphere" 3 "Portal Box" 4 "Line" }
+flags X134 { 6 "Has Image Space" 7 "Has Lighting Template" }
+enum X135 { 1 "Novice" 25 "Apprentice" 50 "Adept" 75 "Expert" 100 "Master" 255 "Requires Key" }
+flags X136 { 2 "Leveled Lock" }
+flags X137 { 0 "Use Default" 1 "Activate" 2 "Open" 3 "Open by Default" }
+flags X138 { 0 "Visible" 1 "Can Travel To" 2 "”Show All” Hidden" }
+enum X139 { 0 "Нет" 1 "City" 2 "Town" 3 "Settlement" 4 "Cave" 5 "Camp" 6 "Fort" 7 "Nordic Ruins" 8 "Dwemer Ruin" 9 "Shipwreck" 10 "Grove" 11 "Landmark" 12 "Dragon Lair" 13 "Farm" 14 "Wood Mill" 15 "Mine" 16 "Imperial Camp" 17 "Stormcloak Camp" 18 "Doomstone" 19 "Wheat Mill" 20 "Smelter" 21 "Stable" 22 "Imperial Tower" 23 "Clearing" 24 "Pass" 25 "Altar" 26 "Rock" 27 "Lighthouse" 28 "Orc Stronghold" 29 "Giant Camp" 30 "Shack" 31 "Nordic Tower" 32 "Nordic Dwelling" 33 "Docks" 34 "Shrine" 35 "Riften Castle" 36 "Riften Capitol" 37 "Windhelm Castle" 38 "Windhelm Capitol" 39 "Whiterun Castle" 40 "Whiterun Capitol" 41 "Solitude Castle" 42 "Solitude Capitol" 43 "Markarth Castle" 44 "Markarth Capitol" 45 "Winterhold Castle" 46 "Winterhold Capitol" 47 "Morthal Castle" 48 "Morthal Capitol" 49 "Falkreath Castle" 50 "Falkreath Capitol" 51 "Dawnstar Castle" 52 "Dawnstar Capitol" 53 "DLC02 - Temple of Miraak" 54 "DLC02 - Raven Rock" 55 "DLC02 - Beast Stone" 56 "DLC02 - Tel Mithryn" 57 "DLC02 - To Skyrim" 58 "DLC02 - To Solstheim" 59 "DLC02 - Castle Karstaag" }
+enum X140 { 2 "Objects" 3 "Погода" 4 "Map" 5 "Land" 6 "Трава" 7 "Звук" }
+flags X141 { 0 "Pleasant" 1 "Cloudy" 2 "Rainy" 3 "Snowy" }
+flags X142 { 0 "Conform to slope" 1 "Paint Vertices" 2 "Size Variance +/-" 3 "X +/-" 4 "Y +/-" 5 "Z +/-" 6 "Деревья" 7 "Huge Rock" }
+flags X143 { 0 "Rotates" 1 "Shrinks When Occluded" }
+flags X144 { 0 "Causes Damage" 3 "Enable Flowmap" 4 "Blend Normals" }
+flags X145 { 0 "Weather - Pleasant" 1 "Weather - Cloudy" 2 "Weather - Rainy" 3 "Weather - Snow" 4 "Aurora - Always Visible" 5 "Aurora - Follows Sun Position" }
+flags X146 { 0 "0" 1 "1" 2 "2" 3 "3" 4 "4" 5 "5" 6 "6" 7 "7" 8 "8" 9 "9" 10 "10" 11 "11" 12 "12" 13 "13" 14 "14" 15 "15" 16 "16" 17 "17" 18 "18" 19 "19" 20 "20" 21 "21" 22 "22" 23 "23" 24 "24" 25 "25" 26 "26" 27 "27" 28 "28" 29 "29" 30 "30" 31 "31" }
+enum X147 { 0 "Default" 1 "Precipitation" 2 "Wind" 3 "Thunder" }
+flags X148 { 0 "Use Land Data" 1 "Use LOD Data" 2 "Use Map Data" 3 "Use Water Data" 4 "Use Climate Data" 6 "Use Sky Cell" }
+flags X149 { 0 "Small World" 1 "Can't Fast Travel" 3 "No LOD Water" 4 "No Landscape" 5 "No Sky" 6 "Fixed Dimensions" 7 "No Grass" }
+headerflags ACHR { 9 "Starts Dead" 10 "Постоянная ссылка" 11 "Изначально отключён" 15 "Visible When Distant" 25 "No AI Acquire" 29 "Don't Havok Settle" }
+headerflags ACTI { 6 "Has Tree LOD" 8 "Must Update Anims" 9 "Hidden From Local Map" 15 "Has Distant LOD" 16 "Random Anim Start" 17 "Dangerous" 20 "Ignore Object Interaction" 23 "Is Marker" 25 "Obstacle" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 29 "Child Can Use" 30 "Navmesh - Ground" }
+headerflags TACT { 9 "Hidden From Local Map" 16 "Random Anim Start" 17 "Radio Station" }
+headerflags ALCH { 29 "Medicine" }
+headerflags AMMO { 2 "Неиграбельный" }
+headerflags ANIO { 9 "Unknown 9" }
+headerflags ARMO { 2 "Неиграбельный" 6 "Shield" 10 "Unknown 10" 15 "Visible When Distant" }
+headerflags PARW { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PBAR { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PBEA { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PCON { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PFLA { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PGRE { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PHZD { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags PMIS { 7 "Turn Off Fire" 10 "Постоянная ссылка" 11 "Изначально отключён" 28 "Reflected By Auto Water" 29 "Don't Havok Settle" 30 "No Respawn" }
+headerflags CELL { 10 "Постоянная ссылка" 14 "Partial Form" 17 "Off Limits" 19 "Can't Wait" }
+headerflags CONT { 15 "Has Distant LOD" 16 "Random Anim Start" 25 "Obstacle" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 30 "Navmesh - Ground" }
+headerflags CSTY { 19 "Allow Dual Wielding" }
+headerflags DIAL { 14 "Partial Form" }
+headerflags DOOR { 15 "Has Distant LOD" 16 "Random Anim Start" 23 "Is Marker" 25 "Obstacle" }
+headerflags EYES { 2 "Неиграбельный" }
+headerflags FURN { 7 "Is Perch" 15 "Has Distant LOD" 16 "Random Anim Start" 23 "Is Marker" 25 "Obstacle" 28 "Must Exit To Talk" 29 "Child Can Use" }
+headerflags GLOB { 6 "Constant" }
+headerflags HDPT { 2 "Неиграбельный" }
+headerflags MSTT { 2 "Never Fades" 8 "Must Update Anims" 9 "Hidden From Local Map" 15 "Has Distant LOD" 16 "Random Anim Start" 19 "Has Currents" 25 "Obstacle" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 30 "Navmesh - Ground" }
+headerflags IDLM { 29 "Child Can Use" }
+headerflags SLGM { 17 "Can Hold NPC Soul" }
+headerflags NAVM { 11 "Изначально отключён" 26 "AutoGen" 31 "Navmesh Gen Cell" }
+headerflags PERK { 2 "Неиграбельный" }
+headerflags SHOU { 7 "Treat spells as powers" }
+headerflags RELA { 6 "Secret" }
+headerflags CLFM { 2 "Неиграбельный" }
+headerflags INFO { 13 "Actor Changed" }
+headerflags KEYM { 2 "Неиграбельный" }
+headerflags LAND {  }
+headerflags LIGH { 16 "Random Anim Start" 17 "Portal-strict" 25 "Obstacle" }
+headerflags LSCR { 10 "Displays In Main Menu" }
+headerflags MISC { 2 "Неиграбельный" }
+headerflags NPC_ { 10 "Unknown 10" 19 "Unknown 19" 29 "Bleedout Override" }
+headerflags RACE { 19 "Critter?" }
+headerflags REFR { 10 "Постоянная ссылка" 11 "Изначально отключён" }
+headerflags REGN { 6 "Border Region" }
+headerflags STAT { 2 "Never Fades" 6 "Has Tree LOD" 7 "Add-On LOD Object" 9 "Hidden From Local Map" 11 "Unknown 11" 15 "Has Distant LOD" 16 "Unknown 16" 17 "Uses HD LOD Texture" 19 "Has Currents" 23 "Is Marker" 25 "Obstacle" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 28 "Show In World Map" 30 "Navmesh - Ground" }
+headerflags TREE { 15 "Has Distant LOD" 25 "Obstacle" }
+headerflags WEAP { 2 "Неиграбельный" }
+headerflags WRLD { 14 "Partial Form" 19 "Can't Wait" }
+headerflags SCOL { 6 "Has Tree LOD" 9 "Hidden From Local Map" 25 "Obstacle" 26 "Navmesh - Filter" 27 "Navmesh - Bounding Box" 30 "Navmesh - Ground" }
+record ACHR "Размещённый NPC" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME! Base "Базовый объект" form(NPC_)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XRGD Bones "Bones" array(struct { BoneId "Bone Id" u8 _ bytes(3) PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } })
+  XRGB BipedRotation "Biped Rotation" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  XPRD IdleTime "Время анимации" f32
+  XPPA PatrolScriptMarker "Patrol Script Marker" marker
+  INAM Idle "Анимация (idle)" form(IDLE)
+  SCHR Unused "Unused" bytes
+  SCDA Unused2 "Unused" bytes
+  SCTX Unused3 "Unused" bytes
+  QNAM Unused4 "Unused" form()
+  SCRO Unused5 "Unused" form()
+  each PDTO Topic "Тема" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+  TNAM Topic2 "Тема" form(DIAL)
+  XLCM LevelModifier "Level Modifier" enum(i32,X3)
+  XMRC MerchantContainer "Сундук торговца" form(REFR)
+  XCNT Count "Количество" i32
+  XRDS Radius "Радиус" f32
+  XHLP Health "Здоровье" f32
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XCLP LinkedReferenceColor "Linked Reference Color" struct { LinkStartColor "Link Start Color" rgba LinkEndColor "Link End Color" rgba }
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XLCN PersistLocation "Постоянная локация" form(LCTN)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XHOR Horse "Horse" form(ACHR)
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA)
+  XIBS IgnoredBySandbox2 "Игнорируется песочницей" marker
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record ACTI "Активаторы" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  use Dest
+  use Kw
+  PNAM! MarkerColor "Цвет маркера" rgba
+  SNAM SoundLooping "Звук (цикл)" form(SNDR)
+  VNAM SoundActivation "Звук активации" form(SNDR)
+  WNAM WaterType "Тип воды" form(WATR)
+  RNAM ActivateTextOverride "Activate Text Override" lstr
+  FNAM! Flags "Флаги" flags(u16,X6)
+  KNAM InteractionKeyword "Interaction Keyword" form(KYWD)
+}
+record TACT "Говорящие активаторы" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  use Dest
+  use Kw
+  PNAM! Unknown "Unknown" u32
+  SNAM LoopingSound "Звук (цикл)" form(SNDR)
+  FNAM! Unknown2 "Unknown" u16
+  VNAM VoiceType "Тип голоса" form(VTYP)
+}
+record ANIO "Animated Object" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Model
+  BNAM UnloadEvent "Unload Event" zstr
+}
+record PARW "Placed Arrow" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PBAR "Placed Barrier" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PBEA "Placed Beam" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PCON "Placed Cone/Voice" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PFLA "Placed Flame" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PGRE "Placed Projectile" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PHZD "Placed Hazard" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record PMIS "Placed Missile" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME Projectile "Projectile" form(PROJ,HAZD)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  XSCL Scale "Масштаб" f32
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record CELL "Ячейка" "Мир" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  DATA! Flags "Флаги" union(Size) { else: flags(u16,X8) 1: flags(u8,X8) }
+  XCLC Grid "Сетка" struct { X "X" i32 Y "Y" i32 LandFlags "Land Flags" flags(u8,X9) _ bytes(3) }
+  XCLL Lighting "Освещение" struct { AmbientColor "Рассеянный свет" rgba DirectionalColor "Направленный свет" rgba FogColorNear "Цвет тумана вблизи" rgba FogNear "Туман: ближняя граница" f32 FogFar "Туман: дальняя граница" f32 DirectionalRotationXY "Directional Rotation XY" i32 DirectionalRotationZ "Directional Rotation Z" i32 DirectionalFade "Затухание направленного света" f32 FogClipDistance "Fog Clip Distance" f32 FogPower "Степень тумана" f32 AmbientColors "Рассеянный свет по сторонам" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) } FogColorFar "Цвет тумана вдали" rgba FogMax "Макс. туман" f32 LightFadeBegin "Light Fade Begin" f32 LightFadeEnd "Light Fade End" f32 Inherits "Наследует" flags(u32,X10) }
+  TVDT TerrainVisibilityData "Terrain Visibility Data" bytes
+  MHDT MaxHeightData "Max Height Data" bytes
+  LTMP! LightingTemplate "Шаблон освещения" form(LGTM)
+  LNAM Unknown "Unknown" bytes
+  XCLW WaterHeight "Высота воды" f32
+  XNAM WaterNoiseTexture "Water Noise Texture" zstr
+  XCLR Regions "Регионы" array(form(REGN))
+  XLCN Location "Локация" form(LCTN)
+  XWCN VelocityCount "Velocity Count" u32
+  XWCS VelocityCount2 "Velocity Count" u32
+  XWCU Velocities "Velocities" array(struct { Velocity "Скорость" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Value "Значение" f32 })
+  XCWT Water "Вода" form(WATR)
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XILL LockList "Список доступа" form(FLST,NPC_)
+  XWEM WaterEnvironmentMap "Water Environment Map" zstr
+  XCCM SkyWeatherFromRegion "Sky/Weather from Region" form(REGN)
+  XCAS AcousticSpace "Акустика" form(ASPC)
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XCMO MusicType "Музыка" form(MUSC)
+  XCIM ImageSpace "Image Space" form(IMGS)
+}
+record CLMT "Климат" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  WLST WeatherTypes "Weather Types" array(struct { Weather "Погода" form(WTHR) Chance "Chance" i32 Global "Global" form(GLOB) })
+  FNAM SunTexture "Sun Texture" zstr
+  GNAM SunGlareTexture "Sun Glare Texture" zstr
+  use Model
+  TNAM! Timing "Timing" struct { Sunrise "Рассвет" struct { Begin "Begin" u8 End "End" u8 } Sunset "Закат" struct { Begin "Begin" u8 End "End" u8 } Volatility "Volatility" u8 MoonsPhaseLength "Moons / Phase Length" u8=3 }
+}
+record SPGD "Shader Particle Geometry" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  DATA! Data "Данные" struct { GravityVelocity "Gravity Velocity" f32 RotationVelocity "Rotation Velocity" f32 ParticleSizeX "Particle Size X" f32 ParticleSizeY "Particle Size Y" f32 CenterOffsetMin "Center Offset Min" f32 CenterOffsetMax "Center Offset Max" f32 InitialRotationRange "Initial Rotation Range" f32 OfSubtexturesX "# of Subtextures X" u32 OfSubtexturesY "# of Subtextures Y" u32 Type "Тип" enum(u32,X11) BoxSize "Box Size" u32 ParticleDensity "Particle Density" f32 }
+  ICON ParticleTexture "Particle Texture" zstr
+}
+record RFCT "Visual Effect" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  DATA! EffectData "Effect Data" struct { EffectArt "Effect Art" form(ARTO) Shader "Shader" form(EFSH) Flags "Флаги" flags(u32,X12) }
+}
+record DIAL "Темы диалогов" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  PNAM! Priority "Приоритет" f32=50
+  BNAM Branch "Ветка" form(DLBR)
+  QNAM Quest "Квест" form(QUST)
+  DATA Data "Данные" struct { DoAllBeforeRepeating "Все до повтора" enum(u8,X4) Category "Категория" enum(u8,X13) Subtype "Подтип" enum(u16,X14) }
+  SNAM! SubtypeName "Код подтипа" enum(u32,X2)=1414747459
+  TIFC InfoCount "Число реплик" u32
+  INOM INFOOrderMastersOnly "INFO Order (Masters only)" array(form(INFO))
+  INOA INFOOrderAllPreviousModules "INFO Order (All previous modules)" array(form(INFO))
+}
+record DOOR "Дверь" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  use Dest
+  SNAM SoundOpen "Звук открытия" form(SNDR)
+  ANAM SoundClose "Звук закрытия" form(SNDR)
+  BNAM SoundLoop "Звук (цикл)" form(SNDR)
+  FNAM! Flags "Флаги" flags(u8,X15)
+  each TNAM RandomTeleportDestinations "Случайные точки телепорта" form(CELL,WRLD)
+}
+record EFSH "Шейдеры эффектов" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  ICON FillTexture "Fill Texture" zstr
+  ICO2 ParticleShaderTexture "Particle Shader Texture" zstr
+  NAM7 HolesTexture "Holes Texture" zstr
+  NAM8 MembranePaletteTexture "Membrane Palette Texture" zstr
+  NAM9 ParticlePaletteTexture "Particle Palette Texture" zstr
+  DATA! DATA "Данные" struct { FlagsUnused "Flags (Unused)" flags(u8,X16) _ bytes(3) MembraneShaderSourceBlendMode "Membrane Shader - Source Blend Mode" enum(u32,X17) MembraneShaderBlendOperation "Membrane Shader - Blend Operation" enum(u32,X18) MembraneShaderZTestFunction "Membrane Shader - Z Test Function" enum(u32,X19) FillTextureEffectColorKey1 "Fill/Texture Effect - Color Key 1" rgba FillTextureEffectAlphaFadeInTime "Fill/Texture Effect - Alpha Fade In Time" f32 FillTextureEffectFullAlphaTime "Fill/Texture Effect - Full Alpha Time" f32 FillTextureEffectAlphaFadeOutTime "Fill/Texture Effect - Alpha Fade Out Time" f32 FillTextureEffectPersistentAlphaRatio "Fill/Texture Effect - Persistent Alpha Ratio" f32 FillTextureEffectAlphaPulseAmplitude "Fill/Texture Effect - Alpha Pulse Amplitude" f32 FillTextureEffectAlphaPulseFrequency "Fill/Texture Effect - Alpha Pulse Frequency" f32 FillTextureEffectTextureAnimationSpeedU "Fill/Texture Effect - Texture Animation Speed (U)" f32 FillTextureEffectTextureAnimationSpeedV "Fill/Texture Effect - Texture Animation Speed (V)" f32 EdgeEffectFallOff "Edge Effect - Fall Off" f32 EdgeEffectColor "Edge Effect - Color" rgba EdgeEffectAlphaFadeInTime "Edge Effect - Alpha Fade In Time" f32 EdgeEffectFullAlphaTime "Edge Effect - Full Alpha Time" f32 EdgeEffectAlphaFadeOutTime "Edge Effect - Alpha Fade Out Time" f32 EdgeEffectPersistentAlphaRatio "Edge Effect - Persistent Alpha Ratio" f32 EdgeEffectAlphaPulseAmplitude "Edge Effect - Alpha Pulse Amplitude" f32 EdgeEffectAlphaPulseFrequency "Edge Effect - Alpha Pulse Frequency" f32 FillTextureEffectFullAlphaRatio "Fill/Texture Effect - Full Alpha Ratio" f32 EdgeEffectFullAlphaRatio "Edge Effect - Full Alpha Ratio" f32 MembraneShaderDestBlendMode "Membrane Shader - Dest Blend Mode" enum(u32,X17) ParticleShaderSourceBlendMode "Particle Shader - Source Blend Mode" enum(u32,X17) ParticleShaderBlendOperation "Particle Shader - Blend Operation" enum(u32,X18) ParticleShaderZTestFunction "Particle Shader - Z Test Function" enum(u32,X19) ParticleShaderDestBlendMode "Particle Shader - Dest Blend Mode" enum(u32,X17) ParticleShaderParticleBirthRampUpTime "Particle Shader - Particle Birth Ramp Up Time" f32 ParticleShaderFullParticleBirthTime "Particle Shader - Full Particle Birth Time" f32 ParticleShaderParticleBirthRampDownTime "Particle Shader - Particle Birth Ramp Down Time" f32 ParticleShaderFullParticleBirthRatio "Particle Shader - Full Particle Birth Ratio" f32 ParticleShaderPersistantParticleCount "Particle Shader - Persistant Particle Count" f32 ParticleShaderParticleLifetime "Particle Shader - Particle Lifetime" f32 ParticleShaderParticleLifetime2 "Particle Shader - Particle Lifetime +/-" f32 ParticleShaderInitialSpeedAlongNormal "Particle Shader - Initial Speed Along Normal" f32 ParticleShaderAccelerationAlongNormal "Particle Shader - Acceleration Along Normal" f32 ParticleShaderInitialVelocity1 "Particle Shader - Initial Velocity #1" f32 ParticleShaderInitialVelocity2 "Particle Shader - Initial Velocity #2" f32 ParticleShaderInitialVelocity3 "Particle Shader - Initial Velocity #3" f32 ParticleShaderAcceleration1 "Particle Shader - Acceleration #1" f32 ParticleShaderAcceleration2 "Particle Shader - Acceleration #2" f32 ParticleShaderAcceleration3 "Particle Shader - Acceleration #3" f32 ParticleShaderScaleKey1 "Particle Shader - Scale Key 1" f32 ParticleShaderScaleKey2 "Particle Shader - Scale Key 2" f32 ParticleShaderScaleKey1Time "Particle Shader - Scale Key 1 Time" f32 ParticleShaderScaleKey2Time "Particle Shader - Scale Key 2 Time" f32 ColorKey1Color "Color Key 1 - Color" rgba ColorKey2Color "Color Key 2 - Color" rgba ColorKey3Color "Color Key 3 - Color" rgba ColorKey1ColorAlpha "Color Key 1 - Color Alpha" f32 ColorKey2ColorAlpha "Color Key 2 - Color Alpha" f32 ColorKey3ColorAlpha "Color Key 3 - Color Alpha" f32 ColorKey1ColorKeyTime "Color Key 1 - Color Key Time" f32 ColorKey2ColorKeyTime "Color Key 2 - Color Key Time" f32 ColorKey3ColorKeyTime "Color Key 3 - Color Key Time" f32 ParticleShaderInitialSpeedAlongNormal2 "Particle Shader - Initial Speed Along Normal +/-" f32 ParticleShaderInitialRotationDeg "Particle Shader - Initial Rotation (deg)" f32 ParticleShaderInitialRotationDeg2 "Particle Shader - Initial Rotation (deg) +/-" f32 ParticleShaderRotationSpeedDegSec "Particle Shader - Rotation Speed (deg/sec)" f32 ParticleShaderRotationSpeedDegSec2 "Particle Shader - Rotation Speed (deg/sec) +/-" f32 AddonModels "Addon Models" form(DEBR) HolesStartTime "Holes - Start Time" f32 HolesEndTime "Holes - End Time" f32 HolesStartVal "Holes - Start Val" f32 HolesEndVal "Holes - End Val" f32 EdgeWidthAlphaUnits "Edge Width (alpha units)" f32 EdgeColor "Edge Color" rgba ExplosionWindSpeed "Explosion Wind Speed" f32 TextureCountU "Texture Count U" u32 TextureCountV "Texture Count V" u32 AddonModelsFadeInTime "Addon Models - Fade In Time" f32 AddonModelsFadeOutTime "Addon Models - Fade Out Time" f32 AddonModelsScaleStart "Addon Models - Scale Start" f32 AddonModelsScaleEnd "Addon Models - Scale End" f32 AddonModelsScaleInTime "Addon Models - Scale In Time" f32 AddonModelsScaleOutTime "Addon Models - Scale Out Time" f32 AmbientSound "Ambient Sound" vunion(37) { 0: form(SOUN) 1: form(SNDR) } FillTextureEffectColorKey2 "Fill/Texture Effect - Color Key 2" rgba FillTextureEffectColorKey3 "Fill/Texture Effect - Color Key 3" rgba FillTextureEffectColorKeyScaleTime "Fill/Texture Effect - Color Key Scale/Time" struct { ColorKey1Scale "Color Key 1 - Scale" f32 ColorKey2Scale "Color Key 2 - Scale" f32 ColorKey3Scale "Color Key 3 - Scale" f32 ColorKey1Time "Color Key 1 - Time" f32 ColorKey2Time "Color Key 2 - Time" f32 ColorKey3Time "Color Key 3 - Time" f32 } ColorScale "Color Scale" f32 BirthPositionOffset "Birth Position Offset" f32 BirthPositionOffsetRange "Birth Position Offset Range +/-" f32 ParticleShaderAnimated "Particle Shader Animated" struct { StartFrame "Start Frame" u32 StartFrameVariation "Start Frame Variation" u32 EndFrame "End Frame" u32 LoopStartFrame "Loop Start Frame" u32 LoopStartVariation "Loop Start Variation" u32 FrameCount "Frame Count" u32 FrameCountVariation "Frame Count Variation" u32 } Flags "Флаги" flags(u32,X20) FillTextureEffectTextureScaleU "Fill/Texture Effect - Texture Scale (U)" f32 FillTextureEffectTextureScaleV "Fill/Texture Effect - Texture Scale (V)" f32 SceneGraphEmitDepthLimitUnused "Scene Graph Emit Depth Limit (unused)" u16 _ bytes(2) }
+}
+record EYES "Глаза" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  FULL! Name "Имя" lstr
+  ICON! Texture "Texture" zstr
+  DATA! Flags "Флаги" flags(u8,X21)
+}
+record FURN "Мебель" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  use Dest
+  use Kw
+  PNAM MarkerColorUnused "Marker Color (Unused)" rgba
+  FNAM Flags "Флаги" flags(u16,X22)
+  KNAM InteractionKeyword "Interaction Keyword" form(KYWD)
+  MNAM ActiveMarkersFlags "Active Markers / Flags" flags(u32,X23)
+  WBDT WorkbenchData "Верстак" struct { BenchType "Тип верстака" enum(u8,X24) UsesSkill "Использует навык" enum(i8,X25) }
+  NAM1 AssociatedSpell "Связанное заклинание" form(SPEL)
+  repeat Markers "Маркеры" {
+    ENAM! MarkerIndex "Номер маркера" u32
+    NAM0 DisabledEntryPoints "Disabled Entry Points" struct { _ bytes(2) DisabledPoints "Disabled Points" flags(u16,X26) }
+    FNMK MarkerKeyword "Ключевое слово маркера" form(KYWD)
+  }
+  each FNPR MarkerEntryPoints "Точки входа маркера" struct { Type "Тип" enum(u16,X27) EntryPoints "Точки входа" flags(u16,X26) }
+  XMRK ModelFileName "Файл модели" zstr
+}
+record LCRT "Типы в локациях" "Мир" {
+  EDID EditorID "EditorID" zstr
+  CNAM! CNAM "CNAM" rgba
+}
+record AACT "Действия" "Служебные" {
+  EDID EditorID "EditorID" zstr
+  CNAM! CNAM "CNAM" rgba
+}
+record TXST "Набор текстур" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  TX00 Diffuse "Диффузная" zstr
+  TX01 NormalGloss "Нормали/блеск" zstr
+  TX02 EnvironmentMaskSubsurfaceTint "Environment Mask/Subsurface Tint" zstr
+  TX03 GlowDetailMap "Glow/Detail Map" zstr
+  TX04 Height "Высота" zstr
+  TX05 Environment "Environment" zstr
+  TX06 Multilayer "Multilayer" zstr
+  TX07 BacklightMaskSpecular "Backlight Mask/Specular" zstr
+  DODT DecalData "Decal Data" struct { MinWidth "Min Width" f32 MaxWidth "Max Width" f32 MinHeight "Min Height" f32 MaxHeight "Max Height" f32 Depth "Depth" f32 Shininess "Shininess" f32 Parallax "Parallax" struct { Scale "Масштаб" f32 Passes "Passes" u8 } Flags "Флаги" flags(u8,X28) _ bytes(2) Color "Цвет" rgba }
+  DNAM Flags "Флаги" flags(u16,X29)
+}
+record HDPT "Часть головы" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  use Model
+  DATA! Flags "Флаги" flags(u8,X30)
+  PNAM! Type "Тип" enum(u32,X31)
+  each HNAM ExtraParts "Дополнительные части" form(HDPT)
+  repeat Parts "Части" {
+    NAM0! PartType "Тип части" enum(u32,X32)
+    NAM1! Filename "Имя файла" zstr
+  }
+  TNAM TextureSet "Набор текстур" form(TXST)
+  CNAM Color "Цвет" form(CLFM)
+  RNAM ValidRaces "Допустимые расы" form(FLST)
+}
+record ASPC "Акустика" "Звук" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  SNAM AmbientSound "Ambient Sound" form(SNDR)
+  RDAT UseSoundFromRegionInteriorsOnly "Use Sound from Region (Interiors Only)" form(REGN)
+  BNAM EnvironmentTypeReverb "Environment Type (reverb)" form(REVB)
+}
+record MSTT "Подвижная статика" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  use Dest
+  DATA! Flags "Флаги" flags(u8,X33)
+  SNAM LoopingSound "Звук (цикл)" form(SNDR)
+}
+record IDLM "Маркеры анимаций" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  IDLF Flags "Флаги" flags(u8,X34)
+  IDLC AnimationCount "Число анимаций" u8
+  IDLT IdleTimerSetting "Idle Timer Setting" f32
+  IDLA Animations "Анимации" array(form(IDLE))
+  IDLB Unknown "Unknown" bytes
+  use Model
+}
+record NAVM "Навмеш" "Мир" {
+  EDID EditorID "EditorID" zstr
+  NVNM Geometry "Geometry" struct { Version "Version" u32=12 PathingCell "Pathing Cell" struct { CRCHash "CRC Hash" enum(u32,X35) ParentWorld "Parent World" form(WRLD) ParentCell "Parent Cell" union(NavParent) { 0: struct { GridY "Grid Y" i16 GridX "Grid X" i16 } 1: form(CELL) } } Vertices "Vertices" carray(bytes(12)) Triangles "Triangles" carray(bytes(16)) EdgeLinks "Edge Links" carray(struct { Type "Тип" enum(u32,X36) Navmesh "Навмеш" form(NAVM) Triangle "Triangle" i16 }) DoorLinks "Door Links" carray(struct { Triangle "Triangle" i16 CRCHash "CRC Hash" enum(u32,X35) DoorRef "Door Ref" form(REFR) }) CoverTriangles "Cover Triangles" carray(bytes(2)) NavmeshGrid "Navmesh Grid" struct { Divisor "Divisor" u32 GridSize "Grid Size" struct { X "X" f32 Y "Y" f32 } NavmeshBounds "Navmesh Bounds" struct { Min "Мин." struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Max "Макс." struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } Cells "Ячейки" bytes } }
+  ONAM BaseObjects "Base Objects" array(form())
+  PNAM PreferredConnectors "Preferred Connectors" array(u16)
+  NNAM NonConnectors "Non Connectors" array(u16)
+}
+record NAVI "Карта навмеша" "Мир" {
+  EDID EditorID "EditorID" zstr
+  NVER Version "Version" u32
+  each NVMI NavmeshInfos "Navmesh Infos" struct { Navmesh "Навмеш" form(NAVM) Flags "Флаги" flags(u32,X37) ApproxLocation "Approx Location" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Preferred "Preferred %" f32 EdgeLinks "Edge Links" carray(form(NAVM)) PreferredEdgeLinks "Preferred Edge Links" carray(form(NAVM)) DoorLinks "Door Links" carray(struct { CRCHash "CRC Hash" enum(u32,X35) DoorRef "Door Ref" form(REFR) }) OptionalIslandData "Optional Island Data" struct { HasIslandData "Has Island Data" enum(u8,X4) IslandData "Island Data" union(Byte0) { 0: struct {  } 1: struct { NavmeshBounds "Navmesh Bounds" struct { Min "Мин." struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Max "Макс." struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } Triangles "Triangles" carray(struct { Vertex0 "Vertex 0" u16 Vertex1 "Vertex 1" u16 Vertex2 "Vertex 2" u16 }) Vertices "Vertices" carray(struct { X "X" f32 Y "Y" f32 Z "Z" f32 }) } } } PathingCell "Pathing Cell" struct { CRCHash "CRC Hash" enum(u32,X35) ParentWorld "Parent World" form(WRLD) Value "Значение" union(NavParent) { 0: struct { GridY "Grid Y" i16 GridX "Grid X" i16 } 1: form(CELL) } } }
+  NVPP PrecomputedPathing "Precomputed Pathing" struct { PrecomputedPaths "Precomputed Paths" carray(carray(form(NAVM))) RoadMarkerIndex "Road Marker Index" carray(struct { Navmesh "Навмеш" form(NAVM) Index "Индекс" u32 }) }
+  NVSI DeletedNavmeshes "Deleted Navmeshes" array(form(NAVM))
+}
+record DEBR "Обломки" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  repeat Models "Models" {
+    DATA! Data "Данные" struct { Percentage "Percentage" u8 ModelFileName "Файл модели" zstr HasCollision "Has Collision" enum(u8,X4) }
+    MODT ModelInformation "Данные модели" bytes
+  }
+}
+record IMGS "Image Space" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  ENAM Data "Данные" struct { HDR "HDR" struct { EyeAdaptSpeed "Eye Adapt Speed" f32 BloomBlurRadius "Bloom Blur Radius" f32 BloomThreshold "Bloom Threshold" f32 BloomScale "Bloom Scale" f32 ReceiveBloomThreshold "Receive Bloom Threshold" f32 SunlightScale "Sunlight Scale" f32 SkyScale "Sky Scale" f32 } Cinematic "Cinematic" struct { Saturation "Saturation" f32 Brightness "Brightness" f32 Contrast "Contrast" f32 } Tint "Tint" struct { Amount "Amount" f32 Color "Цвет" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 } } }
+  HNAM HDR "HDR" struct { EyeAdaptSpeed "Eye Adapt Speed" f32 BloomBlurRadius "Bloom Blur Radius" f32 BloomThreshold "Bloom Threshold" f32 BloomScale "Bloom Scale" f32 ReceiveBloomThreshold "Receive Bloom Threshold" f32 White "White" f32 SunlightScale "Sunlight Scale" f32 SkyScale "Sky Scale" f32 EyeAdaptStrength "Eye Adapt Strength" f32 }
+  CNAM Cinematic "Cinematic" struct { Saturation "Saturation" f32 Brightness "Brightness" f32 Contrast "Contrast" f32 }
+  TNAM Tint "Tint" struct { Amount "Amount" f32 Color "Цвет" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 } }
+  DNAM DepthOfField "Depth of Field" struct { Strength "Strength" f32 Distance "Distance" f32 Range "Range" f32 _ bytes(2) SkyBlurRadius "Sky / Blur Radius" enum(u16,X38) }
+}
+record IMAD "Модификаторы Image Space" "Эффекты и вид" {
+  EDID! EditorID "EditorID" zstr
+  DNAM! Data "Данные" struct { Animatable "Animatable" enum(u32,X4) Duration "Duration" f32 HDR "HDR" struct { EyeAdaptSpeed "Eye Adapt Speed" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } BloomBlurRadius "Bloom Blur Radius" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } BloomThreshold "Bloom Threshold" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Scale "Масштаб" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } TargetLumMin "Target Lum Min" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } TargetLumMax "Target Lum Max" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } SunlightScale "Sunlight Scale" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } SkyScale "Sky Scale" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused2 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused3 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused4 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused5 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused6 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused7 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused8 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused9 "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } } Cinematic "Cinematic" struct { Saturation "Saturation" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Brightness "Brightness" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Contrast "Contrast" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } Unused "Unused" struct { MultCount "Mult Count" u32 AddCount "Add Count" u32 } } TintColor "Tint Color" u32 BlurRadius "Blur Radius" u32 DoubleVisionStrength "Double Vision Strength" u32 RadialBlurStrength "Radial Blur Strength" u32 RadialBlurRampUp "Radial Blur Ramp Up" u32 RadialBlurStart "Radial Blur Start" u32 RadialBlurUseTarget "Radial Blur - Use Target" enum(u32,X4) RadialBlurCenterX "Radial Blur Center X" f32 RadialBlurCenterY "Radial Blur Center Y" f32 DoFStrength "DoF Strength" u32 DoFDistance "DoF Distance" u32 DoFRange "DoF Range" u32 DoFUseTarget "DoF - Use Target" enum(u8,X4) DoFFlags "DoF Flags" flags(u8,X39) _ bytes(2) RadialBlurRampDown "Radial Blur Ramp Down" u32 RadialBlurDownStart "Radial Blur Down Start" u32 FadeColor "Fade Color" u32 MotionBlurStrength "Motion Blur Strength" u32 }
+  BNAM! BlurRadius "Blur Radius" array(struct { Time "Time" f32 Value "Значение" f32 })
+  VNAM! DoubleVisionStrength "Double Vision Strength" array(struct { Time "Time" f32 Value "Значение" f32 })
+  TNAM! TintColor "Tint Color" array(struct { Time "Time" f32 Value "Значение" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 Alpha "Alpha" f32=0 } })
+  NAM3! FadeColor "Fade Color" array(struct { Time "Time" f32 Value "Значение" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 Alpha "Alpha" f32=0 } })
+  RNAM! Strength "Strength" array(struct { Time "Time" f32 Value "Значение" f32 })
+  SNAM! RampUp "Ramp Up" array(struct { Time "Time" f32 Value "Значение" f32 })
+  UNAM! Start "Start" array(struct { Time "Time" f32 Value "Значение" f32 })
+  NAM1! RampDown "Ramp Down" array(struct { Time "Time" f32 Value "Значение" f32 })
+  NAM2! DownStart "Down Start" array(struct { Time "Time" f32 Value "Значение" f32 })
+  WNAM! Strength2 "Strength" array(struct { Time "Time" f32 Value "Значение" f32 })
+  XNAM! Distance "Distance" array(struct { Time "Time" f32 Value "Значение" f32 })
+  YNAM! Range "Range" array(struct { Time "Time" f32 Value "Значение" f32 })
+  NAM4! MotionBlurStrength "Motion Blur Strength" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _00_IAD! Mult "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _40_IAD! Add "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _01_IAD! Mult2 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _41_IAD! Add2 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _02_IAD! Mult3 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _42_IAD! Add3 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _03_IAD! Mult4 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _43_IAD! Add4 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _04_IAD! Mult5 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _44_IAD! Add5 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _05_IAD! Mult6 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _45_IAD! Add6 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _06_IAD! Mult7 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _46_IAD! Add7 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _07_IAD! Mult8 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _47_IAD! Add8 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _08_IAD! Unused "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _48_IAD! Unused2 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _09_IAD! Unused3 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _49_IAD! Unused4 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0A_IAD! Unused5 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4A_IAD! Unused6 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0B_IAD! Unused7 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4B_IAD! Unused8 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0C_IAD! Unused9 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4C_IAD! Unused10 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0D_IAD! Unused11 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4D_IAD! Unused12 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0E_IAD! Unused13 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4E_IAD! Unused14 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _0F_IAD! Unused15 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _4F_IAD! Unused16 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _10_IAD! Unused17 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _50_IAD! Unused18 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _11_IAD! Mult9 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _51_IAD! Add9 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _12_IAD! Mult10 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _52_IAD! Add10 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _13_IAD! Mult11 "Mult" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _53_IAD! Add11 "Add" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _14_IAD! Unused19 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+  _54_IAD! Unused20 "Unused" array(struct { Time "Time" f32 Value "Значение" f32 })
+}
+record BPTD "Данные частей тела" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  use Model
+  repeat BodyParts "Части тела" any {
+    BPTN PartName "Название части" lstr
+    PNAM PoseMatching "Pose Matching" zstr
+    BPNN! PartNode "Part Node" zstr
+    BPNT! VATSTarget "VATS Target" zstr
+    BPNI! IKDataStartNode "IK Data - Start Node" zstr
+    BPND! NodeData "Node Data" struct { DamageMult "Множ. урона" f32 Flags "Флаги" flags(u8,X40) PartType "Тип части" enum(u8,X41) HealthPercent "Health Percent" u8 ActorValue "Параметр (AV)" i8 ToHitChance "Шанс попадания" u8 ExplodableExplosionChance "Explodable - Explosion Chance %" u8 ExplodableDebrisCount "Explodable - Debris Count" u16 ExplodableDebris "Explodable - Debris" form(DEBR) ExplodableExplosion "Explodable - Explosion" form(EXPL) TrackingMaxAngle "Tracking Max Angle" f32 ExplodableDebrisScale "Explodable - Debris Scale" f32 SeverableDebrisCount "Severable - Debris Count" i32 SeverableDebris "Severable - Debris" form(DEBR) SeverableExplosion "Severable - Explosion" form(EXPL) SeverableDebrisScale "Severable - Debris Scale" f32 GoreEffectsPositioning "Gore Effects Positioning" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } SeverableImpactDataSet "Severable - Impact DataSet" form(IPDS) ExplodableImpactDataSet "Explodable - Impact DataSet" form(IPDS) SeverableDecalCount "Severable - Decal Count" u8 ExplodableDecalCount "Explodable - Decal Count" u8 _ bytes(2) LimbReplacementScale "Limb Replacement Scale" f32 }
+    NAM1! LimbReplacementModel "Limb Replacement Model" zstr
+    NAM4! GoreEffectsTargetBone "Gore Effects - Target Bone" zstr
+    NAM5 ModelInformation "Данные модели" bytes
+  }
+}
+record ADDN "Узлы-дополнения" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  use Model
+  DATA! Index "Индекс" u32
+  SNAM Sound "Звук" form(SNDR)
+  DNAM! Data "Данные" struct { MasterParticleSystemCap "Master Particle System Cap" u16 Flags "Флаги" enum(u16,X42) }
+}
+record AVIF "Навыки и параметры" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  DESC! Description "Описание" lstr
+  ICON ImageFileName "Image FileName" zstr
+  ANAM Abbreviation "Сокращение" zstr
+  CNAM SkillCategory "Категория навыка" enum(u32,X43)
+  AVSK Skill "Навык" struct { SkillUseMult "Skill Use Mult" f32 SkillOffsetMult "Skill Offset Mult" f32 SkillImproveMult "Skill Improve Mult" f32 SkillImproveOffset "Skill Improve Offset" f32 }
+  repeat PerkTree "Дерево перков" {
+    PNAM! Perk "Перк" form(PERK)
+    FNAM! ParentRequired "Нужен родитель" enum(u32,X4)=1
+    XNAM! PerkGridX "Perk-Grid X" u32
+    YNAM! PerkGridY "Perk-Grid Y" u32
+    HNAM! HorizontalPosition "Horizontal Position" f32
+    VNAM! VerticalPosition "Vertical Position" f32
+    SNAM! AssociatedSkill "Связанный навык" form(AVIF)
+    each CNAM Connections "Связи" u32
+    INAM! Index "Индекс" u32
+  }
+}
+record CAMS "Кадры камеры" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Model
+  DATA! Data "Данные" struct { Action "Действия" enum(u32,X44) Location "Локация" enum(u32,X45) Target "Цель" enum(u32,X45) Flags "Флаги" flags(u32,X46) TimeMultipliers "Time Multipliers" struct { Player "Player" f32 Target "Цель" f32 Global "Global" f32 } MaxTime "Max Time" f32 MinTime "Min Time" f32 TargetBetweenActors "Target % Between Actors" f32 NearTargetDistance "Near Target Distance" f32 }
+  MNAM ImageSpaceModifier "Image Space Modifier" form(IMAD)
+}
+record CPTH "Пути камеры" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  repeat Conditions "Условия" { use CondItems }
+  ANAM! CameraPaths "Camera Paths" struct { Parent "Родитель" form(CPTH) Previous "Предыдущая" form(CPTH) }
+  DATA! CameraZoom "Camera Zoom" enum(u8,X47)
+  each SNAM CameraShots "Camera Shots" form(CAMS)
+}
+record VTYP "Тип голоса" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  DNAM! Flags "Флаги" flags(u8,X48)
+}
+record MATT "Типы материалов" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  PNAM MaterialParent "Material Parent" form(MATT)
+  MNAM MaterialName "Material Name" zstr
+  CNAM HavokDisplayColor "Havok Display Color" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 }
+  BNAM Buoyancy "Buoyancy" f32
+  FNAM Flags "Флаги" flags(u32,X49)
+  HNAM HavokImpactDataSet "Havok Impact Data Set" form(IPDS)
+}
+record IPCT "Попадания" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Model
+  DATA! DATA "Данные" struct { EffectDuration "Effect - Duration" f32 EffectOrientation "Effect - Orientation" enum(u32,X50) AngleThreshold "Angle Threshold" f32 PlacementRadius "Placement Radius" f32 SoundLevel "Громкость" enum(u32,X51) Flags "Флаги" flags(u8,X52) ImpactResult "Impact Result" enum(u8,X53) _ bytes(2) }
+  DODT DecalData "Decal Data" struct { MinWidth "Min Width" f32 MaxWidth "Max Width" f32 MinHeight "Min Height" f32 MaxHeight "Max Height" f32 Depth "Depth" f32 Shininess "Shininess" f32 Parallax "Parallax" struct { Scale "Масштаб" f32 Passes "Passes" u8 } Flags "Флаги" flags(u8,X28) _ bytes(2) Color "Цвет" rgba }
+  DNAM TextureSet "Набор текстур" form(TXST)
+  ENAM SecondaryTextureSet "Secondary Texture Set" form(TXST)
+  SNAM Sound1 "Sound 1" vunion(27) { 0: form(SOUN) 1: form(SNDR) }
+  NAM1 Sound2 "Sound 2" vunion(27) { 0: form(SOUN) 1: form(SNDR) }
+  NAM2 Hazard "Hazard" form(HAZD)
+}
+record IPDS "Набор эффектов попадания" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  each PNAM Data "Данные" struct { Material "Материал" form(MATT) Impact "Попадания" form(IPCT) }
+}
+record ECZN "Зона столкновений" "Мир" {
+  EDID EditorID "EditorID" zstr
+  DATA DATA "Данные" vunion(34) { 0: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) } 1: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) Rank "Ранг" i8 MinLevel "Мин. уровень" i8 Flags "Флаги" flags(u8,X54) MaxLevel "Макс. уровень" i8 } }
+}
+record LCTN "Локация" "Мир" {
+  EDID EditorID "EditorID" zstr
+  ACPR AddedPersistLocationReferences "Added Persist Location References" array(struct { Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) WorldCell "Мир/ячейка" form(WRLD,CELL) GridY "Grid Y" i16 GridX "Grid X" i16 })
+  LCPR MasterPersistLocationReferences "Master Persist Location References" array(struct { Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) WorldCell "Мир/ячейка" form(WRLD,CELL) GridY "Grid Y" i16 GridX "Grid X" i16 })
+  RCPR RemovedPersistLocationReferences "Removed Persist Location References" array(form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA))
+  ACUN AddedUniqueNPCs "Added Unique NPCs" array(struct { NPC "NPC" form(NPC_) ActorRef "Ссылка на актёра" form(ACHR) Location "Локация" form(LCTN) })
+  LCUN MasterUniqueNPCs "Master Unique NPCs" array(struct { NPC "NPC" form(NPC_) ActorRef "Ссылка на актёра" form(ACHR) Location "Локация" form(LCTN) })
+  RCUN RemovedUniqueNPCs "Removed Unique NPCs" array(form(NPC_))
+  ACSR AddedSpecialReferences "Added Special References" array(struct { LocRefType "Тип в локации" form(LCRT) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) WorldCell "Мир/ячейка" form(WRLD,CELL) GridY "Grid Y" i16 GridX "Grid X" i16 })
+  LCSR MasterSpecialReferences "Master Special References" array(struct { LocRefType "Тип в локации" form(LCRT) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) WorldCell "Мир/ячейка" form(WRLD,CELL) GridY "Grid Y" i16 GridX "Grid X" i16 })
+  RCSR RemovedSpecialReferences "Removed Special References" array(form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA))
+  each ACEC AddedWorldspaceCells "Added Worldspace Cells" struct { World "Мир" form(WRLD) Cells "Ячейки" array(struct { GridY "Grid Y" i16 GridX "Grid X" i16 }) }
+  each LCEC MasterWorldspaceCells "Master Worldspace Cells" struct { World "Мир" form(WRLD) Cells "Ячейки" array(struct { GridY "Grid Y" i16 GridX "Grid X" i16 }) }
+  each RCEC RemovedWorldspaceCells "Removed Worldspace Cells" struct { World "Мир" form(WRLD) Cells "Ячейки" array(struct { GridY "Grid Y" i16 GridX "Grid X" i16 }) }
+  ACID AddedInitiallyDisabledReferences "Added Initially Disabled References" array(form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA))
+  LCID MasterInitiallyDisabledReferences "Master Initially Disabled References" array(form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA))
+  ACEP AddedEnableParentReferences "Added Enable Parent References" array(struct { Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) EnableParent "Включается вместе с" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) })
+  LCEP MasterEnablePointReferences "Master Enable Point References" array(struct { Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) EnableParent "Включается вместе с" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) })
+  FULL Name "Имя" lstr
+  use Kw
+  PNAM ParentLocation "Родительская локация" form(LCTN)
+  NAM1 Music "Музыка" form(MUSC)
+  FNAM UnreportedCrimeFaction "Фракция незамеченных преступлений" form(FACT)
+  MNAM WorldLocationMarkerRef "Маркер на карте" form(REFR,ACHR)
+  RNAM WorldLocationRadius "Радиус на карте" f32
+  NAM0 HorseMarkerRef "Маркер лошади" form(REFR)
+  CNAM CNAM "CNAM" rgba
+}
+record MESG "Сообщения" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  DESC! Description "Описание" lstr
+  FULL Name "Имя" lstr
+  INAM! IconUnused "Icon (unused)" form()
+  QNAM OwnerQuest "Квест-владелец" form(QUST)
+  DNAM! Flags "Флаги" flags(u32,X55)
+  TNAM DisplayTime "Время показа" u32=2
+  repeat MenuButtons "Кнопки" {
+    ITXT! ButtonText "Текст кнопки" lstr
+    repeat Conditions "Условия" { use CondItems }
+  }
+}
+record DOBJ "Объекты по умолчанию" "Служебные" {
+  EDID! EditorID "EditorID" zstr
+  DNAM! Objects "Objects" array(struct { Use "Use" enum(u32,X56) ObjectID "Object ID" form() })
+}
+record LGTM "Шаблон освещения" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  DATA! Lighting "Освещение" struct { AmbientColor "Рассеянный свет" rgba DirectionalColor "Направленный свет" rgba FogColorNear "Цвет тумана вблизи" rgba FogNear "Туман: ближняя граница" f32 FogFar "Туман: дальняя граница" f32 DirectionalRotationXY "Directional Rotation XY" i32 DirectionalRotationZ "Directional Rotation Z" i32 DirectionalFade "Затухание направленного света" f32 FogClipDist "Fog Clip Dist" f32 FogPower "Степень тумана" f32 Unused "Unused" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) } FogColorFar "Цвет тумана вдали" rgba since(34) FogMax "Макс. туман" f32 since(34) LightFadeDistances "Light Fade Distances" struct { Start "Start" f32 End "End" f32 } since(34) _ bytes(4) since(34) }
+  DALC DirectionalAmbientLightingColors "Directional Ambient Lighting Colors" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) }
+}
+record MUSC "Музыка" "Звук" {
+  EDID EditorID "EditorID" zstr
+  FNAM! Flags "Флаги" flags(u32,X57)
+  PNAM Data "Данные" struct { Priority "Приоритет" u16 DuckingDB "Ducking (dB)" div(u16,100) }
+  WNAM FadeDuration "Длительность затухания" f32
+  TNAM MusicTracks "Дорожки" array(form(MUST))
+}
+record FSTP "Шаги" "Звук" {
+  EDID EditorID "EditorID" zstr
+  DATA! ImpactDataSet "Набор эффектов попадания" form(IPDS)
+  ANAM! Tag "Tag" zstr
+}
+record FSTS "Наборы шагов" "Звук" {
+  EDID EditorID "EditorID" zstr
+  XCNT! FootstepCounts "Footstep Counts" struct { WalkingCount "Walking Count" u32 RunningCount "Running Count" u32 SprintingCount "Sprinting Count" u32 SneakingCount "Sneaking Count" u32 SwimmingCount "Swimming Count" u32 }
+  DATA! Footsteps "Footsteps" array(form(FSTP))
+}
+record SMBN "Менеджер сюжетов: ветки" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  PNAM ParentNode "Родительский узел" form(SMQN,SMBN,SMEN)
+  SNAM PreviousNode "Предыдущий узел" form(SMQN,SMBN,SMEN)
+  CITC! ConditionCount "Число условий" u32
+  repeat Conditions "Условия" { use CondItems }
+  DNAM Flags "Флаги" flags(u32,X58)
+  XNAM MaxConcurrentQuests "Макс. одновременных квестов" u32
+}
+record SMQN "Менеджер сюжетов: квесты" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  PNAM ParentNode "Родительский узел" form(SMQN,SMBN,SMEN)
+  SNAM PreviousNode "Предыдущий узел" form(SMQN,SMBN,SMEN)
+  CITC! ConditionCount "Число условий" u32
+  repeat Conditions "Условия" { use CondItems }
+  DNAM Flags "Флаги" flags(u32,X59)
+  XNAM MaxConcurrentQuests "Макс. одновременных квестов" u32
+  MNAM NumQuestsToRun "Запускать квестов" u32
+  repeat Quests "Квесты" count QNAM:u32 {
+    NNAM! Quest "Квест" form(QUST)
+    FNAM N24HoursTillReset "Сброс через сутки" enum(u32,X4)
+    RNAM HoursUntilReset "Часов до сброса" f32
+  }
+}
+record SMEN "Менеджер сюжетов: события" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  PNAM ParentNode "Родительский узел" form(SMQN,SMBN,SMEN)
+  SNAM PreviousNode "Предыдущий узел" form(SMQN,SMBN,SMEN)
+  CITC! ConditionCount "Число условий" u32
+  repeat Conditions "Условия" { use CondItems }
+  DNAM Flags "Флаги" flags(u32,X58)
+  XNAM MaxConcurrentQuests "Макс. одновременных квестов" u32
+  ENAM Type "Тип" enum(u32,X60)
+}
+record DLBR "Ветки диалогов" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  QNAM! Quest "Квест" form(QUST)
+  TNAM Category "Категория" enum(u32,X61)
+  DNAM Flags "Флаги" flags(u32,X62)
+  SNAM! StartingTopic "Начальная тема" form(DIAL)
+}
+record MUST "Музыкальные дорожки" "Звук" {
+  EDID EditorID "EditorID" zstr
+  CNAM! TrackType "Track Type" enum(u32,X63)
+  FLTV Duration "Duration" f32
+  DNAM FadeOut "Fade-Out" f32
+  ANAM TrackFileName "Track FileName" zstr
+  BNAM FinaleFileName "Finale FileName" zstr
+  LNAM LoopData "Loop Data" struct { LoopBegins "Loop Begins" f32 LoopEnds "Loop Ends" f32 LoopCount "Loop Count" u32 }
+  FNAM CuePoints "Cue Points" array(f32)
+  CITC ConditionCount "Число условий" u32
+  repeat Conditions "Условия" { use CondItems }
+  SNAM Tracks "Tracks" array(form(MUST))
+}
+record DLVW "Виды диалогов" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  QNAM! Quest "Квест" form(QUST)
+  each BNAM Branches "Branches" form(DLBR)
+  each TNAM Topics "Topics" form(DIAL)
+  ENAM! TopicType "Topic Type" enum(u32,X64)
+  DNAM! ShowAllText "Show All Text" enum(u8,X4)
+}
+record RELA "Отношения" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  DATA Data "Данные" struct { Parent "Родитель" form(NPC_) Child "Ребёнок" form(NPC_) Rank "Ранг" enum(u16,X65) _ bytes(1) Flags "Флаги" flags(u8,X66) AssociationType "Тип связи" form(ASTP) }
+}
+record SCEN "Сцены" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  FNAM! Flags "Флаги" flags(u32,X67)
+  repeat Phases "Фазы" {
+    HNAM! MarkerPhaseStart "Начало фазы" marker
+    NAM0! Name "Имя" zstr
+    repeat StartConditions "Условия начала" { use CondItems }
+    NEXT! Marker "Маркер" marker
+    repeat CompletionConditions "Условия завершения" { use CondItems }
+    SCHR Unused "Unused" bytes
+    SCDA Unused2 "Unused" bytes
+    SCTX Unused3 "Unused" bytes
+    QNAM Unused4 "Unused" form()
+    SCRO Unused5 "Unused" form()
+    NEXT! Marker2 "Маркер" marker
+    SCHR Unused6 "Unused" bytes
+    SCDA Unused7 "Unused" bytes
+    SCTX Unused8 "Unused" bytes
+    QNAM Unused9 "Unused" form()
+    SCRO Unused10 "Unused" form()
+    WNAM! EditorWidth "Ширина в редакторе" u32=200
+    HNAM! MarkerPhaseEnd "Конец фазы" marker
+  }
+  repeat Actors "Актёры" {
+    ALID! ActorID "Номер алиаса актёра" i32=-1
+    LNAM! Flags "Флаги" flags(u32,X68)
+    DNAM! BehaviourFlags "Флаги поведения" flags(u32,X69)=26
+  }
+  repeat Actions "Действия" {
+    ANAM! Type "Тип" enum(u16,X70)
+    NAM0 Name "Имя" zstr
+    ALID! ActorID "Номер алиаса актёра" i32=-1
+    LNAM Unknown "Unknown" bytes
+    INAM! Index "Индекс" u32
+    FNAM! Flags "Флаги" flags(u32,X71)
+    SNAM! StartPhase "Начальная фаза" u32
+    ENAM! EndPhase "Конечная фаза" u32
+    DATA Topic "Тема" form(DIAL)
+    HTID HeadtrackActorID "Смотреть на (алиас)" i32=-1
+    DMAX LoopingMax "Повтор: макс., с" f32
+    DMIN LoopingMin "Повтор: мин., с" f32
+    DEMO EmotionType "Эмоция" enum(u32,X72)
+    DEVA EmotionValue "Сила эмоции" u32
+    each PNAM Packages "Пакеты" form(PACK)
+    section Timer "Таймер" {
+      SNAM! DurationSeconds "Длительность, с" f32
+    }
+    SCHR Unused "Unused" bytes
+    SCDA Unused2 "Unused" bytes
+    SCTX Unused3 "Unused" bytes
+    QNAM Unused4 "Unused" form()
+    SCRO Unused5 "Unused" form()
+    ANAM! Marker "Маркер" marker
+  }
+  SCHR Unused "Unused" bytes
+  SCDA Unused2 "Unused" bytes
+  SCTX Unused3 "Unused" bytes
+  QNAM Unused4 "Unused" form()
+  SCRO Unused5 "Unused" form()
+  NEXT! Marker "Маркер" marker
+  SCHR Unused6 "Unused" bytes
+  SCDA Unused7 "Unused" bytes
+  SCTX Unused8 "Unused" bytes
+  QNAM Unused9 "Unused" form()
+  SCRO Unused10 "Unused" form()
+  PNAM! ParentQuest "Квест-владелец" form(QUST)
+  INAM! LastActionIndex "Номер последнего действия" u32
+  VNAM ActorBehaviorSettings "Поведение актёров" struct { Death "Смерть" enum(u32,X73) Combat "Бой" enum(u32,X74) Dialogue "Диалог" enum(u32,X74) ObserveCombat "Наблюдение боя" enum(u32,X74) }
+  repeat Conditions "Условия" { use CondItems }
+}
+record ASTP "Тип связи" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  MPRT MaleParentTitle "Male Parent Title" zstr
+  FPRT FemaleParentTitle "Female Parent Title" zstr
+  MCHT MaleChildTitle "Male Child Title" zstr
+  FCHT FemaleChildTitle "Female Child Title" zstr
+  DATA Flags "Флаги" flags(u32,X75)
+}
+record ARTO "Арт-объекты" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  use Model
+  DNAM ArtType "Art Type" enum(u32,X76)
+}
+record MATO "Материалы" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Model
+  each DNAM PropertyData "Property Data" bytes
+  DATA! DirectionalMaterialData "Directional Material Data" struct { FalloffScale "Falloff Scale" f32 FalloffBias "Falloff Bias" f32 NoiseUVScale "Noise UV Scale" f32 MaterialUVScale "Material UV Scale" f32 ProjectionVector "Projection Vector" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } NormalDampener "Normal Dampener" f32 since(19) SinglePassColor "Single Pass Color" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 } since(25) SinglePass "Single Pass" enum(u32,X4) since(25) IsSnow "Is Snow" enum(u32,X4) since(43) }
+}
+record MOVT "Тип движения" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  MNAM Name "Имя" zstr
+  SPED! DefaultData "Default Data" struct { LeftWalk "Влево: шаг" f32 LeftRun "Влево: бег" f32 RightWalk "Вправо: шаг" f32 RightRun "Вправо: бег" f32 ForwardWalk "Вперёд: шаг" f32 ForwardRun "Вперёд: бег" f32 BackWalk "Назад: шаг" f32 BackRun "Назад: бег" f32 RotateInPlaceWalk "Rotate In Place Walk" f32 RotateInPlaceRun "Rotate In Place Run" f32 RotateWhileMovingRun "Rotate while Moving Run" f32 since(28) }
+  INAM! AnimChangeThresholds "Anim Change Thresholds" struct { Directional "Directional" f32 MovementSpeed "Movement Speed" f32 RotationSpeed "Rotation Speed" f32 }
+}
+record SNDR "Описания звуков" "Звук" {
+  EDID EditorID "EditorID" zstr
+  CNAM! DescriptorType "Descriptor Type" enum(u32,X77)=519001098
+  GNAM Category "Категория" form(SNCT)
+  SNAM AlternateSoundFor "Alternate Sound For" form(SNDR)
+  each ANAM Sounds "Звуки" zstr
+  ONAM OutputModel "Модель вывода" form(SOPM)
+  FNAM Flags "Флаги" flags(u32,X78)
+  repeat Conditions "Условия" { use CondItems }
+  LNAM Values "Значения" struct { _ bytes(1) Looping "Повтор" enum(u8,X79) _ bytes(1) RumbleSendValueSmall7Big716 "Rumble Send Value = (Small / 7) + ((Big / 7) * 16)" u8 }
+  BNAM Values2 "Значения" struct { FrequencyShift "% Frequency Shift" i8 FrequencyVariance "% Frequency Variance" i8 Priority "Приоритет" u8 DbVariance "db Variance" u8 StaticAttenuationDb "Static Attenuation (db)" div(u16,100) }
+}
+record DUAL "Двойной каст" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  DATA! Data "Данные" struct { Projectile "Projectile" form(PROJ) Explosion "Explosion" form(EXPL) EffectShader "Шейдеры эффектов" form(EFSH) HitEffectArt "Hit Effect Art" form(ARTO) ImpactDataSet "Набор эффектов попадания" form(IPDS) InheritScale "Inherit Scale" flags(u32,X80) }
+}
+record SNCT "Категории звуков" "Звук" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  FNAM! Flags "Флаги" flags(u32,X81)
+  PNAM Parent "Родитель" form(SNCT)
+  VNAM StaticVolumeMultiplier "Static Volume Multiplier" div(u16,65535)
+  UNAM DefaultMenuValue "Default Menu Value" div(u16,65535)
+}
+record SOPM "Модели вывода звука" "Звук" {
+  EDID EditorID "EditorID" zstr
+  NAM1 Data "Данные" struct { Flags "Флаги" flags(u8,X82) _ bytes(2) ReverbSend "Reverb Send %" u8 }
+  FNAM Unknown "Unknown" bytes
+  MNAM Type "Тип" enum(u32,X83)
+  CNAM Unused "Unused" bytes
+  SNAM Unknown2 "Unknown" bytes
+  ONAM OutputValues "Output Values" struct { Channels "Channels" struct { Mono "Mono" struct { L "L" u8 R "R" u8 C "C" u8 LFE "LFE" u8 RL "RL" u8 RR "RR" u8 BL "BL" u8 BR "BR" u8 } StereoLeft "Stereo Left" struct { L "L" u8 R "R" u8 C "C" u8 LFE "LFE" u8 RL "RL" u8 RR "RR" u8 BL "BL" u8 BR "BR" u8 } StereoRight "Stereo Right" struct { L "L" u8 R "R" u8 C "C" u8 LFE "LFE" u8 RL "RL" u8 RR "RR" u8 BL "BL" u8 BR "BR" u8 } } }
+  ANAM AttenuationValues "Attenuation Values" struct { _ bytes(4) MinDistance "Min Distance" f32 MaxDistance "Max Distance" f32 Curve "Curve" narray(5,u8) _ bytes(3) }
+}
+record COLL "Слои столкновений" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  DESC! Description "Описание" lstr
+  BNAM! Index "Индекс" u32
+  FNAM DebugColor "Debug Color" rgba
+  GNAM! Flags "Флаги" flags(u32,X84)
+  MNAM! Name "Имя" zstr
+  INTV! InteractablesCount "Interactables Count" u32
+  CNAM CollidesWith "Collides With" array(form(COLL))
+}
+record CLFM "Цвет" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  CNAM! CNAM "CNAM" rgba
+  FNAM! Playable "Доступен игроку" enum(u32,X4)
+}
+record REVB "Реверберация" "Звук" {
+  EDID EditorID "EditorID" zstr
+  DATA! Data "Данные" struct { DecayTimeMs "Decay Time (ms)" u16 HFReferenceHz "HF Reference (Hz)" u16 RoomFilter "Room Filter" i8 RoomHFFilter "Room HF Filter" i8 Reflections "Reflections" i8 ReverbAmp "Reverb Amp" i8 DecayHFRatio "Decay HF Ratio" div(u8,100) ReflectDelayMsScaled "Reflect Delay (ms), scaled" u8 ReverbDelayMs "Reverb Delay (ms)" u8 Diffusion "Diffusion %" u8 Density "Density %" u8 Unknown "Unknown" u8 }
+}
+record GRAS "Трава" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  use Model
+  DATA! DATA "Данные" struct { Density "Density" u8 MinSlope "Min Slope" u8 MaxSlope "Max Slope" u8 _ bytes(1) UnitsFromWater "Units From Water" u16 _ bytes(2) UnitsFromWaterType "Units From Water Type" enum(u32,X85) PositionRange "Position Range" f32 HeightRange "Height Range" f32 ColorRange "Color Range" f32 WavePeriod "Wave Period" f32 Flags "Флаги" flags(u8,X86) _ bytes(3) }
+}
+record IDLE "Анимации (idle)" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  repeat Conditions "Условия" { use CondItems }
+  DNAM FileName "Имя файла" zstr
+  ENAM AnimationEvent "Событие анимации" zstr
+  ANAM! Animations "Анимации" struct { Parent "Родитель" form(AACT,IDLE) Previous "Предыдущая" form(AACT,IDLE) }
+  DATA! DataUnused "Data (unused)" struct { LoopingSecondsBoth255Forever "Looping seconds (both 255 forever)" struct { Min "Мин." u8 Max "Макс." u8 } Flags "Флаги" flags(u8,X87) AnimationGroupSection "Animation Group Section" u8 ReplayDelay "Replay Delay" u16 }
+}
+record INFO "Реплики" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  DATA Data "Данные" struct { QuestDialogueTab "Вкладка диалога" enum(u16,X88) ResponseFlags "Флаги ответа" flags(u16,X89) ResetDays "Сброс, дней" f32 }
+  ENAM Data2 "Данные" struct { ResponseFlags "Флаги ответа" flags(u16,X90) ResetHours "Сброс, часов" u16 }
+  TPIC PreviousTopic "Предыдущая тема" form(DIAL)
+  PNAM PreviousINFO "Предыдущая реплика" form(INFO)
+  CNAM! FavorLevel "Уровень услуги" enum(u8,X91)
+  each TCLT LinkTo "Ведёт к темам" form(DIAL)
+  DNAM SharedInfo "Общая реплика" form(INFO)
+  repeat Responses "Ответы" {
+    TRDT! ResponseData "Данные ответа" struct { EmotionType "Эмоция" enum(u32,X72) EmotionValue "Сила эмоции" u32 _ bytes(4) ResponseNumber "Номер ответа" u8 _ bytes(3) Sound "Звук" form(SNDR) UseEmotionAnimation "Анимация эмоции" enum(u8,X4) _ bytes(3) }
+    NAM1 ResponseText "Текст ответа" lstr
+    NAM2 ScriptNotes "Заметки актёру" zstr
+    NAM3 Edits "Правки" zstr
+    SNAM IdleAnimationsSpeaker "Анимация говорящего" form(IDLE)
+    LNAM IdleAnimationsListener "Анимация слушателя" form(IDLE)
+  }
+  repeat Conditions "Условия" { use CondItems }
+  repeat Unused "Unused" {
+    SCHR! Unused "Unused" bytes
+    QNAM Unused2 "Unused" form()
+    NEXT! Marker "Маркер" marker
+  }
+  RNAM Prompt "Фраза игрока" lstr
+  ANAM Speaker "Говорящий" form(NPC_)
+  TWAT WalkAwayTopic "Тема при уходе" form(DIAL)
+  ONAM AudioOutputOverride "Вывод звука" form(SOPM)
+}
+record LAND "Ландшафт" "Мир" {
+  DATA Flags "Флаги" flags(u32,X92)
+  VNML VertexNormals "Vertex Normals" bytes(3267)
+  VHGT VertexHeightMap "Vertex Height Map" bytes
+  VCLR VertexColors "Vertex Colors" bytes
+  each BTXT BaseLayer "Base Layer" struct { Texture "Texture" form(LTEX) Quadrant "Quadrant" enum(u8,X93) _ bytes(1) Layer "Layer" i16 }
+  repeat AlphaLayer "Alpha Layer" {
+    ATXT! AlphaLayerHeader "Alpha Layer Header" struct { Texture "Texture" form(LTEX) Quadrant "Quadrant" enum(u8,X93) _ bytes(1) Layer "Layer" i16 }
+    VTXT AlphaLayerData "Alpha Layer Data" bytes
+  }
+  each MPCD Unknown "Unknown" bytes
+}
+record LSCR "Экраны загрузки" "Мир" {
+  EDID EditorID "EditorID" zstr
+  DESC! Description "Описание" lstr
+  repeat Conditions "Условия" { use CondItems }
+  NNAM LoadingScreenNIF "Loading Screen NIF" form(STAT)
+  SNAM InitialScale "Начальный масштаб" f32
+  RNAM InitialRotation "Initial Rotation" struct { X "X" i16 Y "Y" i16 Z "Z" i16 }
+  ONAM RotationOffsetConstraints "Rotation Offset Constraints" struct { Min "Мин." i16 Max "Макс." i16 }
+  XNAM InitialTranslationOffset "Initial Translation Offset" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  MOD2 CameraPath "Пути камеры" zstr
+}
+record LTEX "Текстуры ландшафта" "Мир" {
+  EDID EditorID "EditorID" zstr
+  TNAM TextureSet "Набор текстур" form(TXST)
+  MNAM! MaterialType "Типы материалов" form(MATT)
+  HNAM! HavokData "Havok Data" struct { Friction "Friction" u8 Restitution "Restitution" u8 }
+  SNAM! TextureSpecularExponent "Texture Specular Exponent" u8
+  each GNAM Grasses "Grasses" form(GRAS)
+  INAM! IsSnow "Is Snow" enum(u32,X4)
+}
+record APPA "Alchemical Apparatus" "Служебные" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL Name "Имя" lstr
+  use Model
+  ICON LargeIconFileName "Large Icon FileName" zstr
+  MICO SmallIconFileName "Small Icon FileName" zstr
+  use Dest
+  YNAM SoundPickUp "Sound - Pick Up" form(SNDR)
+  ZNAM SoundPutDown "Sound - Put Down" form(SNDR)
+  QUAL Quality "Quality" enum(i32,X94)
+  DESC Description "Описание" lstr
+  DATA Data "Данные" struct { Value "Значение" u32 Weight "Weight" f32 }
+}
+record PACK "Пакеты ИИ" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  PKDT! PackData "Данные пакета" struct { GeneralFlags "Общие флаги" flags(u32,X95) Type "Тип" enum(u8,X96)=18 InterruptOverride "Прерывание" enum(u8,X97) PreferredSpeed "Скорость" enum(u8,X98)=2 _ bytes(1) InterruptFlags "Флаги прерывания" flags(u16,X99)=365 _ bytes(2) }
+  PSDT! Schedule "Расписание" struct { Month "Месяц" i8 DayOfWeek "День недели" enum(i8,X100)=-1 Date "Число" enum(i8,X101) Hour "Час" enum(i8,X102)=-1 Minute "Минута" enum(i8,X103)=-1 _ bytes(3) DurationHours "Длительность, ч" div(u32,60) }
+  repeat Conditions "Условия" { use CondItems }
+  IDLF Flags "Флаги" flags(u8,X34)
+  IDLC AnimationCount "Число анимаций" u8
+  IDLT IdleTimerSetting "Idle Timer Setting" f32
+  IDLA Animations "Анимации" array(form(IDLE))
+  IDLB Unknown "Unknown" bytes
+  CNAM CombatStyle "Стиль боя" form(CSTY)
+  QNAM OwnerQuest "Квест-владелец" form(QUST)
+  PKCU! Counter "Шаблон и счётчики" struct { DataInputCount "Число входных данных" u32 PackageTemplate "Шаблон пакета" form(PACK) VersionCounterAutoincremented "Version Counter (autoincremented)" u32 }
+  section PackageData "Входные данные пакета" {
+    repeat DataInputValues "Значения" {
+      ANAM! Type "Тип" zstr
+      CNAM Value "Значение" union(PackValue) { 0: bytes 1: enum(u8,X4) 2: u32 3: f32 }
+      PDTO TopicData "Данные темы" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+      PLDT Location "Локация" struct { Type "Тип" enum(i32,X104) LocationValue "Место" union(LocValue) { 0: form(DOOR,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) 1: form(CELL) 2: bytes(4) 3: bytes(4) 4: form(ACTI,DOOR,STAT,MSTT,FURN,SPEL,SCRL,NPC_,CONT,ARMO,AMMO,MISC,WEAP,BOOK,KEYM,ALCH,LIGH,FACT,FLST,IDLM,SHOU) 5: enum(u32,X105) 6: form(KYWD) 7: bytes(4) 8: i32 9: i32 10: bytes(4) 11: bytes(4) 12: bytes(4) } Radius "Радиус" i32 }
+      PTDA Target "Цель" struct { Type "Тип" enum(i32,X106)=2 Target "Цель" union(LocValue) { 0: form(ACHR,PARW,PBAR,PBEA,PCON,PFLA,PGRE,PHZD,REFR,PMIS) 1: form(ACTI,ALCH,AMMO,ARMO,BOOK,CONT,DOOR,FACT,FLST,FLOR,FURN,IDLM,INGR,KEYM,LIGH,MISC,MSTT,NPC_,PROJ,SCRL,SHOU,SLGM,SOUN,SPEL,STAT,TXST,WEAP) 2: enum(u32,X105) 3: form() 4: i32 5: bytes(4) 6: bytes(4) } CountDistance "Количество / расстояние" i32 }
+      TPIC DialogueTopic "Тема диалога" form(DIAL)
+    }
+    each UNAM Indexes "Номера" u8
+  }
+  XNAM! NextIndex "Следующий номер" u8
+  repeat ProcedureTree "Дерево процедур" {
+    ANAM! BranchType "Тип ветви" zstr
+    CITC! ConditionCount "Число условий" u32
+    repeat Conditions "Условия" { use CondItems }
+    PRCB! Root "Корень" struct { BranchCount "Число ветвей" u32 Flags "Флаги" flags(u32,X107) }
+    PNAM ProcedureType "Процедура" zstr
+    FNAM SuccessCompletesPackage "Успех завершает пакет" enum(u32,X4)
+    each PKC2 DataInputIndexes "Номера входных данных" u8
+    each PFOR FlagsOverride "Переопределение флагов" struct { SetGeneralFlags "Включить общие флаги" flags(u32,X95) ClearGeneralFlags "Выключить общие флаги" flags(u32,X95) SetInterruptFlags "Включить флаги прерывания" flags(u16,X99) ClearInterruptFlags "Выключить флаги прерывания" flags(u16,X99) }
+    each PFO2 FlagsOverride2 "Переопределение флагов" struct { SetGeneralFlags "Включить общие флаги" flags(u32,X95) ClearGeneralFlags "Выключить общие флаги" flags(u32,X95) SetInterruptFlags "Включить флаги прерывания" flags(u16,X99) ClearInterruptFlags "Выключить флаги прерывания" flags(u16,X99) PreferredSpeedOverride "Переопределение скорости" enum(u8,X98) _ bytes(3) }
+  }
+  repeat DataInputs "Входные данные шаблона" {
+    UNAM! Index "Индекс" u8
+    BNAM Name "Имя" zstr
+    PNAM Public "Открытое" enum(u32,X4)
+  }
+  section OnBegin "При начале" {
+    POBA! OnBeginMarker "OnBegin Marker" marker
+    INAM! Idle "Анимация (idle)" form(IDLE)
+    SCHR Unused "Unused" bytes
+    SCTX Unused2 "Unused" bytes
+    QNAM Unused3 "Unused" form()
+    TNAM Unused4 "Unused" form()
+    PDTO TopicData "Данные темы" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+  }
+  section OnEnd "При завершении" {
+    POEA! OnEndMarker "OnEnd Marker" marker
+    INAM! Idle "Анимация (idle)" form(IDLE)
+    SCHR Unused "Unused" bytes
+    SCTX Unused2 "Unused" bytes
+    QNAM Unused3 "Unused" form()
+    TNAM Unused4 "Unused" form()
+    PDTO TopicData "Данные темы" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+  }
+  section OnChange "При смене" {
+    POCA! OnChangeMarker "OnChange Marker" marker
+    INAM! Idle "Анимация (idle)" form(IDLE)
+    SCHR Unused "Unused" bytes
+    SCDA Unused2 "Unused" bytes
+    SCTX Unused3 "Unused" bytes
+    QNAM Unused4 "Unused" form()
+    TNAM Unused5 "Unused" form()
+    PDTO TopicData "Данные темы" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+  }
+}
+record QUST "Квест" "Квесты и диалоги" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  FULL Name "Имя" lstr
+  DNAM! General "Общее" struct { Flags "Флаги" flags(u16,X108) Priority "Приоритет" u8 FormVersion "Версия" u8 _ bytes(4) Type "Тип" enum(u32,X109) }
+  ENAM Event "Событие" enum(u32,X60)
+  each QTGL TextDisplayGlobals "Глобальные для текста" form(GLOB)
+  FLTR ObjectWindowFilter "Фильтр списка объектов" zstr
+  repeat QuestDialogueConditions "Условия диалогов квеста" { use CondItems }
+  NEXT! Marker "Маркер" marker
+  repeat StoryManagerConditions "Условия менеджера сюжетов" { use CondItems }
+  repeat Stages "Стадии" {
+    INDX! StageIndex "Номер стадии" struct { StageIndex "Номер стадии" u16 Flags "Флаги" flags(u8,X110) _ bytes(1) }
+    repeat LogEntries "Записи журнала" {
+      QSDT! StageFlags "Флаги записи" flags(u8,X111)
+      repeat Conditions "Условия" { use CondItems }
+      CNAM LogEntry "Запись журнала" lstr
+      NAM0 NextQuest "Следующий квест" form(QUST)
+      SCHR Unused "Unused" bytes
+      SCTX Unused2 "Unused" bytes
+      QNAM Unused3 "Unused" form()
+    }
+  }
+  repeat Objectives "Цели" {
+    QOBJ! ObjectiveIndex "Номер цели" u16
+    FNAM ORedWithPrevious "ИЛИ с предыдущей" enum(u32,X4)
+    NNAM! DisplayText "Текст" lstr
+    repeat Targets "Цели" {
+      QSTA! Target "Цель" struct { Alias "Алиас" i32 CompassMarkerIgnoresLocks "Маркер компаса не учитывает замки" enum(u8,X4) _ bytes(3) }
+      repeat Conditions "Условия" { use CondItems }
+    }
+  }
+  ANAM! NextAliasID "Следующий номер алиаса" u32
+  repeat ReferenceAlias "Алиасы-ссылки" {
+    ALST! AliasID "Номер алиаса" u32
+    ALID! AliasName "Имя алиаса" zstr
+    FNAM! Flags "Флаги" flags(u32,X112)
+    ALFI ForceIntoAliasWhenFilled "После заполнения передать алиасу" i32
+    ALFR Reference "Ссылка" form(ACHR,PARW,PBAR,PCON,PFLA,PGRE,PHZD,REFR,PMIS)
+    ALUA Actor "Актёр" form(NPC_)
+    ALFA Alias "Алиас" i32
+    ALRT RefType "Тип ссылки" form(LCRT)
+    ALEQ Quest "Квест" form(QUST)
+    ALEA Alias2 "Алиас" i32
+    ALCO Object "Объект" form()
+    ALCA Alias3 "Алиас" struct { Alias "Алиас" i16 Create "Создать" enum(u16,X113) }
+    ALCL Level "Уровень" enum(u32,X114)
+    ALNA Alias4 "Алиас" i32
+    ALNT NearType "Близость" enum(u32,X115)
+    ALFE Event "Событие" enum(u32,X60)
+    ALFD Data "Данные" enum(u32,X116)
+    repeat MatchConditions "Условия отбора" { use CondItems }
+    use Kw
+    use Items
+    SPOR SpectatorOverridePackageList "Пакеты: зритель" form(FLST)
+    OCOR ObserveDeadBodyOverridePackageList "Пакеты: труп" form(FLST)
+    GWOR GuardWarnOverridePackageList "Пакеты: стража" form(FLST)
+    ECOR CombatOverridePackageList "Пакеты: бой" form(FLST)
+    ALDN DisplayName "Отображаемое имя" form(MESG)
+    each ALSP AliasSpells "Заклинания алиаса" form(SPEL)
+    each ALFC AliasFactions "Фракции алиаса" form(FACT)
+    each ALPC AliasPackageData "Пакеты алиаса" form(PACK)
+    VTCK VoiceTypes "Типы голосов" form(FLST,NPC_)
+    ALED! AliasEnd "Конец алиаса" marker
+  }
+  repeat LocationAlias "Алиасы-локации" {
+    ALLS! AliasID "Номер алиаса" u32
+    ALID! AliasName "Имя алиаса" zstr
+    FNAM! Flags "Флаги" flags(u32,X117)
+    ALFI ForceIntoAliasWhenFilled "После заполнения передать алиасу" i32
+    ALFL Location "Локация" form(LCTN)
+    ALFA Alias "Алиас" i32
+    KNAM Keyword "Ключевое слово" form(KYWD)
+    ALEQ Quest "Квест" form(QUST)
+    ALEA Alias2 "Алиас" i32
+    ALFE FromEvent "Из события" enum(u32,X60)
+    ALFD EventData "Данные события" enum(u32,X116)
+    repeat MatchConditions "Условия отбора" { use CondItems }
+    ALDN DisplayName "Отображаемое имя" form(MESG)
+    ALED! AliasEnd "Конец алиаса" marker
+  }
+  NNAM Description "Описание" zstr
+  repeat Targets "Цели" {
+    QSTA! Target "Цель" struct { Target "Цель" form(ACHR,PARW,PBAR,PBEA,PFLA,PGRE,PHZD,PMIS,REFR) CompassMarkerIgnoresLocks "Маркер компаса не учитывает замки" enum(u8,X4) _ bytes(3) }
+    repeat Conditions "Условия" { use CondItems }
+  }
+}
+record RACE "Расы" "Персонажи" {
+  EDID EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  DESC! Description "Описание" lstr
+  each SPLO ActorEffects "Способности расы" form(SPEL,SHOU,LVSP) count SPCT:u32
+  WNAM Skin "Кожа" form(ARMO)
+  BOD2! BipedBodyTemplate "Слоты тела" struct { FirstPersonFlags "Слоты тела" flags(u32,X118) ArmorType "Тип брони" enum(u32,X119) }
+  BODT! BodyTemplate "Слоты тела (старый формат)" struct { FirstPersonFlags "Слоты тела" flags(u32,X118) GeneralFlags "Общие флаги" flags(u8,X120) _ bytes(3) ArmorType "Тип брони" enum(u32,X119) }
+  use Kw
+  DATA! DATA "Данные" struct { SkillBoosts "Бонусы навыков" narray(7,struct { Skill "Навык" i8 Boost "Бонус" i8 }) _ bytes(2) MaleHeight "Рост (муж.)" f32 FemaleHeight "Рост (жен.)" f32 MaleWeight "Вес (муж.)" f32 FemaleWeight "Вес (жен.)" f32 Flags "Флаги" flags(u32,X121) StartingHealth "Начальное здоровье" f32 StartingMagicka "Начальная магия" f32 StartingStamina "Начальный запас сил" f32 BaseCarryWeight "Базовый переносимый вес" f32 BaseMass "Масса" f32 AccelerationRate "Ускорение" f32 DecelerationRate "Замедление" f32 Size "Размер" enum(u32,X122) HeadBipedObject "Head Biped Object" enum(i32,X123) HairBipedObject "Hair Biped Object" enum(i32,X123) InjuredHealthPct "Порог ранения" f32 ShieldBipedObject "Shield Biped Object" enum(i32,X123) HealthRegen "Восстановление здоровья" f32 MagickaRegen "Восстановление магии" f32 StaminaRegen "Восстановление запаса сил" f32 UnarmedDamage "Урон без оружия" f32 UnarmedReach "Досягаемость без оружия" f32 BodyBipedObject "Body Biped Object" enum(i32,X123) AimAngleTolerance "Aim Angle Tolerance" f32 FlightRadius "Flight Radius" f32 AngularAccelerationRate "Angular Acceleration Rate" f32 AngularTolerance "Angular Tolerance" f32 Flags2 "Flags 2" flags(u32,X124) MountData "Mount Data" struct { MountOffsetX "Mount Offset X" f32=-63.479 MountOffsetY "Mount Offset Y" f32 MountOffsetZ "Mount Offset Z" f32 DismountOffsetX "Dismount Offset X" f32=-50.0 DismountOffsetY "Dismount Offset Y" f32 DismountOffsetZ "Dismount Offset Z" f32=65.0 MountCameraOffsetX "Mount Camera Offset X" f32 MountCameraOffsetY "Mount Camera Offset Y" f32=-300.0 MountCameraOffsetZ "Mount Camera Offset Z" f32 } }
+  MNAM! MaleMarker "Male Marker" marker
+  ANAM MaleSkeletalModel "Мужской скелет" zstr
+  MODT ModelInformation "Данные модели" bytes
+  FNAM! FemaleMarker "Female Marker" marker
+  ANAM FemaleSkeletalModel "Женский скелет" zstr
+  MODT ModelInformation2 "Данные модели" bytes
+  NAM2 MarkerNAM21 "Marker NAM2 #1" marker
+  each MTNM MovementTypeNames "Movement Type Names" bytes(4)
+  VTCK Voices "Голоса" struct { Male "Мужской" form(VTYP) Female "Женский" form(VTYP) }
+  DNAM DecapitateArmors "Броня обезглавливания" struct { Male "Мужской" form(ARMO) Female "Женский" form(ARMO) }
+  HCLF DefaultHairColors "Цвета волос по умолчанию" struct { Male "Мужской" form(CLFM) Female "Женский" form(CLFM) }
+  TINL TotalNumberOfTintsInList "Total Number of Tints in List" u16
+  PNAM! FaceGenMainClamp "FaceGen - Main clamp" f32=5.0
+  UNAM! FaceGenFaceClamp "FaceGen - Face clamp" f32=5.0
+  ATKR AttackRace "Раса атак" form(RACE)
+  repeat Attacks "Атаки" {
+    ATKD! AttackData "Данные атаки" struct { DamageMult "Множ. урона" f32 AttackChance "Шанс атаки" f32 AttackSpell "Заклинание атаки" form(SPEL,SHOU) AttackFlags "Флаги атаки" flags(u32,X125) AttackAngle "Угол атаки" f32 StrikeAngle "Угол удара" f32 Stagger "Пошатывание" f32 AttackType "Тип атаки" form(KYWD) Knockdown "Сбивание" f32 RecoveryTime "Восстановление" f32 StaminaMult "Множ. запаса сил" f32 }
+    ATKE AttackEvent "Событие атаки" zstr
+  }
+  section BodyData "Тело" {
+    NAM1! BodyDataMarker "Body Data Marker" marker
+    section MaleBodyData "Мужское тело" {
+      MNAM! MaleDataMarker "Маркер: мужские данные" marker
+      repeat Parts "Части" {
+        INDX! Index "Индекс" u32
+        use Model
+      }
+    }
+    section FemaleBodyData "Женское тело" {
+      FNAM! FemaleDataMarker "Маркер: женские данные" marker
+      repeat Parts "Части" {
+        INDX! Index "Индекс" u32
+        use Model
+      }
+    }
+  }
+  HNAM Hairs "Причёски" array(form(HDPT))
+  ENAM Eyes "Глаза" array(form(EYES))
+  GNAM! BodyPartData "Данные частей тела" form(BPTD)
+  NAM2 MarkerNAM22 "Marker NAM2 #2" marker
+  NAM3! MarkerNAM33 "Marker NAM3 #3" marker
+  section MaleBehaviorGraph "Мужской граф поведения" {
+    MNAM! MaleDataMarker "Маркер: мужские данные" marker
+    use Model
+  }
+  section FemaleBehaviorGraph "Женский граф поведения" {
+    FNAM! FemaleDataMarker "Маркер: женские данные" marker
+    use Model
+  }
+  NAM4 MaterialType "Типы материалов" form(MATT)
+  NAM5 ImpactDataSet "Набор эффектов попадания" form(IPDS)
+  NAM7 DecapitationFX "Эффект обезглавливания" form(ARTO)
+  ONAM OpenLootSound "Звук открытия добычи" form(SNDR)
+  LNAM CloseLootSound "Звук закрытия добычи" form(SNDR)
+  each NAME BipedObjectNames "Названия слотов" zstr
+  repeat MovementTypes "Типы движения" {
+    MTYP! MovementType "Тип движения" form(MOVT)
+    SPED OverrideValues "Переопределения" struct { LeftWalk "Влево: шаг" f32 LeftRun "Влево: бег" f32 RightWalk "Вправо: шаг" f32 RightRun "Вправо: бег" f32 ForwardWalk "Вперёд: шаг" f32 ForwardRun "Вперёд: бег" f32 BackWalk "Назад: шаг" f32 BackRun "Назад: бег" f32 RotateWalk "Поворот: шаг" f32 RotateWalk2 "Поворот: шаг" f32 Unknown "Unknown" f32 }
+  }
+  VNAM! EquipmentFlags "Доступное снаряжение" flags(u32,X126)
+  each QNAM EquipSlots "Слоты экипировки" form(EQUP)
+  UNES UnarmedEquipSlot "Слот кулаков" form(EQUP)
+  each PHTN PhonemeTargetNames "Phoneme Target Names" zstr
+  section FaceFXPhonemes "Фонемы FaceFX" {
+    section IY "IY" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section IH "IH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section EH "EH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section EY "EY" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AE "AE" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AA "AA" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AW "AW" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AY "AY" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AH "AH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AO "AO" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section OY "OY" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section OW "OW" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section UH "UH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section UW "UW" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section ER "ER" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section AX "AX" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section S "S" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section SH "SH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section Z "Z" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section ZH "ZH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section F "F" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section TH "TH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section V "V" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section DH "DH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section M "M" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section N "N" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section NG "NG" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section L "L" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section R "R" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section W "W" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section Y "Y" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section HH "HH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section B "B" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section D "D" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section JH "JH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section G "G" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section P "P" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section T "T" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section K "K" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section CH "CH" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section SIL "SIL" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section SHOTSIL "SHOTSIL" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+    section FLAP "FLAP" {
+      PHWT! PhonemeTargetWeight "Веса фонемы" struct { AahLipBigAah "Aah / LipBigAah" f32 BigAahLipDST "BigAah / LipDST" f32 BMPLipEee "BMP / LipEee" f32 ChJshLipFV "ChJsh / LipFV" f32 DSTLipK "DST / LipK" f32 EeeLipL "Eee / LipL" f32 EhLipR "Eh / LipR" f32 FVLipTh "FV / LipTh" f32 I "I" f32 K "K" f32 N "N" f32 Oh "Oh" f32 OohQ "OohQ" f32 R "R" f32 TH "TH" f32 W "W" f32 }
+    }
+  }
+  WKMV BaseMovementDefaultWalk "Движение: шаг" form(MOVT)
+  RNMV BaseMovementDefaultRun "Движение: бег" form(MOVT)
+  SWMV BaseMovementDefaultSwim "Движение: плавание" form(MOVT)
+  FLMV BaseMovementDefaultFly "Движение: полёт" form(MOVT)
+  SNMV BaseMovementDefaultSneak "Движение: крадучись" form(MOVT)
+  SPMV BaseMovementDefaultSprint "Движение: спринт" form(MOVT)
+  section HeadData "Данные головы" {
+    NAM0! MaleHeadDataMarker "Male Head Data Marker" marker
+    section MaleHeadData "Мужская голова" {
+      MNAM! MaleDataMarker "Маркер: мужские данные" marker
+      repeat HeadParts "Части головы" {
+        INDX! HeadPartNumber "Номер части головы" u32
+        HEAD Head "Голова" form(HDPT)
+      }
+      section AvailableMorphs "Доступные морфы" {
+        MPAI! Index "Индекс" u32=0
+        MPAV NoseVariants "Варианты носа" struct { NoseMorphFlags "Nose Morph Flags" flags(u32,X127) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index2 "Индекс" u32=1
+        MPAV BrowVariants "Варианты бровей" struct { BrowMorphFlags "Brow Morph Flags" flags(u32,X128) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index3 "Индекс" u32=2
+        MPAV EyeVariants "Варианты глаз" struct { EyeMorphFlags1 "Eye Morph Flags 1" flags(u32,X129) EyeMorphFlags2 "Eye Morph Flags 2" flags(u8,X130) _ bytes(3) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index4 "Индекс" u32=3
+        MPAV LipVariants "Варианты губ" struct { LipMorphFlags "Lip Morph Flags" flags(u32,X131) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+      }
+      each RPRM RacePresetsMale "Пресеты (муж.)" form(NPC_)
+      each AHCM AvailableHairColorsMale "Цвета волос (муж.)" form(CLFM)
+      each FTSM FaceDetailsTextureSetListMale "Face Details Texture Set List Male" form(TXST)
+      DFTM DefaultFaceTextureMale "Default Face Texture Male" form(TXST)
+      repeat TintMasks "Маски окраски" {
+        TINI Index "Индекс" u16
+        TINT FileName "Имя файла" zstr
+        TINP MaskType "Тип маски" enum(u16,X132)
+        TIND PresetDefault "Пресет по умолчанию" form(CLFM)
+        repeat Presets "Пресеты" {
+          TINC! Color "Цвет" form(CLFM)
+          TINV DefaultValue "Значение по умолчанию" f32
+          TIRS Index "Индекс" u16
+        }
+      }
+      use Model
+    }
+    NAM0 FemaleHeadDataMarker "Female Head Data Marker" marker
+    section FemaleHeadData "Женская голова" {
+      FNAM! FemaleDataMarker "Маркер: женские данные" marker
+      repeat HeadParts "Части головы" {
+        INDX! HeadPartNumber "Номер части головы" u32
+        HEAD Head "Голова" form(HDPT)
+      }
+      section AvailableMorphs "Доступные морфы" {
+        MPAI! Index "Индекс" u32=0
+        MPAV NoseVariants "Варианты носа" struct { NoseMorphFlags "Nose Morph Flags" flags(u32,X127) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index2 "Индекс" u32=1
+        MPAV BrowVariants "Варианты бровей" struct { BrowMorphFlags "Brow Morph Flags" flags(u32,X128) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index3 "Индекс" u32=2
+        MPAV EyeVariants "Варианты глаз" struct { EyeMorphFlags1 "Eye Morph Flags 1" flags(u32,X129) EyeMorphFlags2 "Eye Morph Flags 2" flags(u8,X130) _ bytes(3) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+        MPAI Index4 "Индекс" u32=3
+        MPAV LipVariants "Варианты губ" struct { LipMorphFlags "Lip Morph Flags" flags(u32,X131) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) _ bytes(4) }
+      }
+      each RPRF RacePresetsFemale "Пресеты (жен.)" form(NPC_)
+      each AHCF AvailableHairColorsFemale "Цвета волос (жен.)" form(CLFM)
+      each FTSF FaceDetailsTextureSetListFemale "Face Details Texture Set List Female" form(TXST)
+      DFTF DefaultFaceTextureFemale "Default Face Texture Female" form(TXST)
+      repeat TintMasks "Маски окраски" {
+        TINI Index "Индекс" u16
+        TINT FileName "Имя файла" zstr
+        TINP MaskType "Тип маски" enum(u16,X132)
+        TIND PresetDefault "Пресет по умолчанию" form(CLFM)
+        repeat Presets "Пресеты" {
+          TINC! Color "Цвет" form(CLFM)
+          TINV DefaultValue "Значение по умолчанию" f32
+          TIRS Index "Индекс" u16
+        }
+      }
+      use Model
+    }
+  }
+  NAM8 MorphRace "Раса морфов" form(RACE)
+  RNAM ArmorRace "Раса брони" form(RACE)
+}
+record REFR "Размещённый объект" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  NAME! Base "Базовый объект" form(ACTI,ADDN,ALCH,AMMO,APPA,ARMO,ARTO,ASPC,BOOK,CONT,DOOR,FLOR,FURN,IDLM,INGR,KEYM,LIGH,MISC,MSTT,SCOL,SCRL,SLGM,SOUN,STAT,TACT,TREE,TXST,WEAP)
+  XMBO BoundHalfExtents "Bound Half Extents" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  XPRM Primitive "Примитив" struct { Bounds "Границы" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Color "Цвет" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 Alpha "Alpha" f32=0 } Type "Тип" enum(u32,X133) }
+  XORD LinkedOcclusionPlanes "Linked Occlusion Planes" struct { RightPlane "Right Plane" form(REFR) LeftPlane "Left Plane" form(REFR) BottomPlane "Bottom Plane" form(REFR) TopPlane "Top Plane" form(REFR) }
+  XOCP OcclusionPlaneData "Occlusion Plane Data" struct { Size "Размер" struct { Width "Ширина" f32 Height "Высота" f32 } Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } RotationQuaternion "Rotation (Quaternion?)" struct { Q1 "q1" f32 Q2 "q2" f32 Q3 "q3" f32 Q4 "q4" f32 } }
+  XPOD PortalData "Portal Data" array(struct { Origin "Origin" form(REFR) Destination "Destination" form(REFR) })
+  XPTL RoomPortalUnused "Room Portal (unused)" struct { Size "Размер" struct { Width "Ширина" f32 Height "Высота" f32 } Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } RotationQuaternion "Rotation (Quaternion?)" struct { Q1 "q1" f32 Q2 "q2" f32 Q3 "q3" f32 Q4 "q4" f32 } }
+  section BoundData "Bound Data" {
+    XRMR! Header "Header" struct { LinkedRoomsCount "Linked Rooms Count" u8 Flags "Флаги" flags(u8,X134) MasterRoom "Master Room" enum(u8,X4) _ bytes(1) }
+    LNAM LightingTemplate "Шаблон освещения" form(LGTM)
+    INAM ImageSpace "Image Space" form(IMGS)
+    each XLRM LinkedRooms "Связанные комнаты" form(REFR)
+  }
+  XMBP MultiBoundPrimitiveMarker "MultiBound Primitive Marker" marker
+  XRGD Bones "Bones" array(struct { BoneId "Bone Id" u8 _ bytes(3) PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } })
+  XRGB BipedRotation "Biped Rotation" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  XRDS Radius "Радиус" f32
+  each XPWR ReflectedRefractedBy "Reflected/Refracted By" struct { Reference "Ссылка" form(REFR) Type "Тип" flags(u32,X7) }
+  each XLTW LitWater "Lit Water" form(REFR)
+  XEMI Emittance "Emittance" form(LIGH,REGN)
+  XLIG LightData "Данные света" struct { FOV90 "FOV 90+/-" f32 Fade135 "Fade 1.35+/-" f32 EndDistanceCap "End Distance Cap" f32 ShadowDepthBias "Shadow Depth Bias" f32 _ bytes(4) }
+  XALP Alpha "Alpha" struct { Cutoff "Cutoff" u8 Base "Базовый объект" u8 }
+  XTEL TeleportDestination "Куда ведёт дверь" struct { Door "Дверь" form(REFR) PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } } NoAlarm "Без тревоги" enum(u32,X4) }
+  XTNM TeleportMessageBox "Teleport Message Box" form(MESG)
+  XMBR MultiBoundReference "MultiBound Reference" form(REFR)
+  section WaterCurrentVelocities "Water Current Velocities" {
+    XWCN! VelocityCount "Velocity Count" u32
+    XWCU! Velocities "Velocities" array(struct { Velocity "Скорость" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Value "Значение" f32 })
+  }
+  section WaterCurrentVelocitiesOld "Water Current Velocities (Old)" {
+    XWCS! VelocityCount "Velocity Count" u32
+    XWCU! Velocities "Velocities" array(struct { Velocity "Скорость" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Value "Значение" f32 })
+  }
+  XCVL WaterCurrentLinearVelocity "Water Current Linear Velocity" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  XCVR WaterCurrentRotationalVelocity "Water Current Rotational Velocity" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  repeat WaterCurrentData "Water Current Data" any {
+    XCZR Reference "Ссылка" form(ACHR,PARW,PBAR,PCON,PBEA,PFLA,PGRE,PHZD,REFR,PMIS)
+    XCZC Cell "Ячейка" form(CELL)
+    XCZA Unknown "Unknown" bytes
+  }
+  XSCL Scale "Масштаб" f32
+  XSPC SpawnContainer "Spawn Container" form(REFR)
+  XAPD ParentActivateOnly "Активируется только родителем" enum(u8,X4)
+  each XAPR ActivateParentRefs "Активирующие ссылки" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Delay "Задержка" f32 }
+  XLIB LeveledItemBaseObject "Leveled Item Base Object" form(LVLI)
+  XLCM LevelModifier "Level Modifier" enum(i32,X3)
+  XLCN PersistLocation "Постоянная локация" form(LCTN)
+  XTRI CollisionLayer "Слои столкновений" u32
+  XLOC LockData "Замок" struct { Level "Уровень" enum(u8,X135) _ bytes(3) Key "Ключ" form(KEYM) Flags "Флаги" flags(u8,X136) _ bytes(3) _ bytes(8) }
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XNDP NavmeshDoorLink "Navmesh Door Link" struct { Navmesh "Навмеш" form(NAVM) Triangle "Triangle" i16 _ bytes(2) }
+  XLRT LocationRefType "Типы в локации" form(LCRT)
+  XIS2 IgnoredBySandbox "Игнорируется песочницей" marker
+  XOWN Owner "Владелец" form(FACT,NPC_)
+  XRNK FactionRank "Ранг фракции" i32
+  XCNT ItemCount "Количество" i32
+  XCHG Charge "Заряд" f32
+  XLRL LocationReference "Тип в локации" form(LCRT,LCTN)
+  XESP EnableParent "Включается вместе с" struct { Reference "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Flags "Флаги" flags(u8,X5) _ bytes(3) }
+  each XLKR LinkedReferences "Связанные ссылки" struct { KeywordRef "Ключевое слово/ссылка" form(KYWD,REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) Ref "Ссылка" form(REFR,ACHR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA) }
+  repeat Patrol "Патруль" {
+    XPRD! IdleTime "Время анимации" f32
+    XPPA! PatrolScriptMarker "Patrol Script Marker" marker
+    INAM! Idle "Анимация (idle)" form(IDLE)
+    SCHR Unused "Unused" bytes
+    SCTX Unused2 "Unused" bytes
+    each PDTO Topic "Тема" struct { Type "Тип" enum(u32,X1) Data "Данные" union(LocValue) { 0: form(DIAL) 1: enum(u32,X2) } }
+  }
+  XACT ActionFlag "Action Flag" flags(u32,X137)
+  XHTW HeadTrackingWeight "Head-Tracking Weight" f32
+  XFVC FavorCost "Favor Cost" f32
+  ONAM OpenByDefault "Open by Default" marker
+  XMRK MapMarkerData "Маркер карты" marker
+  FNAM MapFlags "Map Flags" flags(u8,X138)
+  FULL Name "Имя" lstr
+  TNAM TNAM "TNAM" struct { Type "Тип" enum(u8,X139) _ bytes(1) }
+  XATR AttachRef "Attach Ref" form(REFR,PGRE,PHZD,PMIS,PARW,PBAR,PBEA,PCON,PFLA)
+  XLOD DistantLODData "Distant LOD Data" narray(3,f32)
+  DATA! PositionRotation "Положение и поворот" struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } }
+}
+record REGN "Регионы" "Мир" {
+  EDID EditorID "EditorID" zstr
+  RCLR MapColor "Map Color" rgba
+  WNAM Worldspace "Миры" form(WRLD)
+  repeat RegionAreas "Region Areas" {
+    RPLI! EdgeFallOff "Edge Fall-off" u32
+    RPLD Points "Points" array(struct { X "X" f32 Y "Y" f32 })
+  }
+  repeat RegionDataEntries "Region Data Entries" {
+    RDAT! DataHeader "Data Header" struct { Type "Тип" enum(u32,X140) Override "Override" enum(u8,X4) Priority "Приоритет" u8 _ bytes(2) }
+    ICON LargeIconFileName "Large Icon FileName" zstr
+    MICO SmallIconFileName "Small Icon FileName" zstr
+    RDMO Music "Музыка" form(MUSC)
+    RDSA Sounds "Звуки" array(struct { Sound "Звук" form(SNDR) Flags "Флаги" flags(u32,X141) Chance "Chance" f32 })
+    RDMP MapName "Map Name" lstr
+    RDOT Objects "Objects" array(struct { Object "Объект" form(TREE,FLOR,STAT,LTEX,MSTT) ParentIndex "Parent Index" u16 _ bytes(2) Density "Density" f32 Clustering "Clustering" u8 MinSlope "Min Slope" u8 MaxSlope "Max Slope" u8 Flags "Флаги" flags(u8,X142) RadiusWrtParent "Radius wrt Parent" u16 Radius "Радиус" u16 MinHeight "Min Height" f32 MaxHeight "Max Height" f32 Sink "Sink" f32 SinkVariance "Sink Variance" f32 SizeVariance "Size Variance" f32 AngleVariance "Angle Variance" struct { X "X" u16 Y "Y" u16 Z "Z" u16 } _ bytes(2) _ bytes(4) })
+    RDGS Grasses "Grasses" array(struct { Grass "Трава" form(GRAS) LandscapeTexture "Текстуры ландшафта" form(LTEX) })
+    RDWT WeatherTypes "Weather Types" array(struct { Weather "Погода" form(WTHR) Chance "Chance" u32 Global "Global" form(GLOB) })
+  }
+}
+record SOUN "Звуковые маркеры" "Звук" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  FNAM Unknown "Unknown" bytes
+  SNDD Unknown2 "Unknown" bytes
+  SDSC! SoundDescriptor "Описания звуков" form(SNDR)
+}
+record STAT "Статика" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  use Model
+  DNAM! DirectionMaterial "Direction Material" struct { MaxAngle30120 "Max Angle (30-120)" f32=90 Material "Материал" form(MATO) ConsideredSnow "Considered Snow" enum(u8,X4) _ bytes(3) }
+  MNAM DistantLOD "Distant LOD" struct { Level0 "Level 0" bytes(260) Level1 "Level 1" bytes(260) Level2 "Level 2" bytes(260) Level3 "Level 3" bytes(260) }
+}
+record TREE "Деревья" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  use Model
+  PFIG Ingredient "Ингредиент" form(INGR,ALCH,MISC,LVLI)
+  SNAM HarvestSound "Звук сбора" form(SNDR)
+  PFPC IngredientProduction "Сбор по сезонам, %" struct { Spring "Весна" u8 Summer "Лето" u8 Fall "Осень" u8 Winter "Зима" u8 }
+  FULL Name "Имя" lstr
+  CNAM! TreeData "Tree Data" struct { TrunkFlexibility "Trunk Flexibility" f32 BranchFlexibility "Branch Flexibility" f32 TrunkAmplitude "Trunk Amplitude" f32 FrontAmplitude "Front Amplitude" f32 BackAmplitude "Back Amplitude" f32 SideAmplitude "Side Amplitude" f32 FrontFrequency "Front Frequency" f32 BackFrequency "Back Frequency" f32 SideFrequency "Side Frequency" f32 LeafFlexibility "Leaf Flexibility" f32 LeafAmplitude "Leaf Amplitude" f32 LeafFrequency "Leaf Frequency" f32 }
+}
+record FLOR "Растения" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Vmad
+  use Obnd
+  FULL! Name "Имя" lstr
+  use Model
+  use Dest
+  use Kw
+  PNAM MarkerColorUnused "Marker Color (Unused)" rgba
+  RNAM ActivateTextOverride "Activate Text Override" lstr
+  FNAM Flags "Флаги" flags(u16,X6)
+  PFIG Ingredient "Ингредиент" form(ALCH,AMMO,APPA,ARMO,BOOK,INGR,KEYM,LIGH,LVLI,MISC,SCRL,SLGM,WEAP)
+  SNAM HarvestSound "Звук сбора" form(SNDR)
+  PFPC! SeasonalIngredientProduction "Сбор по сезонам, %" struct { Spring "Весна" u8 Summer "Лето" u8 Fall "Осень" u8 Winter "Зима" u8 }
+}
+record VOLI "Volumetric Lighting" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  CNAM Intensity "Intensity" f32
+  DNAM CustomColorContribution "Custom Color - Contribution" f32
+  ENAM Red "Красный" f32=0
+  FNAM Green "Зелёный" f32=0
+  GNAM Blue "Синий" f32=0
+  HNAM DensityContribution "Density - Contribution" f32
+  INAM DensitySize "Density - Size" f32
+  JNAM DensityWindSpeed "Density - Wind Speed" f32
+  KNAM DensityFallingSpeed "Density - Falling Speed" f32
+  LNAM PhaseFunctionContribution "Phase Function - Contribution" f32
+  MNAM PhaseFunctionScattering "Phase Function - Scattering" f32
+  NNAM SamplingRepartitionRangeFactor "Sampling Repartition - Range Factor" f32
+}
+record LENS "Блики" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  CNAM ColorInfluence "Color Influence" f32
+  DNAM FadeDistanceRadiusScale "Fade Distance Radius Scale" f32
+  repeat LensFlareSprites "Lens Flare Sprites" count LFSP:u32 {
+    DNAM! LensFlareSpriteID "Lens Flare Sprite ID" zstr
+    FNAM Texture "Texture" zstr
+    LFSD LensFlareData "Lens Flare Data" struct { Tint "Tint" struct { Red "Красный" f32=0 Green "Зелёный" f32=0 Blue "Синий" f32=0 } Width "Ширина" f32 Height "Высота" f32 Position "Положение" f32 AngularFade "Angular Fade" f32 Opacity "Opacity" f32 Flags "Флаги" flags(u32,X143) }
+  }
+}
+record RGDL "Ragdoll" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  NVER! Version "Version" u32
+  DATA! GeneralData "General Data" struct { DynamicBoneCount "Dynamic Bone Count" u32 _ bytes(4) Enabled "Enabled" struct { Feedback "Feedback" enum(u8,X4) FootIKBrokenDontUse "Foot IK (broken, don't use)" enum(u8,X4) LookIKBrokenDontUse "Look IK (broken, don't use)" enum(u8,X4) GrabIKBrokenDontUse "Grab IK (broken, don't use)" enum(u8,X4) PoseMatching "Pose Matching" enum(u8,X4) } _ bytes(1) }
+  XNAM! ActorBase "Actor Base" form(CREA,NPC_)
+  TNAM! BodyPartData "Данные частей тела" form(BPTD)
+  RAFD! FeedbackData "Feedback Data" struct { DynamicKeyframeBlendAmount "Dynamic/Keyframe Blend Amount" f32 HierarchyGain "Hierarchy Gain" f32 PositionGain "Position Gain" f32 VelocityGain "Velocity Gain" f32 AccelerationGain "Acceleration Gain" f32 SnapGain "Snap Gain" f32 VelocityDamping "Velocity Damping" f32 SnapMaxSettings "Snap Max Settings" struct { LinearVelocity "Linear Velocity" f32 AngularVelocity "Angular Velocity" f32 LinearDistance "Linear Distance" f32 AngularDistance "Angular Distance" f32 } PositionMaxVelocity "Position Max Velocity" struct { Linear "Linear" f32 Angular "Angular" f32 } PositionMaxVelocity2 "Position Max Velocity" struct { Projectile "Projectile" div(i32,1000) Melee "Melee" div(i32,1000) } }
+  RAFB! FeedbackDynamicBones "Feedback Dynamic Bones" array(u16)
+  RAPS! PoseMatchingData "Pose Matching Data" struct { MatchBones "Match Bones" narray(3,u16) DisableOnMove "Disable On Move" enum(u8,X4) _ bytes(1) MotorsStrength "Motors Strength" f32 PoseActivationDelayTime "Pose Activation Delay Time" f32 MatchErrorAllowance "Match Error Allowance" f32 DisplacementToDisable "Displacement To Disable" f32 }
+  ANAM DeathPose "Death Pose" zstr
+}
+record WATR "Вода" "Мир" {
+  EDID! EditorID "EditorID" zstr
+  FULL Name "Имя" lstr
+  section OldNoiseTextures "Old Noise Textures" {
+    NNAM! LayerOne "Layer One" zstr
+    NNAM LayerTwo "Layer Two" zstr
+    NNAM LayerThree "Layer Three" zstr
+  }
+  ANAM! Opacity "Opacity" u8=75
+  FNAM! Flags "Флаги" flags(u8,X144)
+  MNAM MaterialIDUnused "Material ID (Unused)" bytes
+  TNAM Material "Материал" form(MATT)
+  SNAM OpenSound "Open Sound" form(SNDR)
+  XNAM Spell "Spell" form(SPEL)
+  INAM ImageSpace "Image Space" form(IMGS)
+  DATA! DamagePerSecond "Damage Per Second" u16
+  DNAM! Data "Данные" struct { WindVelocityUnused "Wind Velocity (Unused)" f32=0.1 WindDirectionUnused "Wind Direction (Unused)" f32=90 WaveAmplitudeUnused "Wave Amplitude (Unused)" f32=0.5 WaveFrequencyUnused "Wave Frequency (Unused)" f32=1 SpecularPropertiesSunSpecularPower "Specular Properties - Sun Specular Power" f32=50 WaterPropertiesReflectivityAmount "Water Properties - Reflectivity Amount" f32=0.5 WaterPropertiesFresnelAmount "Water Properties - Fresnel Amount" f32=0.02 Value "Значение" f32 FogPropertiesAboveWaterFogDistanceNearPlane "Fog Properties - Above Water - Fog Distance - Near Plane" f32 FogPropertiesAboveWaterFogDistanceFarPlane "Fog Properties - Above Water - Fog Distance - Far Plane" f32 ColorProperties "Color Properties" struct { ShallowColor "Shallow Color" rgba DeepColor "Deep Color" rgba ReflectionColor "Reflection Color" rgba } TextureBlend "Texture Blend" u8 _ bytes(3) RainSimulatorUnused "Rain Simulator (Unused)" struct { Force "Force" f32=0.1 Velocity "Скорость" f32=0.6 Falloff "Falloff" f32=0.985 Dampner "Dampner" f32=2 } DisplacementSimulator "Displacement Simulator" struct { StartingSize "Starting Size" f32=0.01 Force "Force" f32=0.4 Velocity "Скорость" f32=0.6 Falloff "Falloff" f32=0.985 Dampner "Dampner" f32=10 } Value2 "Значение" f32=0.05 NoisePropertiesNoiseFalloff "Noise Properties - Noise Falloff" f32=300 NoisePropertiesWindDirection "Noise Properties - Wind Direction" struct { LayerOne "Layer One" f32 LayerTwo "Layer Two" f32 LayerThree "Layer Three" f32 } NoisePropertiesWindSpeed "Noise Properties - Wind Speed" struct { LayerOne "Layer One" f32 LayerTwo "Layer Two" f32 LayerThree "Layer Three" f32 } Value3 "Значение" f32=300 Value4 "Значение" f32=300 FogPropertiesAboveWaterFogAmount "Fog Properties - Above Water - Fog Amount" f32=1 Value5 "Значение" f32 FogPropertiesUnderWater "Fog Properties - Under Water" struct { FogAmount "Fog Amount" f32=1 FogDistanceNearPlane "Fog Distance - Near Plane" f32 FogDistanceFarPlane "Fog Distance - Far Plane" f32=1000 } WaterPropertiesRefractionMagnitude "Water Properties - Refraction Magnitude" f32=100 SpecularPropertiesSpecularPower "Specular Properties - Specular Power" f32=100 Value6 "Значение" f32=1 SpecularPropertiesSpecularRadius "Specular Properties - Specular Radius" f32=10000 SpecularPropertiesSpecularBrightness "Specular Properties - Specular Brightness" f32=1 NoisePropertiesUVScale "Noise Properties - UV Scale" struct { LayerOne "Layer One" f32=100 LayerTwo "Layer Two" f32=100 LayerThree "Layer Three" f32=100 } NoisePropertiesAmplitudeScale "Noise Properties - Amplitude Scale" struct { LayerOne "Layer One" f32 LayerTwo "Layer Two" f32 LayerThree "Layer Three" f32 } WaterPropertiesReflectionMagnitude "Water Properties - Reflection Magnitude" f32=1 SpecularPropertiesSunSparkleMagnitude "Specular Properties - Sun Sparkle Magnitude" f32=1 SpecularPropertiesSunSpecularMagnitude "Specular Properties - Sun Specular Magnitude" f32=1 DepthProperties "Depth Properties" struct { Reflections "Reflections" f32=1 Refraction "Refraction" f32=1 Normals "Normals" f32=1 SpecularLighting "Specular Lighting" f32=1 } SpecularPropertiesSunSparklePower "Specular Properties - Sun Sparkle Power" f32=1 NoisePropertiesFlowmapScale "Noise Properties - Flowmap Scale" f32=1 }
+  GNAM! RelatedWatersUnused "Related Waters (Unused)" struct { Daytime "Daytime" form(WATR) Nighttime "Nighttime" form(WATR) Underwater "Underwater" form(WATR) }
+  NAM0! LinearVelocity "Linear Velocity" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  NAM1! AngularVelocity "Angular Velocity" struct { X "X" f32 Y "Y" f32 Z "Z" f32 }
+  NAM2! LayerOne "Layer One" zstr
+  NAM3! LayerTwo "Layer Two" zstr
+  NAM4! LayerThree "Layer Three" zstr
+  NAM5! FlowNormalsNoiseTexture "Flow Normals - Noise Texture" zstr
+}
+record WTHR "Погода" "Эффекты и вид" {
+  EDID EditorID "EditorID" zstr
+  DNAM Layer0 "Layer #0" zstr
+  CNAM Layer1 "Layer #1" zstr
+  ANAM Layer2 "Layer #2" zstr
+  BNAM Layer3 "Layer #3" zstr
+  _30_0TX Layer02 "Layer #0" zstr
+  _31_0TX Layer12 "Layer #1" zstr
+  _32_0TX Layer22 "Layer #2" zstr
+  _33_0TX Layer32 "Layer #3" zstr
+  _34_0TX Layer4 "Layer #4" zstr
+  _35_0TX Layer5 "Layer #5" zstr
+  _36_0TX Layer6 "Layer #6" zstr
+  _37_0TX Layer7 "Layer #7" zstr
+  _38_0TX Layer8 "Layer #8" zstr
+  _39_0TX Layer9 "Layer #9" zstr
+  _3A_0TX Layer10 "Layer #10" zstr
+  _3B_0TX Layer11 "Layer #11" zstr
+  _3C_0TX Layer122 "Layer #12" zstr
+  _3D_0TX Layer13 "Layer #13" zstr
+  _3E_0TX Layer14 "Layer #14" zstr
+  _3F_0TX Layer15 "Layer #15" zstr
+  _40_0TX Layer16 "Layer #16" zstr
+  A0TX Layer17 "Layer #17" zstr
+  B0TX Layer18 "Layer #18" zstr
+  C0TX Layer19 "Layer #19" zstr
+  D0TX Layer20 "Layer #20" zstr
+  E0TX Layer21 "Layer #21" zstr
+  F0TX Layer222 "Layer #22" zstr
+  G0TX Layer23 "Layer #23" zstr
+  H0TX Layer24 "Layer #24" zstr
+  I0TX Layer25 "Layer #25" zstr
+  J0TX Layer26 "Layer #26" zstr
+  K0TX Layer27 "Layer #27" zstr
+  L0TX Layer28 "Layer #28" zstr
+  M0TX Layer29 "Layer #29" zstr
+  N0TX Layer30 "Layer #30" zstr
+  O0TX Layer31 "Layer #31" zstr
+  LNAM! MaxCloudLayers "Max Cloud Layers" u32=29
+  MNAM! PrecipitationType "Precipitation Type" form(SPGD)
+  NNAM! VisualEffect "Visual Effect" form(RFCT)
+  ONAM OldCloudSpeedsUnused "Old Cloud Speeds (Unused)" narray(4,u8)
+  RNAM YSpeeds "Y Speeds" narray(32,u8)
+  QNAM! XSpeeds "X Speeds" narray(32,u8)
+  PNAM! CloudColors "Cloud Colors" array(struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba })
+  JNAM! CloudAlphas "Cloud Alphas" narray(32,struct { Sunrise "Рассвет" f32=1.0 Day "День" f32=1.0 Sunset "Закат" f32=1.0 Night "Ночь" f32=1.0 })
+  NAM0! WeatherColors "Weather Colors" struct { SkyUpper "Sky-Upper" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } FogNear "Туман: ближняя граница" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Unused "Unused" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Ambient "Ambient" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Sunlight "Sunlight" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Sun "Sun" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Stars "Stars" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } SkyLower "Sky-Lower" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } Horizon "Horizon" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } EffectLighting "Effect Lighting" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } CloudLODDiffuse "Cloud LOD Diffuse" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(31) CloudLODAmbient "Cloud LOD Ambient" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(31) FogFar "Туман: дальняя граница" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(31) SkyStatics "Sky Statics" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(35) WaterMultiplier "Water Multiplier" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(37) SunGlare "Sun Glare" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(37) MoonGlare "Moon Glare" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba } since(37) }
+  FNAM! FogDistance "Fog Distance" struct { DayNear "Day - Near" f32 DayFar "Day - Far" f32 NightNear "Night - Near" f32 NightFar "Night - Far" f32 DayPower "Day - Power" f32=1 NightPower "Night - Power" f32=1 DayMax "Day - Max" f32=1 NightMax "Night - Max" f32=1 }
+  DATA! Data "Данные" struct { WindSpeed "Wind Speed" u8 _ bytes(2) TransDelta "Trans Delta" u8 SunGlare "Sun Glare" u8 SunDamage "Sun Damage" u8 PrecipitationBeginFadeIn "Precipitation - Begin Fade In" u8 PrecipitationEndFadeOut "Precipitation - End Fade Out" u8 ThunderLightningBeginFadeIn "Thunder/Lightning - Begin Fade In" u8 ThunderLightningEndFadeOut "Thunder/Lightning - End Fade Out" u8 ThunderLightningFrequency "Thunder/Lightning - Frequency" u8 Flags "Флаги" flags(u8,X145) LightningColor "Lightning Color" struct { Red "Красный" u8 Green "Зелёный" u8 Blue "Синий" u8 } VisualEffectBegin "Visual Effect - Begin" u8 VisualEffectEnd "Visual Effect - End" u8 WindDirection "Wind Direction" u8 WindDirectionRange "Wind Direction Range" u8 }
+  NAM1! DisabledCloudLayers "Disabled Cloud Layers" flags(u32,X146)=0
+  each SNAM Sounds "Звуки" struct { Sound "Звук" vunion(37) { 0: form(SOUN) 1: form(SNDR) } Type "Тип" enum(u32,X147) }
+  each TNAM SkyStatics "Sky Statics" form(STAT)
+  IMSP! ImageSpaces "Image Spaces" struct { Sunrise "Рассвет" form(IMGS)=359 Day "День" form(IMGS)=359 Sunset "Закат" form(IMGS)=359 Night "Ночь" form(IMGS)=359 }
+  HNAM! VolumetricLighting "Volumetric Lighting" struct { Sunrise "Рассвет" form(VOLI) Day "День" form(VOLI) Sunset "Закат" form(VOLI) Night "Ночь" form(VOLI) }
+  section DirectionalAmbientLightingColors "Directional Ambient Lighting Colors" {
+    DALC! Sunrise "Рассвет" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) }
+    DALC! Day "День" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) }
+    DALC! Sunset "Закат" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) }
+    DALC! Night "Ночь" struct { Directional "Directional" struct { X "X+" rgba X2 "X-" rgba Y "Y+" rgba Y2 "Y-" rgba Z "Z+" rgba Z2 "Z-" rgba } Specular "Specular" rgba since(30) FresnelPower "Fresnel Power" f32=1 since(30) }
+  }
+  NAM2 SunGlare "Sun Glare" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba }
+  NAM3 MoonGlare "Moon Glare" struct { Sunrise "Рассвет" rgba Day "День" rgba Sunset "Закат" rgba Night "Ночь" rgba }
+  use Model
+  GNAM SunGlareLensFlare "Sun Glare Lens Flare" form(LENS)
+}
+record WRLD "Миры" "Мир" {
+  EDID EditorID "EditorID" zstr
+  each RNAM LargeReferences "Large References" struct { Y "Y" i16 X "X" i16 References "References" carray(struct { Ref "Ссылка" form(REFR) Y "Y" i16 X "X" i16 }) }
+  MHDT MaxHeightData "Max Height Data" struct { Dimensions "Dimensions" struct { Min "Мин." struct { X "X" i16 Y "Y" i16 } Max "Макс." struct { X "X" i16 Y "Y" i16 } } CellHeights "Cell Heights" array(bytes) }
+  FULL Name "Имя" lstr
+  WCTR FixedDimensionsCenterCell "Fixed Dimensions Center Cell" struct { X "X" i16 Y "Y" i16 }
+  LTMP InteriorLighting "Interior Lighting" form(LGTM)=196834
+  XEZN EncounterZone "Зона столкновений" form(ECZN)
+  XLCN Location "Локация" form(LCTN)
+  WNAM World "Мир" form(WRLD)
+  PNAM Flags "Флаги" flags(u16,X148)
+  CNAM Climate "Климат" form(CLMT)=351
+  NAM2 Water "Вода" form(WATR)=24
+  NAM3 LODWater "LOD Water" form(WATR)=24
+  NAM4 LODWaterHeight "LOD Water Height" f32
+  DNAM LandData "Land Data" struct { DefaultLandHeight "Default Land Height" f32=-2048 DefaultWaterHeight "Default Water Height" f32=0 }
+  ICON MapImage "Map Image" zstr
+  use Model
+  MNAM WorldMapData "World Map Data" struct { UsableDimensions "Usable Dimensions" struct { X "X" i32 Y "Y" i32 } CellCoordinates "Cell Coordinates" struct { NWCell "NW Cell" struct { X "X" i16 Y "Y" i16 } SECell "SE Cell" struct { X "X" i16 Y "Y" i16 } } CameraData "Camera Data" struct { MinHeight "Min Height" f32=50000 MaxHeight "Max Height" f32=80000 InitialPitch "Initial Pitch" f32=50 } }
+  ONAM! WorldMapOffsetData "World Map Offset Data" struct { WorldMapScale "World Map Scale" f32=1 CellXOffset "Cell X Offset" f32 CellYOffset "Cell Y Offset" f32 CellZOffset "Cell Z Offset" f32 }
+  NAMA! DistantLODMultiplier "Distant LOD Multiplier" f32=1
+  DATA! Flags2 "Флаги" flags(u8,X149)=1
+  NAM0! Min "Мин." struct { X "X" f32 Y "Y" f32 }
+  NAM9! Max "Макс." struct { X "X" f32 Y "Y" f32 }
+  ZNAM Music "Музыка" form(MUSC)
+  NNAM CanopyShadowUnused "Canopy Shadow (unused)" zstr
+  XNAM WaterNoiseTexture "Water Noise Texture" zstr
+  XWEM WaterEnvironmentMap "Water Environment Map" zstr
+  TNAM HDLODDiffuseTexture "HD LOD Diffuse Texture" zstr
+  UNAM HDLODNormalTexture "HD LOD Normal Texture" zstr
+  OFST Offsets "Offsets" array(bytes)
+}
+record CLDC "CLDC" "Служебные" {
+  EDID EditorID "EditorID" zstr
+}
+record HAIR "HAIR" "Служебные" {
+  EDID EditorID "EditorID" zstr
+}
+record PWAT "PWAT" "Мир" {
+  EDID EditorID "EditorID" zstr
+}
+record SCOL "Static Collection" "Мир" {
+  EDID EditorID "EditorID" zstr
+  use Obnd
+  use Model
+  repeat Parts "Части" {
+    ONAM! Static "Статика" form(STAT)
+    DATA! Placements "Placements" array(struct { Position "Положение" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Rotation "Поворот" struct { X "X" f32 Y "Y" f32 Z "Z" f32 } Scale "Масштаб" f32 })
+  }
+}
+record SCPT "SCPT" "Служебные" {
+  EDID EditorID "EditorID" zstr
+}

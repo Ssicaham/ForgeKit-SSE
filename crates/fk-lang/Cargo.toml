@@ -1,0 +1,9 @@
+[package]
+name = "fk-lang"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Язык интерфейса: русский в исходниках, остальные — таблицами"
+
+[dependencies]
+fk-lang-macros = { path = "macros" }

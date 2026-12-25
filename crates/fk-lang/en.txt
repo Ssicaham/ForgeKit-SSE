@@ -1,0 +1,3415 @@
+# Русский текст, табуляция, английский. Переводы строк пишутся как \n. Сначала тексты программы, затем подписи полей и значений.
+Выбор записи	Select a record
+EditorID, имя или FormID	EditorID, name or FormID
+любой тип	any type
+По умолчанию показаны только подходящие типы	By default only suitable types are shown
+Объект мира…	World object…
+Выбрать размещённый объект	Pick a placed reference
+Enter или двойной щелчок — выбрать, Esc — закрыть	Enter or double-click to select, Esc to close
+без изменений	no changes
+Массовая правка · записей: {}	Batch edit · records: {}
+Значение поля	Field value
+Списки (ключевые слова, перки…)	Lists (keywords, perks…)
+Список:	List:
+Список	List
+добавить	add
+убрать	remove
+Запись:	Record:
+выбрать…	choose…
+Применить	Apply
+У выбранных записей нет полей, доступных для массовой правки.	The selected records have no fields that can be batch-edited.
+Поле:	Field:
+Поиск поля	Find field
+Поле	Field
+задать	set
+прибавить	add
+умножить на	multiply by
+текст в начало	prepend text
+текст в конец	append text
+заменить текст	replace text
+Что:	What:
+Значение:	Value:
+Значение	Value
+на:	with:
+Заменить на	Replace with
+Поле есть у {n} из {} записей. Пример результата:	{n} of {} records have this field. Example result:
+Применить к {n}	Apply to {n}
+Объект (форма)	Object (form)
+Объект[]	Object[]
+Скомпилированные скрипты (.pex) не найдены. Введите имя вручную.	No compiled scripts (.pex) found. Type the name manually.
+Не найден файл {m}.pex — его свойства не показаны, но имя можно ввести вручную.	{m}.pex was not found, so its properties are not listed, but you can type a name manually.
+Добавить скрипт	Add script
+Свойство скрипта {s}	Property of script {s}
+Имя	Name
+Тип свойства	Property type
+Добавить	Add
+{} найдено	{} found
+Уже задано свойств: {}	Properties already set: {}
+Предметы	Items
+Персонажи	Characters
+Магия	Magic
+Квесты и диалоги	Quests & Dialogue
+Мир	World
+Эффекты и вид	Effects & Visuals
+Звук	Audio
+Служебные	Miscellaneous
+Файлы с FormID в имени (FaceGen, озвучка .fuz) и сохранения игры со старыми номерами нужно обновить отдельно.	Files with a FormID in their name (FaceGen, .fuz voice files) and saved games that use the old numbers must be updated separately.
+Повторено	Redone
+Отменено	Undone
+Перенос записей	Copy records
+Перенесено записей: {n}	Records copied: {n}
+Создано копий: {}	Copies created: {}
+FormID можно менять только у собственных записей активного плагина	Only records that belong to the active plugin can change their FormID
+Выбранных записей нет в активном плагине — удалять нечего	None of the selected records are in the active plugin, so there is nothing to delete
+Файл	File
+Сохранить	Save
+Свойства плагина…	Plugin properties…
+Сжать FormID для ESL	Compact FormIDs for ESL
+Смена FormID	Change FormIDs
+Все FormID уже в диапазоне ESL	All FormIDs are already in the ESL range
+Сменили FormID записей: {n}. {}	FormIDs changed: {n}. {}
+Тексты и выгрузки…	Text and exports…
+Дальняя земля (LOD)…	Distant terrain (LOD)…
+Упаковать мод в архив…	Pack mod into archive…
+Резервные копии…	Backups…
+Открыть другие плагины…	Open other plugins…
+Выход	Exit
+Правка	Edit
+Отменить: {}	Undo: {}
+Повторить: {}	Redo: {}
+Массовая правка…	Batch edit…
+Настройки…	Settings…
+Запись	Record
+Создать…	Create…
+Дублировать	Duplicate
+Перенести в активный плагин	Copy into the active plugin
+Изменить FormID (ObjectID)…	Change FormID (ObjectID)…
+Создать лица выбранных NPC	Generate faces for the selected NPCs
+Лица NPC (FaceGen)…	NPC faces (FaceGen)…
+Удалить из активного плагина…	Delete from the active plugin…
+Ячейки и окно мира (Ctrl+5)	Cells and world window (Ctrl+5)
+Вид	View
+Проверить	Check
+Найти битые ссылки и ошибки (F5)	Find broken references and errors (F5)
+Справка	Help
+Активный плагин. Записей: {}\nМастера: {}	Active plugin. Records: {}\nMasters: {}
+тексты: {l}	text: {l}
+Плагин хранит тексты в файлах строк. Правится этот язык, переводы на другие сохраняются.	This plugin keeps its text in string files. You edit this language; translations into other languages are preserved.
+Найдено: {}	Found: {}
+Выбрано: {}	Selected: {}
+Все записи	All records
+Прочее	Other
+Прочее (просмотр)	Other (view only)
+По типам	By type
+Поиск: слова, damage>=10, kw:sword, mod:имя, is:edited	Search: words, damage>=10, kw:sword, mod:name, is:edited
+Слова ищутся в EditorID, имени и FormID.\ntype:WEAP или тип:оружие — тип записи\ndamage>=10, вес<5, race=nord — значение поля\nkw:silver — ключевое слово\nmod:Dawnguard — плагин\nis:edited, is:new, is:conflict\n-слово — исключить\n"два слова" — точная фраза	Words are searched in EditorID, name and FormID.\ntype:WEAP or type:weapon — record type\ndamage>=10, weight<5, race=nord — field value\nkw:silver — keyword\nmod:Dawnguard — plugin\nis:edited, is:new, is:conflict\n-word — exclude\n"two words" — exact phrase
+Очистить поиск	Clear search
+Плагин	Plugin
+Тип	Type
+Копировать EditorID	Copy EditorID
+Копировать FormID	Copy FormID
+Поставить в окне мира	Place in the world window
+Выберите запись в таблице\n\nCtrl+N — создать · Ctrl+F — поиск · F1 — справка	Select a record in the table\n\nCtrl+N — create · Ctrl+F — search · F1 — help
+Назад (Alt+←)	Back (Alt+←)
+Вперёд (Alt+→)	Forward (Alt+→)
+Изменить ObjectID	Change ObjectID
+тип доступен только для просмотра	this type is view only
+новая запись {}	new record {}
+изменена в {}, оригинал — {}	changed in {}, original from {}
+из {} · правка создаст копию в {}	from {} · editing creates a copy in {}
+Поля	Fields
+Сравнение ({})	Compare ({})
+Где используется	Used by
+Содержимое	Contents
+внутри:	inside:
+Найти поле	Find field
+пустые поля	empty fields
+Показать поля, которых в записи нет, и добавить их кнопкой +	Show the fields this record does not have, and add them with the + button
+Флаги записи: {}	Record flags: {}
+нет	none
+Список скриптов ещё читается, повторите через пару секунд	The script list is still loading, try again in a few seconds
+У этой записи нет звукового файла	This record has no sound file
+Открыть в окне квеста	Open in the quest window
+Озвучка	Voice
+Голоса и файлы этой реплики: прослушать, записать, создать губы	Voices and files of this info: listen, record, generate lip sync
+Шаблон: {}	Template: {}
+не задан	not set
+Выбрать шаблон…	Choose a template…
+Входные данные пакета заменятся данными шаблона	The package input data will be replaced with the template's data
+При начале реплики	When the info begins
+При завершении реплики	When the info ends
+При начале пакета	When the package begins
+При завершении пакета	When the package ends
+При смене пакета	When the package changes
+Код Papyrus	Papyrus code
+Фрагмент {} записан без флага: игра его не выполнит.	Fragment {} is stored without its flag, so the game will not run it.
+Включить при начале	Enable on begin
+Включить при завершении	Enable on end
+только различия	differences only
+Различий нет.	No differences.
+Индекс ссылок ещё строится…	The reference index is still being built…
+Ссылаются записей: {}. Размещено в мире и диалогах: {}.	Referencing records: {}. Placed in the world and dialogue: {}.
+У типов из раздела «Прочее» учитываются только скрипты, условия и ключевые слова.	For types in the “Other” section only scripts, conditions and keywords are counted.
+Фильтр	Filter
++ Реплика	+ Info
+Записей: {}	Records: {}
+Реплика создана	Info created
+Проверить плагин	Check plugin
+Проверка: ошибок {}, предупреждений {}, сведений {}	Check: errors {}, warnings {}, notes {}
+Проверить снова	Check again
+Замечаний нет.	No issues.
+Ошибка	Error
+Внимание	Warning
+Сведения	Note
+Новый квест	New quest
+Новая ветка диалога	New dialogue branch
+Новая тема	New topic
+Новая сцена	New scene
+Новый пакет ИИ	New AI package
+Новый узел	New node
+Новая внутренняя ячейка	New interior cell
+Копия ячейки	Copy of a cell
+Новый мир	New worldspace
+Новый регион	New region
+Новый скрипт	New script
+Имя:	Name:
+Наследует:	Extends:
+Наследует	Extends
+Создать	Create
+Изменено: {}, без изменений: {}. Отмена — Ctrl+Z	Changed: {}, unchanged: {}. Undo with Ctrl+Z
+Массовая правка	Batch edit
+Новый номер (hex):	New ID (hex):
+Новый номер	New ID
+Ссылки внутри плагина обновятся сами. {}	References inside the plugin are updated automatically. {}
+Изменить	Change
+«{t}» — не шестнадцатеричное число	“{t}” is not a hexadecimal number
+FormID изменён, ссылки обновлены	FormID changed, references updated
+Скрипт добавлен	Script added
+Свойство добавлено	Property added
+Новая запись	New record
+Тип:	Type:
+например, MyModSteelSword	for example, MyModSteelSword
+Первая буква задаёт тип: f — дробное, i — целое, s — текст, b — да/нет	The first letter sets the type: f — float, i — integer, s — string, b — bool
+Основа:	Based on:
+пустая раса	empty race
+Основа расы	Base race
+Скелет, движения, фонемы и слоты — от основы, броня подходит та же. Имя, описание, способности и навыки — чистые.	Skeleton, animations, phonemes and slots come from the base race, and the same armor fits. Name, description, abilities and skills start clean.
+Разрешить расе причёски, глаза и лица основы	Let the race use the base race's hair, eyes and faces
+Раса добавляется в списки игры, по которым подбираются части головы	The race is added to the game lists used to pick head parts
+Без скелета, движений и частей тела раса в игре не работает: их нужно задать самим.	Without a skeleton, animations and body parts a race does not work in game: you will have to set them yourself.
+Быстрее бывает продублировать похожую запись: Ctrl+D	It is often faster to duplicate a similar record: Ctrl+D
+Раса создана и добавлена в списки частей головы: {n}	Race created and added to head part lists: {n}
+Раса создана	Race created
+Запись создана	Record created
+Свойства плагина	Plugin properties
+Автор:	Author:
+Автор	Author
+Описание:	Description:
+Описание	Description
+Формат:	Format:
+лёгкий плагин (ESL)	light plugin (ESL)
+Мастера:	Masters:
+Свойства плагина изменены	Plugin properties changed
+Файл изменён снаружи	The file was changed outside ForgeKit
+{n} изменила другая программа после открытия. Перезаписать её версию? Копия сохранится в папке backups.	{n} was changed by another program after you opened it. Overwrite that version? A copy will be kept in the backups folder.
+Перезаписать	Overwrite
+Есть несохранённые правки	There are unsaved changes
+Сохранить изменения в {n}?	Save changes to {n}?
+Выйти без сохранения	Exit without saving
+Скрипт не сохранён	Script not saved
+Закрыть {n}.psc и потерять правки?	Close {n}.psc and lose the changes?
+Закрыть без сохранения	Close without saving
+Не сохранять	Don't save
+Новых записей будет удалено: {own}. Изменённых вернётся к оригиналу: {}.	New records to be deleted: {own}. Edited records to be reverted to the original: {}.
+\nНа удаляемые записи ({used}) ссылаются другие — эти ссылки станут битыми.	\nOther records refer to the ones being deleted ({used}). Those references will break.
+Удалить из плагина?	Delete from the plugin?
+Удалить	Delete
+Отмена	Cancel
+Убрано записей: {n}	Records removed: {n}
+Как это работает	How it works
+Исходные файлы не меняются: правка любой записи создаёт её копию в активном плагине. Нужные мастер-файлы добавляются сами. Перед каждым сохранением прежняя версия плагина копируется в папку backups.	Source files are never changed: editing any record creates a copy of it in the active plugin. Required masters are added automatically. Before every save the previous version of the plugin is copied to the backups folder.
+Цвета	Colors
+Зелёный — новая запись активного плагина, жёлтый — изменённая чужая.	Green — a new record of the active plugin, yellow — an edited record from another plugin.
+Поиск	Search
+iron sword · damage>=10 вес<5 · kw:silver · mod:dawnguard · is:edited · -unique	iron sword · damage>=10 weight<5 · kw:silver · mod:dawnguard · is:edited · -unique
+Клавиши	Keys
+Ctrl+S сохранить · Ctrl+Z / Ctrl+Y отмена и повтор · Ctrl+F поиск\nCtrl+N создать · Ctrl+D дублировать · Ctrl+F4 лица NPC · Ctrl+B массовая правка · Del удалить\nCtrl/Shift+щелчок, Ctrl+A — выделение · ↑ ↓ по таблице · Alt+← → история · F5 проверка\nCtrl+1…5 таблица, квест, скрипты, менеджер сюжетов, мир · F7 собрать скрипт\nВ коде: подсказки сами или по Ctrl+Space · ↑ ↓ выбрать, Tab или Enter вставить, Esc закрыть	Ctrl+S save · Ctrl+Z / Ctrl+Y undo and redo · Ctrl+F search\nCtrl+N create · Ctrl+D duplicate · Ctrl+F4 NPC faces · Ctrl+B batch edit · Del delete\nCtrl/Shift+click, Ctrl+A select · ↑ ↓ move in the table · Alt+← → history · F5 check\nCtrl+1…5 table, quest, scripts, story manager, world · F7 compile script\nIn code: suggestions appear by themselves or with Ctrl+Space · ↑ ↓ choose, Tab or Enter insert, Esc close
+Окно мира: камера	World window: camera
+Shift+мышь облёт · пробел или средняя кнопка — сдвиг · колесо или V+мышь — ближе · Shift+F к выбранному · T сверху · C следующий вид · 0 без перспективы	Shift+mouse orbit · Space or middle button pan · wheel or V+mouse zoom · Shift+F to selection · T top · C next view · 0 no perspective
+Окно мира: правка	World window: editing
+щелчок выбрать, Ctrl+щелчок добавить, протянуть по пустому месту — рамка · тянуть выбранное — сдвиг, правой кнопкой — поворот, S+мышь — размер · Z, X, C держат ось Z, X, Y · E, W, 2 ручки сдвига, поворота, размера · G свои оси · Q сетка, Ctrl+Q угол, Shift+Q сетка от объекта · F на поверхность · стрелки, PgUp, PgDn — шаг · D снять выбор\nCtrl+C, X, V копировать, вырезать, вставить; Ctrl+Shift+V на прежнее место · Ctrl+M перенести · Ctrl+D дублировать · Del удалить	click to select, Ctrl+click to add, drag over empty space for a box · drag the selection to move, right button to rotate, S+mouse to scale · Z, X, C lock to the Z, X, Y axis · E, W, 2 move, rotate and scale gizmos · G local axes · Q grid snap, Ctrl+Q angle snap, Shift+Q grid from an object · F drop to surface · arrows, PgUp, PgDn nudge · D deselect\nCtrl+C, X, V copy, cut, paste; Ctrl+Shift+V paste in place · Ctrl+M move here · Ctrl+D duplicate · Del delete
+Навмеш (Ctrl+E)	Navmesh (Ctrl+E)
+ошибки обведены красным, список — Ctrl+F · V точки, G стороны, T треугольники · правая кнопка — новая точка или треугольник от стороны · A создать, Q слить, S повернуть сторону, X разрезать, F на пол или всё связанное, I остальное · P предпочтительный или переход, Shift+P спрыгивание, O вода · R удалить, D снять выбор · W вид, H спрятать, N только средняя ячейка · Ctrl+1 связать границы и двери, Ctrl+2 найти укрытия, Ctrl+F проверка\n«Построить»: навмеш ячейки по столкновениям, вырезать по предмету, упростить · «Проверить путь»: выберите треугольник и нажмите «Начало здесь», потом «Конец здесь»	errors are outlined in red, the list is on Ctrl+F · V vertices, G edges, T triangles · right button — new vertex, or a triangle from an edge · A create, Q merge, S flip edge, X split, F drop to floor or select all connected, I invert · P preferred or portal, Shift+P drop-down, O water · R delete, D deselect · W view, H hide, N middle cell only · Ctrl+1 finalize borders and doors, Ctrl+2 find cover, Ctrl+F check\n“Generate”: navmesh of a cell from collision, cut around an object, simplify · “Test path”: select a triangle and press “Start here”, then “End here”
+Выпуск мода	Releasing a mod
+Ctrl+F4 — лица выбранных NPC (FaceGen) · «Файл → Дальняя земля (LOD)» — плитки для дальнего вида · «Файл → Упаковать мод в архив» — нужные файлы, чего не хватает, запись BSA	Ctrl+F4 — faces of the selected NPCs (FaceGen) · “File → Distant terrain (LOD)” — tiles for the distant view · “File → Pack mod into archive” — required files, what is missing, BSA writing
+Земля (H)	Landscape (H)
+левая кнопка — выбранное действие, правая — текстура · [ и ] радиус · I взять текстуру под указателем · Esc во время мазка — отменить его	left button — the chosen action, right button — texture · [ and ] radius · I pick the texture under the cursor · Esc during a stroke cancels it
+Окно мира: вид	World window: view
+Y небо · 8 трава · 1 прозрачно, скрыто · Alt+1 показать всё · M маркеры · L радиусы света · A яркий свет · 7 каркас · F4 столкновения · Shift+W вода · B границы ячеек · P движение огня · F5 обновить	Y sky · 8 grass · 1 transparent, hidden · Alt+1 show all · M markers · L light radii · A bright light · 7 wireframe · F4 collision · Shift+W water · B cell borders · P moving fire · F5 refresh
+Числа	Numbers
+Тяните поле мышью или щёлкните и введите значение.	Drag the field with the mouse, or click it and type a value.
+Настройки, копии и автосохранения: {}	Settings, backups and autosave: {}
+Журнал программы — forgekit.log в той же папке.	The program log is forgekit.log in the same folder.
+Читаю список ячеек…	Reading the cell list…
+Внутренние ячейки	Interior cells
+Внутренние ячейки ({})	Interior cells ({})
+Ячейка {n}	Cell {n}
+Перейти	Go
+Открыть место с этими координатами, даже если записи ячейки там ещё нет	Open the place with these coordinates even if there is no cell record there yet
+Новый мир…	New worldspace…
+Ячейки в нём появятся сами, когда вы начнёте ставить объекты	Cells appear in it by themselves when you start placing objects
+Новая…	New…
+Создать внутреннюю ячейку	Create an interior cell
+Найти ячейку: имя или координаты	Find a cell: name or coordinates
+Поиск ячейки	Find cell
+Ячейка	Cell
+Название	Name
+постоянные объекты мира	persistent objects of the worldspace
+без имени	unnamed
+Открыть в окне мира	Open in the world window
+Свойства ячейки	Cell properties
+Копия ячейки…	Copy cell…
+Удалить ячейку…	Delete cell…
+Вернуть к исходной…	Revert to original…
+Выберите ячейку в списке. Двойной щелчок откроет её в окне мира	Select a cell in the list. Double-click opens it in the world window
+выбранные	selected
+Показать только выбранное в окне мира	Show only what is selected in the world window
+видимые	visible
+Не показывать то, что спрятано в окне мира	Do not show what is hidden in the world window
+Найти объект: имя, базовый объект, тип, FormID	Find an object: name, base object, type, FormID
+Поиск объекта	Find object
+Базовый объект	Base object
+Пост.	Pers.
+Откл.	Disab.
+Замок	Lock
+Владелец	Owner
+да	yes
+ключ	key
+мастер	master
+эксперт	expert
+адепт	adept
+ученик	apprentice
+новичок	novice
+Показать в окне мира	Show in the world window
+Свойства объекта	Object properties
+Исходник {name}.psc не найден. Искали в Source\\Scripts, Scripts\\Source и Scripts.zip	Source {name}.psc was not found. Looked in Source\\Scripts, Scripts\\Source and Scripts.zip
+имя скрипта: латинские буквы, цифры и «_»	script name: Latin letters, digits and “_”
+скрипт {name} уже есть	script {name} already exists
+самопроверка .pex не прошла, файл не записан	.pex self-check failed, the file was not written
+{} (ошибок: {})	{} (errors: {})
+Исходники записаны, но не собраны: {}	Sources saved but not compiled: {}
+скриптов собрано: {ok}	scripts compiled: {ok}
+Компилятор CK собрал {n}	The CK compiler built {n}
+Компилятор CK не собрал {n}	The CK compiler failed to build {n}
+Компилятор CK не запустился: {e}	The CK compiler did not start: {e}
+Найти скрипт	Find script
++ Скрипт	+ Script
+Скриптов: {}	Scripts: {}
+Обновить	Refresh
+Перечитать папки скриптов: например, после распаковки исходников	Read the script folders again, for example after unpacking the sources
+Выберите скрипт слева или создайте новый.\n\nИсходники самой игры лежат в Scripts.zip из Creation Kit: распаковывать его не обязательно.	Pick a script on the left or create a new one.\n\nThe game's own sources are in Scripts.zip from the Creation Kit; there is no need to unpack it.
+Закрыть	Close
+Собрать	Compile
+Сохранить исходник и записать .pex (F7)	Save the source and write the .pex (F7)
+Скрипт {} собран	Script {} compiled
+Скрипт не собран, ошибок: {}	Script not compiled, errors: {}
+Собрать компилятором CK	Compile with the CK compiler
+PapyrusCompiler.exe из установленного Creation Kit	PapyrusCompiler.exe from the installed Creation Kit
+Найти в тексте	Find in text
+Далее	Next
+Не найдено	Not found
+Вывод компилятора CK	CK compiler output
++ Код	+ Code
+Добавить фрагмент Papyrus	Add a Papyrus fragment
+В редактор	To the editor
+Удалить фрагмент	Delete fragment
+Исходник {}.psc не найден: код есть только в собранном виде	Source {}.psc was not found: the code only exists in compiled form
+В исходнике нет пометок этого фрагмента — правьте его в редакторе скриптов	The source has no markers for this fragment. Edit it in the script editor
+строка {}: {}	line {}: {}
+исходник {name}.psc не найден. Добавление фрагмента затёрло бы уже собранный код, поэтому сначала положите исходник в Source\\Scripts	source {name}.psc was not found. Adding a fragment would overwrite the compiled code, so put the source into Source\\Scripts first
+Код фрагмента не возвращён: {e:#}	Fragment code was not restored: {e:#}
+{b} Б	{b} B
+{} КБ	{} KB
+{:.1} МБ	{:.1} MB
+{:.1} ГБ	{:.1} GB
+убрано старых копий: {n}, {}	old backups removed: {n}, {}
+старых копий на {}: «Файл → Резервные копии…»	old backups take {}: “File → Backups…”
+Резервные копии	Backups
+Копий: {}, вместе {}. Папка: {}	Backups: {}, total {}. Folder: {}
+Хранить всё за	Keep everything for
+ дн.	 days
+Хранить всё, дней	Keep everything, days
+потом по одной в день ещё	then one per day for another
+По одной в день, дней	One per day, days
+и не меньше	and no fewer than
+Последних копий	Latest backups
+последних каждого файла	latest of each file
+Самая первая копия файла — каким он был до ForgeKit — остаётся всегда.	The very first backup of a file, as it was before ForgeKit, is always kept.
+Убирать старые после каждого сохранения	Remove old ones after every save
+Убрать старые: {} ({})	Remove old: {} ({})
+Удаляются с диска насовсем	Deleted from the disk for good
+Удалить с диска {} копий?	Delete {} backups from the disk?
+Оставить	Keep
+Поиск копии	Find backup
+{} по Гринвичу	{} UTC
+правки после сбоя	changes after a crash
+Вернуть	Restore
+Плагин откроется заново. Нынешний файл тоже станет копией	The plugin will be reopened. The current file also becomes a backup
+Нынешний файл тоже станет копией	The current file also becomes a backup
+Сначала сохраните или отмените правки	Save or undo your changes first
+Настройки копий не записались: {e}	Backup settings were not saved: {e}
+Убрано копий: {n}, освобождено {}	Backups removed: {n}, freed {}
+Убрано копий: {n}. Не вышло: {}	Backups removed: {n}. Failed: {}
+не знаю, где лежал {}: скопируйте его из папки копий	it is not known where {} used to be: copy it from the backups folder
+Возвращён {}	{} restored
+{}: в регионе растут только деревья, растения, статика и текстуры земли	{}: only trees, plants, statics and land textures grow in a region
+Расчёт расстановки прервался, подробности в crash.log	Placement calculation was interrupted, details in crash.log
+регион не выбран	no region selected
+расстановка ещё считается	placement is still being calculated
+расставлять нечего: проверьте склон, высоту и плотность	nothing to place: check slope, height and density
+Расстановка объектов региона	Region object placement
+Расставлено объектов: {n}. Прежних убрано: {g}	Objects placed: {n}. Previous ones removed: {g}
+Расставлено объектов: {n}	Objects placed: {n}
+записи нет	no record
+Объекты региона	Region objects
+Приоритет	Priority
+Вытеснять другие регионы	Override other regions
+Где регионы накладываются, растёт только этот, если его приоритет выше	Where regions overlap, only this one grows if its priority is higher
+Перетащите сюда деревья, растения, статику или текстуры земли из таблицы записей	Drag trees, plants, statics or land textures here from the record table
+Добавить…	Add…
+Рядом с этим…	Next to this…
+Растёт только вокруг выбранного объекта	Grows only around the selected object
+Убрать	Remove
+Вместе с теми, кто растёт рядом с ним	Together with those that grow next to it
+Добавить выбранные в таблице ({})	Add selected in the table ({})
+Радиус	Radius
+Сколько места занимает объект: клетка — два радиуса	How much space an object takes: a grid square is two radii
+Плотность	Density
+Вероятность объекта в клетке	Chance of an object in a grid square
+Полоса вокруг родителя	Band around the parent
+Насколько далеко от края родителя	How far from the parent's edge
+Кучность	Clustering
+Вероятность сдвинуться к такому же	Chance to move toward another of the same kind
+Склон	Slope
+Склон от	Slope from
+Склон до	Slope to
+Высота над миром	Height above the world
+Два нуля — любая высота	Two zeros mean any height
+Высота от	Height from
+Высота до	Height to
+Утопить в землю	Sink into the ground
+Утопить на	Sink by
+Разброс глубины	Sink variance
+Разброс размера	Size variance
+И больше, и меньше	Both larger and smaller
+Поворот X	Rotation X
+Поворот Y	Rotation Y
+Поворот Z	Rotation Z
+В обе стороны	In both directions
+Наклонять по земле	Conform to slope
+Дерево	Tree
+Деревья стоят друг от друга вдвое дальше: место нужно кронам	Trees stand twice as far apart: crowns need room
+Окраска земли и рост поверх скалы из этой записи не применяются, но в ней сохраняются	Vertex painting and growing on top of rocks from this record are not applied, but they are preserved
+На ровную ячейку: около {:.0}	On a flat cell: about {:.0}
+Где:	Where:
+открытые ячейки	open cells
+средняя ячейка	middle cell
+весь регион	whole region
+Вариант	Variant
+Вариант расстановки	Placement variant
+Другое число — другая расстановка с теми же правилами	Another number gives another placement with the same rules
+Другой	Another
+Показывать	Preview
+Вместо прежних	Replace previous
+Убрать то, что раньше расставила программа. Поставленное или сдвинутое вручную остаётся	Remove what the program placed before. Anything placed or moved by hand stays
+Расставить	Place
+встанет объектов: {n}	objects to be placed: {n}
+Таблица	Table
+Квест	Quest
+Скрипты	Scripts
+Менеджер сюжетов	Story manager
+Проверка	Check
+Просмотр	Preview
+Ячейки	Cells
+Окно мира	World window
+В отдельное окно	To a separate window
+Скрыть вкладки	Hide tabs
+Показать вкладки	Show tabs
+Здесь есть вкладка, которую закрыть нельзя	There is a tab here that cannot be closed
+Закрыть окно	Close window
+Свернуть	Collapse
+Вернуть обычное расположение	Restore the default layout
+Выбранным NPC своё лицо не нужно: у них голова без FaceGen или внешность шаблона	The selected NPCs do not need their own face: they have a head without FaceGen or use the template's appearance
+Проверка лиц прервалась, подробности в crash.log	The face check was interrupted, details in crash.log
+лица NPC: создано {ok}, не вышло {}	NPC faces: created {ok}, failed {}
+Создано лиц: {ok}	Faces created: {ok}
+. Не вышло: {}	. Failed: {}
+. Замечания: {}	. Notes: {}
+Создание лиц прервалось, подробности в crash.log	Face generation was interrupted, details in crash.log
+Лица NPC (FaceGen)	NPC faces (FaceGen)
+Игра берёт голову NPC из готовых файлов. Без них у нового или изменённого NPC лицо тёмное.	The game takes an NPC's head from prepared files. Without them a new or edited NPC has a dark face.
+Сверяю файлы с записями…	Comparing files with records…
+Лиц {k} из {n}	Faces: {k} of {n}
+Остановить	Stop
+В активном плагине нет NPC, которым нужно своё лицо.	The active plugin has no NPCs that need their own face.
+Создать отмеченные: {}	Generate checked: {}
+Прежние файлы попадут в резервные копии	The previous files go to the backups
+Обновить: записи изменились	Refresh: the records have changed
+Отметить все	Check all
+Снять все	Uncheck all
+Лицо {}	Face {}
+нет файлов	no files
+не по записи	does not match the record
+готово	ready
+замечания	notes
+Тема: {title}	Topic: {title}
+{}\n{}\nПеретащите, чтобы сдвинуть; двойной щелчок возвращает на место	{}\n{}\nDrag to move; double-click puts it back
+начальная тема ветки	starting topic of the branch
+нет реплик	no infos
+(без текста)	(no text)
+Реплика: {t}	Info: {t}
+Потяните к теме, чтобы добавить выбор игрока	Drag to a topic to add a player choice
+В квесте нет диалогов. «+ Ветка» создаст ветку, начальную тему и первую реплику.	The quest has no dialogue. “+ Branch” creates a branch, its starting topic and the first info.
+Связь добавлена	Link added
++ Ветка	+ Branch
+Ветка, начальная тема и первая реплика	A branch, its starting topic and the first info
++ Тема	+ Topic
+Тема в ветке выбранной темы	A topic in the branch of the selected topic
++ Реплика в тему	+ Info in topic
+Ветка	Branch
+Открыть запись ветки	Open the branch record
+Показать всё	Show all
+колесо — прокрутка, Ctrl+колесо — масштаб	wheel to scroll, Ctrl+wheel to zoom
+Реплика {} из {n}:	Info {} of {n}:
+Изменить порядок: игра берёт первую подходящую реплику	Change the order: the game takes the first matching info
++ Связь	+ Link
+Выбрать тему, которая откроется после реплики	Choose the topic that opens after this info
+ (при уходе)	 (walk away)
+Убрать связь	Remove link
+Высота	Height
+Нажмите и тяните вверх или вниз	Press and drag up or down
+Выровнять	Flatten
+Подвести к высоте точки, с которой начали	Bring to the height of the point where you started
+Сгладить	Soften
+Убрать изломы	Remove sharp edges
+Неровности	Noise
+Добавить мелкий рельеф; с Ctrl — в обратную сторону	Add small relief; hold Ctrl for the opposite direction
+Текстура	Texture
+Красить выбранной текстурой. Правая кнопка делает это в любом режиме	Paint with the chosen texture. The right button does this in any mode
+Цвет	Color
+Красить вершины: цвет умножается на текстуру	Paint vertices: the color is multiplied by the texture
+Четверти	Quads
+Спрятать или показать четверть ячейки: на её месте обычно стоит модель	Hide or show a quarter of the cell: usually a model stands in its place
+Земля есть только у внешних ячеек. Откройте мир в панели «Ячейки»	Only exterior cells have land. Open a worldspace in the “Cells” panel
+радиус	radius
+Радиус кисти	Brush radius
+В единицах мира: между точками земли 128. Клавиши [ и ]	In world units: land points are 128 apart. Keys [ and ]
+спад	falloff
+Спад к краю	Edge falloff
+0 — резкий край, 100 — от самой середины	0 — hard edge, 100 — from the very center
+сила	strength
+Сила мазка	Stroke strength
+земля по умолчанию	default land
+Текстура: {}	Texture: {}
+Найти текстуру	Find texture
+Поиск текстуры земли	Find land texture
+Красит правая кнопка мыши. I — взять текстуру под указателем	The right mouse button paints. I picks the texture under the cursor
+до	up to
+Предел доли текстуры	Maximum texture opacity
+Плотнее этого мазок не красит	A stroke never paints denser than this
+Цвет вершин	Vertex color
+Создать землю	Create land
+Ровная земля в ячейке {}, {}	Flat land in cell {}, {}
+правка	edit
+В четвертях ({full}) уже шесть текстур, больше шейдер игры не смешивает: там новая не легла	Quads ({full}) already have six textures and the game's shader cannot blend more: the new one was not applied there
+деревья для дали: {e}	distant trees: {e}
+мир не выбран	no worldspace selected
+Читаю мир…	Reading the worldspace…
+у мира нет EditorID: по нему игра ищет файлы	the worldspace has no EditorID, and the game uses it to find the files
+в мире нет ни одной ячейки с землёй	there is no cell with land in this worldspace
+Активный плагин этот мир не менял: создавать нечего	The active plugin did not change this worldspace: nothing to generate
+Собираю картинки деревьев…	Building tree images…
+Нет картинки для дали у деревьев: {}	Trees without a distant image: {}
+Плиток	Tiles
+Нет моделей для дали ({}): {}	No distant models ({}): {}
+{}: файлов {}, {}	{}: files {}, {}
+Остановлено	Stopped
+Готово	Done
+. Прежние файлы — в {}	. The previous files are in {}
+дальняя земля: {t}	distant terrain: {t}
+Не вышло: {e:#}	Failed: {e:#}
+Работа прервалась, подробности в crash.log	The work was interrupted, details in crash.log
+Дальняя земля (LOD)	Distant terrain (LOD)
+Плитки, которые игра показывает там, где ячейки ещё не загружены.	The tiles the game shows where cells are not loaded yet.
+выберите	choose
+Мир для LOD	Worldspace for LOD
+Этот мир берёт дальнюю землю у {f}: создавать её нужно там.	This worldspace takes its distant terrain from {f}: generate it there.
+Только плитки, где активный плагин что-то менял	Only tiles where the active plugin changed something
+Остальные плитки останутся такими, как в игре	The other tiles stay as they are in the game
+Ячеек в плитке	Cells per tile
+Земля и вода	Land and water
+Статика, у которой в записи указаны модели Distant LOD	Statics whose record lists Distant LOD models
+Деревья	Trees
+Картинки известных деревьев берутся из файлов игры, остальные рисуются по модели	Images of known trees are taken from the game files, the others are rendered from the model
+{what} {k} из {n}	{what} {k} of {n}
+прошлый расчёт ещё идёт	the previous calculation is still running
+ячейка не открыта	no cell is open
+окно мира не работает	the world window is not running
+в ячейке нет навмеша	the cell has no navmesh
+сначала выберите предметы в обычном режиме (Ctrl+E), потом вернитесь к навмешу	first select objects in the normal mode (Ctrl+E), then return to the navmesh
+упростить	simplify
+Убрано треугольников: {gone} из {all}	Triangles removed: {gone} of {all}
+выберите один треугольник	select one triangle
+такого треугольника нет	there is no such triangle
+под началом или концом пути больше нет навмеша	there is no navmesh under the start or end of the path any more
+навмеша, на котором стоял конец пути, больше нет	the navmesh that held the end of the path is gone
+Расчёт навмеша прервался, подробности в crash.log	Navmesh calculation was interrupted, details in crash.log
+найти укрытия	find cover
+Сторон с укрытием: {}, обрывов: {}	Edges with cover: {}, ledges: {}
+у выбранных предметов нет столкновений: вырезать нечего	the selected objects have no collision: nothing to cut
+выбранные предметы навмеша не касаются	the selected objects do not touch the navmesh
+вырезать по предмету	cut around object
+Место под предметами вырезано	The space under the objects has been cut out
+Навмеш построен: треугольников {t}, кусков {parts}. Переходов к соседям {}, дверей {}	Navmesh generated: triangles {t}, pieces {parts}. Links to neighbors {}, doors {}
+. Разрывов: {torn}, они обведены красным и записаны в журнал	. Gaps: {torn}, outlined in red and listed in the log
+. В начале игры у входа нет пола, поэтому взяты и объекты, которые появятся позже	. There is no floor at the entrance when the game starts, so objects that appear later were included too
+. Недоступных мест отброшено: {gone}	. Unreachable places dropped: {gone}
+. Дверей без навмеша рядом: {}	. Doors without navmesh nearby: {}
+. Точек на границе, не совпавших с соседом: {lone}	. Border points that do not match the neighbor: {lone}
+пока шёл расчёт, плагин изменился. Повторите	the plugin changed while the calculation was running. Try again
+Построить навмеш	Generate navmesh
+По столкновениям предметов и земле. Двери считаются открытыми.	From object collision and land. Doors are treated as open.
+Отступ от стен	Distance from walls
+Насколько навмеш не доходит до стен и мебели	How far the navmesh stays away from walls and furniture
+Рост	Height
+Ниже этого потолка человек не пройдёт	A person cannot pass under a lower ceiling
+Ступень	Step
+На такую высоту ещё можно шагнуть	This height can still be stepped over
+Щель в полу	Floor gap
+Зазоры между деталями набора не шире этого считаются полом. 0 — не закрывать	Gaps between kit pieces up to this width count as floor. 0 — do not close
+Крутизна склона	Max slope
+Круче не поднимаются	Nobody climbs anything steeper
+Точность	Precision
+Размер клетки разбора: меньше — точнее и дольше. Снаружи берётся в два с половиной раза крупнее	Voxel size: smaller is more precise and slower. Outdoors it is two and a half times larger
+Гладкость края	Edge smoothness
+Насколько край может отойти от настоящего контура	How far an edge may move from the real contour
+Гладкость пола	Floor smoothness
+Насколько поверхность может отойти от пола	How far the surface may move from the floor
+Оставлять места, куда не дойти	Keep places that cannot be reached
+Крыши, столы, уступы. Обычно остаётся только то, где стоят NPC, мебель и двери	Roofs, tables, ledges. Normally only the areas with NPCs, furniture and doors are kept
+Зависимые объекты — как в начале игры	Dependent objects as at the start of the game
+Объекты с Enable Parent: брать те, что есть в мире с самого начала; доски и балки, которые потом исчезнут, проходу не мешают. Если выключить, учитывается только собственный флажок Initially Disabled, а комнаты-варианты на одном месте накрываются все	Objects with Enable Parent: use those that exist from the very start; planks and beams that disappear later do not block the way. If this is off, only the object's own Initially Disabled flag counts, and alternative rooms in one place are all covered
+Прежний навмеш ячейки будет заменён. Отмена — Ctrl+Z.	The previous navmesh of the cell will be replaced. Undo with Ctrl+Z.
+Построить	Generate
+Как было	Reset
+Вернуть обычные размеры	Restore the default values
+Проверка пути	Path test
+не задано	not set
+Отсюда:	From:
+Сюда:	To:
+Начало здесь	Start here
+Конец здесь	End here
+Выберите один треугольник (T)	Select one triangle (T)
+Крупное существо	Large creature
+Не заходит в воду	Does not enter water
+Не выходит через двери с переходом	Does not leave through load doors
+Не прыгает	Does not jump
+Конец пути можно поставить и в другой ячейке: откройте её и вернитесь сюда.	The end of the path may also be in another cell: open it and come back here.
+Дойдёт: {:.0} единиц, треугольников {}	Gets there: {:.0} units, triangles {}
+Не дойдёт: ближе {:.0} единиц к цели не подобраться	Does not get there: it can get no closer than {:.0} units to the target
+Не дойдёт: конец пути в другом месте, а двери туда не ведут	Does not get there: the end of the path is elsewhere and no doors lead to it
+Отсюда доступно треугольников: {}	Triangles reachable from here: {}
+Через двери: {}	Through doors: {}
+Прыжков: {jumps}	Jumps: {jumps}
+Навмеш ячейки…	Cell navmesh…
+По столкновениям предметов и земле, как Recast Based Generation в CK	From object collision and land, like Recast Based Generation in the CK
+Найти укрытия	Find cover
+Измерить стены вдоль края навмеша и найти обрывы	Measure walls along the edge of the navmesh and find ledges
+Вырезать по предмету ({picked})	Cut around objects ({picked})
+Убрать навмеш под выбранными предметами, с отступом от стен	Remove the navmesh under the selected objects, keeping a distance from walls
+Выберите предметы в обычном режиме (Ctrl+E), потом вернитесь сюда	Select objects in the normal mode (Ctrl+E), then come back here
+Упростить	Simplify
+Убрать лишние треугольники: у выбранных, а без выбора — во всей ячейке	Remove redundant triangles: from the selection, or from the whole cell if nothing is selected
+пол ±	floor ±
+Допуск по высоте	Height tolerance
+край ±	edge ±
+Допуск по краю	Edge tolerance
+Проверить путь	Test path
+Дойдёт ли NPC от одного треугольника до другого, в том числе через двери	Whether an NPC can get from one triangle to another, including through doors
+Проверка навмеша прервалась, подробности в crash.log	The navmesh check was interrupted, details in crash.log
+Точки	Vertices
+Стороны	Edges
+Треугольники	Triangles
+Треугольник из трёх точек, четырёхугольник из четырёх (A)	A triangle from three vertices, a quad from four (A)
+Слить	Merge
+Слить точки в одну (Q)	Merge vertices into one (Q)
+На пол	To floor
+Опустить точки на поверхность (F)	Drop vertices to the surface (F)
+Повернуть	Flip
+Провести диагональ между другими углами (S)	Draw the diagonal between the other corners (S)
+Разрезать	Split
+Новая точка посередине стороны (X)	A new vertex in the middle of the edge (X)
+Переход	Portal
+Связать две стороны: NPC пройдёт из одной в другую (P)	Link two edges: an NPC can walk from one to the other (P)
+Спрыгивание	Drop-down
+С верхней стороны на нижнюю (Shift+P)	From the upper edge to the lower one (Shift+P)
+Убрать переходы	Remove portals
+Отвязать выбранные стороны	Unlink the selected edges
+Укрытие	Cover
+обрыв	ledge
+64: присев	64: crouching
+128: стоя	128: standing
+240 и выше	240 and higher
+Высота стены вдоль стороны в единицах игры	Height of the wall along the edge, in game units
+Вода	Water
+Треугольник под водой (O)	Underwater triangle (O)
+Предпочтительный	Preferred
+NPC выбирают такие треугольники охотнее (P)	NPCs are more willing to choose these triangles (P)
+Без крупных	No large creatures
+Крупные существа сюда не заходят	Large creatures do not come here
+Связанные	Connected
+Выбрать всё, куда отсюда можно дойти (F)	Select everything that can be reached from here (F)
+Остальные	Others
+Выбрать всё, что с этим не связано (I)	Select everything that is not connected to this (I)
+R или Del	R or Del
+Связать границы и двери	Finalize borders and doors
+Сшить навмеш с соседними ячейками, связать двери, отделить несвязанные куски (Finalize, Ctrl+1)	Stitch the navmesh to the neighboring cells, link doors, separate unconnected pieces (Finalize, Ctrl+1)
+Проверить навмеш	Check navmesh
+За предметами	Behind objects
+Сквозь предметы	Through objects
+Только навмеш	Navmesh only
+Только средняя ячейка	Middle cell only
+Спрятать навмеш выбранного	Hide the navmesh of the selection
+Показать спрятанные	Show hidden
+W — следующий вид	W — next view
+навмешей: {}, треугольников: {t}	navmeshes: {}, triangles: {t}
+ошибок: {bad}	errors: {bad}
+Самопроверка навмеша. Места обведены красным, подробности — в журнале	Navmesh self-check. The places are outlined in red, details are in the log
+правая кнопка — новая точка	right button — new vertex
+правая кнопка — треугольник от выбранной стороны до указателя	right button — triangle from the selected edge to the cursor
+сдвинуть точки	move vertices
+треугольник от стороны	triangle from an edge
+треугольник вывернулся бы наизнанку	the triangle would be turned inside out
+выберите три точки для треугольника или четыре для четырёхугольника	select three vertices for a triangle or four for a quad
+создать треугольник	create triangle
+чтобы слить, выберите хотя бы две точки	to merge, select at least two vertices
+новые точки сливать незачем: выберите точку навмеша	there is no point in merging new vertices: select a navmesh vertex
+слить можно только точки навмеша	only navmesh vertices can be merged
+слить точки	merge vertices
+выберите одну сторону	select one edge
+повернуть сторону	flip edge
+разрезать сторону	split edge
+под точками нет поверхности	there is no surface under the vertices
+опустить точки на пол	drop vertices to the floor
+удалить	delete
+выберите треугольники	select triangles
+свойства треугольников	triangle properties
+выберите две стороны	select two edges
+убрать переходы	remove portals
+укрытие	cover
+У {third} треугольников укрытие уже есть на двух других сторонах, а третьей места в записи нет	{third} triangles already have cover on the two other edges, and the record has no room for a third
+Навмеш связан: новых переходов {}, дверей {}	Navmesh finalized: new links {}, doors {}
+, убрано оборванных переходов {}	, broken links removed {}
+, отделено кусков {}	, pieces separated {}
+Проверка навмеша	Navmesh check
+Проверяю…	Checking…
+Ошибок нет	No errors
+Треугольник №	Triangle #
+Номер треугольника	Triangle number
+Настройки	Settings
+Чем правка мира отличается от Creation Kit	How world editing differs from the Creation Kit
+Снятая галочка — поведение как в CK. Действует на следующие правки: сделанное раньше не меняется.	An unchecked box means the CK behavior. Applies to further edits: what is already done does not change.
+Чужой объект при удалении отключать и убирать под землю	When deleting another plugin's object, disable it and move it underground
+Объект другого плагина остаётся в игре выключенным. Скрипты и моды, которые о нём помнят, продолжают работать.	The object of the other plugin stays in the game, disabled. Scripts and mods that refer to it keep working.
+Объект получает пометку «удалён». Если на него ссылается скрипт или другой мод, игра может вылететь.	The object is marked as deleted. If a script or another mod refers to it, the game may crash.
+Делать объект постоянным, когда на него ссылаются	Make an object persistent when something refers to it
+Игра держит такой объект в памяти всегда, поэтому ссылка на него работает из любого места.	The game always keeps such an object in memory, so a reference to it works from anywhere.
+Постоянство нужно включать вручную. «Проверить» покажет ссылки на временные объекты.	Persistence has to be set by hand. “Check” shows references to temporary objects.
+Убирать из плагина опустевшие ячейки	Remove emptied cells from the plugin
+После переноса или удаления объектов в плагине не остаются внешние ячейки, в которых ничего не изменено.	After moving or deleting objects, exterior cells with no changes left are not kept in the plugin.
+Такие ячейки остаются и могут спорить с правками других модов.	Such cells stay and may conflict with the edits of other mods.
+Копия двери никуда не ведёт	A copied door leads nowhere
+Копию нужно соединить с её собственной парой.	The copy has to be connected to a pair of its own.
+Копия ведёт туда же, куда оригинал, а обратная дверь возвращает к оригиналу.	The copy leads to the same place as the original, and the door on the other side leads back to the original.
+Вернуть как было	Restore defaults
+Настройки действуют, но не записались: {e}	The settings are in effect but were not saved: {e}
+не удалось сделать копию прежнего архива {n}, он не тронут: {e}	could not back up the previous archive {n}, it was not touched: {e}
+{} занят другой программой: {e}. Закройте игру и программы, которые его открыли; прежний архив есть в резервных копиях	{} is used by another program: {e}. Close the game and any programs that have it open; the previous archive is in the backups
+прежний архив {} остался, а его файлы уже в новом: {e}	the previous archive {} remains although its files are already in the new one: {e}
+Поиск файлов прервался, подробности в crash.log	The file search was interrupted, details in crash.log
+{n}: файлов {}, {} (было {})	{n}: files {}, {} (was {})
+упаковано: {}	packed: {}
+Готово и проверено чтением. {}. Отдельные файлы остались на месте	Done and verified by reading back. {}. The loose files stay where they are
+Не упаковано: {e:#}	Not packed: {e:#}
+Упаковка прервалась, подробности в crash.log	Packing was interrupted, details in crash.log
+Не добавлено: {bad}. Файл должен лежать в папке внутри Data, а его путь — состоять из латинских букв	Not added: {bad}. The file must be in a folder inside Data, and its path must use Latin letters
+Упаковать мод	Pack mod
+Файлы, которые нужны {me} и которых нет в архивах игры и мастеров. Сам плагин остаётся рядом с архивом.	Files that {me} needs and that are not in the archives of the game or the masters. The plugin itself stays next to the archive.
+Плагин не сохранён: файлы Seq и текстов попадут в архив прежними.	The plugin is not saved: the old Seq and string files will go into the archive.
+Сжать	Compress
+Звук не сжимается: игра такой не проигрывает	Sound is never compressed: the game does not play it compressed
+Текстуры отдельным архивом	Textures in a separate archive
+Исходники скриптов (.psc)	Script sources (.psc)
+Добавить файлы…	Add files…
+Файлы из папки Data, о которых записи не знают: например, настройки MCM	Files from the Data folder that the records do not know about, such as MCM settings
+Добавить папку…	Add folder…
+Собрать список заново	Rebuild the list
+Ищу файлы мода…	Looking for the mod's files…
+Файлов {k} из {n}	Files: {k} of {n}
+Проверяю чтением…	Verifying by reading back…
+Упаковать	Pack
+отмечено файлов {}, {}; из них текстур {}, {}	files checked: {}, {}; textures among them: {}, {}
+Найти в списке	Find in list
+Поиск файла мода	Find mod file
+Жёлтым — отдельные файлы поверх файлов игры ({over}): отметьте те, что сделаны для этого мода.	Yellow — loose files that override game files ({over}): check those that were made for this mod.
+Не найдено файлов: {}	Files not found: {}
+    нужен: {w}	    needed by: {w}
+Отметить видимые	Check visible
+Снять с видимых	Uncheck visible
+Взять {}	Take {}
+Путь не из латинских букв: в архиве игра его не найдёт	The path is not in Latin letters: the game will not find it in an archive
+Отдельный файл в Data	Loose file in Data
+Заменяет файл из {a}	Replaces a file from {a}
+Есть только в прежнем архиве {a}	Only exists in the previous archive {a}
+Настройки упаковки не записались: {e}	Packing settings were not saved: {e}
+Палитра	Palette
++ Добавить ({})	+ Add ({})
+Записи, выбранные в таблице, или базовые объекты выбранного в окне мира	The records selected in the table, or the base objects of the selection in the world window
+ставить щелчком	place on click
+Щелчок в окне мира ставит объект на поверхность под указателем	A click in the world window places the object on the surface under the cursor
+вперемешку	shuffle
+Каждый раз случайная запись из списка	A random record from the list every time
+Убрать из палитры	Remove from the palette
+Палитра пуста. Выберите записи в таблице и нажмите «+ Добавить»	The palette is empty. Select records in the table and press “+ Add”
+Масштаб	Scale
+Масштаб в палитре	Scale in the palette
+Разброс масштаба	Scale variance
+Утопить	Sink
+Поворот ±	Rotation ±
+Разброс поворота {n}	Rotation variance {n}
+по склону	to slope
+Наклонять по поверхности	Tilt along the surface
+Поставлен {}	Placed {}
+По порядку	In order
+Шаги выполняются один за другим	Steps run one after another
+Наугад	Random
+Выполняется один случайный шаг	One random step runs
+Одновременно	At the same time
+Все шаги выполняются сразу	All steps run at once
+Первый подходящий	First suitable
+Выполняется самый верхний шаг, чьи условия верны	The topmost step whose conditions are true runs
+Ветвь	Branch
+Вид ветви из файла	Branch type from the file
+Дерево процедур	Procedure tree
+Дерево процедур шаблона	Procedure tree of the template
+Правится в самом шаблоне.	Edited in the template itself.
+Открыть шаблон	Open template
+В отдельном окне	In a separate window
+Шагов пока нет. Начните с ветви «По порядку».	There are no steps yet. Start with an “In order” branch.
+Процедура	Procedure
+Шаг {i}: {title}	Step {i}: {title}
+шагов: {}{}	steps: {}{}
+ · повтор	 · repeats
+условий: {} · {sub}	conditions: {} · {sub}
++ Процедура	+ Procedure
+В открытых плагинах нет ни одного шаблона пакета	There is no package template in the open plugins
++ Ветвь	+ Branch
+Обернуть	Wrap
+Поместить шаг внутрь новой ветви	Put the step inside a new branch
+Шаг выше	Step up
+Шаг ниже	Step down
+Убрать шаг	Remove step
+Вместе со всем, что внутри	Together with everything inside
+Вид ветви	Branch type
+Повторять после завершения	Repeat when complete
+Ждать, пока закончат все	Run until all children complete
+Успех завершает пакет	Success completes the package
+значение	value
+Входное значение {i}	Input value {i}
+Условия шага — в полях записи: «Дерево процедур», элемент {}. Тяните коробки мышью, чтобы переставить.	The step's conditions are in the record fields: “Procedure tree”, item {}. Drag the boxes with the mouse to rearrange them.
+Действия при активации	Activation choices
+Надпись	Label
+Надпись действия {n}	Label of choice {n}
+Сразу	Run immediately
+Выполнить без выбора, как только объект активировали	Runs without a choice as soon as the object is activated
+Вместо обычного	Replace default
+Обычное действие объекта не выполняется	The object's default action does not run
+Код общий с действием выше.	The code is shared with the choice above.
+Дать свой	Give it its own
+Код действия	Choice code
++ Действие	+ Choice
+Новая строка в подсказке при активации: «Add Activate Choice» с кодом Papyrus	A new line in the activation prompt: “Add Activate Choice” with Papyrus code
+Новое действие	New choice
+У записи не указан квест	The record has no quest
+Выбрать квест…	Choose a quest…
+Выбрать другой квест	Choose another quest
++ Квест	+ Quest
+Показать запись квеста справа	Show the quest record on the right
+В активном плагине нет квестов: создайте новый или выберите чужой.	There are no quests in the active plugin: create a new one or choose one from another plugin.
+Квесты активного плагина: {}	Quests in the active plugin: {}
+Данные	Data
+Стадии	Stages
+Цели	Objectives
+Алиасы	Aliases
+Диалоги ({})	Dialogue ({})
+Сцены ({})	Scenes ({})
+Пакеты ({})	Packages ({})
+Скрипты квеста	Quest scripts
+Квест запускается вместе с игрой	The quest starts together with the game
+файл Seq обновляется сам при каждом сохранении	the Seq file is updated automatically on every save
+ · локация	 · location
++ Стадия	+ Stage
++ Цель	+ Objective
++ Ссылка	+ Reference
++ Локация	+ Location
+Список пуст	The list is empty
+Запись журнала {}	Log entry {}
+Удалить запись журнала	Delete log entry
+Код стадии	Stage code
++ Запись журнала	+ Log entry
++ Скрипты алиаса	+ Alias scripts
++ Пакет	+ Package
+без шаблона	no template
+шаблон: {}	template: {}
+Открыть {}	Open {}
+Выбор объекта	Select an object
+EditorID, базовый объект или FormID	EditorID, base object or FormID
+Поиск объекта для ссылки	Find an object for the reference
+Указать в окне мира	Point at it in the world window
+Щёлкните нужный объект прямо в окне мира	Click the object you need right in the world window
+ячейка не открыта: ищите по EditorID	no cell is open: search by EditorID
+ячейка: {}	cell: {}
+базовый объект:	base object:
+Заменить…	Replace…
+Другой базовый объект на том же месте	Another base object in the same place
+постоянный	persistent
+Persistent Reference: объект загружен всегда. ForgeKit включает это сам, когда на объект кто-то ссылается	Persistent Reference: the object is always loaded. ForgeKit turns this on by itself when something refers to the object
+ведёт к:	leads to:
+Открыть ту сторону в окне мира	Open the other side in the world window
+Соединить с дверью…	Connect to a door…
+Обе двери будут вести друг к другу	Both doors will lead to each other
+Шаблон применён	Template applied
+Заменено объектов: {}	Objects replaced: {}
+Двери соединены	Doors connected
+Объекты связаны	Objects linked
+Регионы есть только у миров. Откройте мир в панели «Ячейки»	Only worldspaces have regions. Open a worldspace in the “Cells” panel
+выберите регион	select a region
+{}  · областей {}{}	{}  · areas {}{}
+ · погода	 · weather
+Регион	Region
+Погода, звуки, предметы и трава региона — в полях записи	The region's weather, sounds, objects and grass are in the record fields
+Объекты…	Objects…
+Что растёт в регионе: деревья, камни, кусты — и их расстановка	What grows in the region — trees, rocks, bushes — and its placement
+Обвести область	Outline an area
+Правой кнопкой ставьте точки по кругу, затем «Готово»	Place points around it with the right button, then press “Done”
+точек: {}; правая кнопка — следующая	points: {}; right button — next
+Готово: добавить к региону	Done: add to region
+Готово: новый регион…	Done: new region…
+Удалить область	Delete area
+Ту, чья точка выбрана	The one whose point is selected
+остальные регионы	other regions
+тяните точки; правая кнопка — новая точка на ближней стороне; Del — удалить	drag the points; right button — new point on the nearest edge; Del — delete
+мир не открыт	no worldspace is open
++ Сцена	+ Scene
+Сцена	Scene
+Показать запись сцены справа	Show the scene record on the right
+В квесте нет сцен	The quest has no scenes
+алиас {id}?	alias {id}?
++ Фаза	+ Phase
++ Актёр	+ Actor
+Нет свободных алиасов: добавьте их на вкладке «Алиасы»	No free aliases: add some on the “Aliases” tab
++ Диалог	+ Dialogue
++ Пакеты	+ Packages
++ Таймер	+ Timer
+Сначала добавьте актёра и фазу	Add an actor and a phase first
+Удалить действие {}	Delete action {}
+Удалить фазу {}	Delete phase {}
+Убрать актёра {}	Remove actor {}
+У актёра есть действия: сначала удалите их или передайте другому	The actor has actions: delete them or give them to another actor first
+Фаза {}	Phase {}
+не в списке актёров	not in the actor list
+Актёр: {name}	Actor: {name}
+Действие {}: {t}	Action {}: {t}
+{t}\nФазы {}–{}. Тяните, чтобы сдвинуть; правый край меняет длину	{t}\nPhases {}–{}. Drag to move; the right edge changes the length
+Щёлкните фазу, актёра или действие. Код начала и конца всей сцены:	Click a phase, an actor or an action. Begin and end code of the whole scene:
+При начале сцены	When the scene begins
+При завершении сцены	When the scene ends
+Актёр: {}	Actor: {}
+При начале фазы	When the phase begins
+При завершении фазы	When the phase ends
+Диалог: {}	Dialogue: {}
+тема не задана	no topic set
+Пакеты: {}	Packages: {}
+не заданы	not set
+Таймер: {} с	Timer: {} s
++ Узел квестов	+ Quest node
+Сначала выберите событие или ветку	Select an event or a branch first
++ Квест в узел	+ Quest in node
+Сначала выберите узел квестов	Select a quest node first
+Игра идёт по дереву сверху вниз и запускает первый подходящий квест	The game walks the tree from top to bottom and starts the first suitable quest
+В загруженных плагинах нет узлов менеджера сюжетов: корневые события находятся в Skyrim.esm.	There are no story manager nodes in the loaded plugins: the root events are in Skyrim.esm.
+Событие	Event
+Квесты	Quests
+условий: {n}	conditions: {n}
+Поиск прервался, подробности в crash.log	The search was interrupted, details in crash.log
+Выгружено строк: {n} — {}	Rows exported: {n} — {}
+Не выгружено: {e:#}	Not exported: {e:#}
+Выгрузка прервалась, подробности в crash.log	The export was interrupted, details in crash.log
+Замена текстов	Replace text
+Заменено текстов: {n}. Отмена — Ctrl+Z	Texts replaced: {n}. Undo with Ctrl+Z
+Заменено: {n}	Replaced: {n}
+Таблица с табуляцией	Tab-delimited table
+Не загружено: {e:#}	Not loaded: {e:#}
+тексты: {t}	texts: {t}
+Загрузка текстов	Load texts
+Не загружено: {x:#}	Not loaded: {x:#}
+Загружено текстов: {n}. Отмена — Ctrl+Z	Texts loaded: {n}. Undo with Ctrl+Z
+Тексты и выгрузки	Text and exports
+Поиск и замена	Find and replace
+Выгрузки	Exports
+Перевод	Translation
+Что найти	Find what
+На что заменить	Replace with
+Регистр	Match case
+Слово целиком	Whole word
+Во всей сборке	In all plugins
+Иначе только в активном плагине. Замена в чужой записи создаст её копию в активном	Otherwise only in the active plugin. Replacing text in another plugin's record creates its copy in the active one
+Найти	Find
+Заменить отмеченные ({n})	Replace checked ({n})
+Сначала «Найти»: список должен соответствовать полям	Press “Find” first: the list must match the fields
+Поля или записи изменились: найдите заново	The fields or records have changed: search again
+Текст	Text
+Заменить {id} {}	Replace {id} {}
+Что выгружать:	What to export:
+активный плагин	active plugin
+вся сборка	all plugins
+Таблицы с табуляцией, UTF-8: открываются любой табличной программой. Перевод строки внутри ячейки записан как \\n.	Tab-delimited tables in UTF-8: any spreadsheet program opens them. A line break inside a cell is written as \\n.
+Таблица записей как на экране ({})	The record table as shown ({})
+Строки и столбцы панели «Таблица» с текущим отбором	Rows and columns of the “Table” panel with the current filter
+Выбранные в окне мира, а без выбора — вся ячейка	What is selected in the world window, or the whole cell if nothing is
+{ck}. Для всей сборки файл очень большой	{ck}. For all plugins the file is very large
+Все тексты плагина одной таблицей. Переводчик правит последний столбец TEXT, остальное трогать нельзя.	All texts of the plugin in one table. The translator edits the last column, TEXT; nothing else may be touched.
+При загрузке меняются только строки, где TEXT отличается от ORIGINAL, а запись с тех пор никто не правил.	Loading changes only the rows where TEXT differs from ORIGINAL and nobody has edited the record since.
+Перевод чужих записей создаст их копии в активном плагине	Translating records of other plugins creates their copies in the active plugin
+Выгрузить тексты…	Export texts…
+Загрузить перевод…	Load translation…
+Изменено текстов: {}, без изменений: {}, не подошло строк: {}	Texts changed: {}, unchanged: {}, rows that did not fit: {}
+{} тексты	{} texts
+Файл не читается: {e}	The file cannot be read: {e}
+Стоп	Stop
+Пуск	Play
+Пустить движение	Play the animation
+ с	 s
+Время движения	Animation time
+без движения	no animation
+поиск среди {}	search {} animations
+Поиск движения	Find animation
+Движение	Animation
+NPC целиком	Whole NPC
+У этой записи нет модели	This record has no model
+Выберите запись, чтобы увидеть её модель	Select a record to see its model
+Модель	Model
+Показать модель целиком (двойной щелчок по картинке)	Show the whole model (double-click the picture)
+Перечитать модель и текстуры с диска	Read the model and textures from disk again
+Столкновения	Collision
+Каркас, по которому игра считает удары и опору: {}.\nЖёлтое может падать, синее закреплено.	The wireframe the game uses for hits and support: {}.\nYellow can fall, blue is fixed.
+Падение	Drop
+Уронить на пол. Считает библиотека Rapier по формам и массам из модели: похоже на игру, но не точно так же.	Drop it to the floor. Calculated by the Rapier library from the shapes and masses in the model: close to the game, but not exactly the same.
+Все тела этой модели неподвижны	All bodies of this model are fixed
+Просмотр модели	Model preview
+Загружаю модель…	Loading the model…
+{} · форм {} · треугольников {}	{} · shapes {} · triangles {}
+модель не видна	the model is not visible
+Файл прочитан, но в кадре только фон. Обычно это значит, что модель прозрачна, пока не запущено её движение (выберите его в списке, если он есть), или видна лишь с другой стороны: поверните её мышью.	The file was read, but there is only background in the frame. This usually means that the model is transparent until its animation is running (choose it in the list if there is one), or that it is only visible from the other side: rotate it with the mouse.
+замечаний: {}	notes: {}
+мышь: вращать · правая кнопка: двигать · колесо: ближе и дальше	mouse: rotate · right button: pan · wheel: zoom
+губы не созданы, файл не тронут	lip sync was not generated, the file was not touched
+{}: без губ — {e:#}	{}: no lip sync — {e:#}
+рядом с {}.fuz лежит .{e}: игра может взять его	there is a .{e} next to {}.fuz: the game may use it instead
+{}: записан .wav — {e:#}	{}: saved as .wav — {e:#}
+ в архиве	 in archive
+файла нет: {l}	no such file: {l}
+Список реплик не построился, подробности в crash.log	The line list was not built, details in crash.log
+Не записано: {e:#}	Not recorded: {e:#}
+Запись прервалась	The recording was interrupted
+работа прервалась, подробности в crash.log	the work was interrupted, details in crash.log
+озвучка: {n}	voice: {n}
+. Замечаний {}: {}	. Notes {}: {}
+Готово файлов: {ok}{}{more}	Files ready: {ok}{}{more}
+ из {n}	 of {n}
+Не получилось: {e:#}	Failed: {e:#}
+остановлено	stopped
+{stem}: голос не понятен, положите файл в папку с именем голоса	{stem}: unclear voice, put the file into a folder named after the voice type
+{stem}: такой реплики нет	{stem}: there is no such line
+озвучка из папки: {n}	voice from folder: {n}
+Найдено записей: {}{}	Recordings found: {}{}
+, пропущено {}: {o}	, skipped {}: {o}
+Собираю реплики…	Collecting the lines…
+Фраз игрока: {n}. Щелчок открывает запись, где фраза хранится.	Player lines: {n}. A click opens the record that holds the line.
+Тема	Topic
+Фраза игрока	Player line
+Текст, квест, тема, имя файла	Text, quest, topic, file name
+Поиск реплик	Find lines
+Мой плагин	My plugin
+Реплики, которые есть в активном плагине	Lines that are in the active plugin
+Реплики квеста, открытого в панели «Квест»	Lines of the quest that is open in the “Quest” panel
+Все	All
+Вся сборка	All plugins
+Фразы игрока	Player lines
+Без озвучки	Not voiced
+Без эмоции	No emotion
+Эмоция Neutral: отчёт CK «List Neutral Emotion Dialogue»	Neutral emotion: the CK report “List Neutral Emotion Dialogue”
+Любой NPC	Any NPC
+Что может сказать этот NPC	What this NPC can say
+Любой голос	Any voice
+Голос	Voice
+Ответов: {} · файлов нужно {} · есть {} · нет {}	Responses: {} · files needed {} · found {} · missing {}
+Файлов нужно столько, сколько голосов может произнести каждый ответ. Условия, которых без игры не проверить, считаются выполненными	As many files are needed as there are voices that can say each response. Conditions that cannot be checked without the game are treated as true
+голос не определён: {}	voice unknown: {}
+Условия не называют говорящего. Добавьте GetIsID, GetIsVoiceType или GetIsAliasRef	The conditions do not name the speaker. Add GetIsID, GetIsVoiceType or GetIsAliasRef
+Записи из папки…	Recordings from a folder…
+Файлы .wav с именами озвучки: каждый получит губы и станет .fuz. Голос — имя папки, где лежит файл	.wav files named like voice files: each gets lip sync and becomes a .fuz. The voice is the name of the folder the file is in
+Выгрузить…	Export…
+Показанные реплики таблицей, столбцы как у Export Dialogue в CK	The lines shown, as a table with the columns of Export Dialogue in the CK
+{k} из {n}	{k} of {n}
+Ответ	Response
+Эмоция	Emotion
+Голоса	Voices
+Озвучено	Voiced
+никто	nobody
+не определён	unknown
+{n} голосов	{n} voices
+{have} из {}	{have} of {}
+Озвучки у этого ответа нет	This response is not voiced
+Копировать имя	Copy name
+Язык губ	Lip sync language
+Языки LipGenerator. Русского нет: текст передаётся по звучанию английскими буквами	The languages of LipGenerator. There is no Russian: the text is passed phonetically in English letters
+рот ×	mouth ×
+Размах губ	Lip movement
+Обрезать тишину	Trim silence
+Микрофон Windows	Windows microphone
+Микрофон	Microphone
+Creation Kit не найден рядом с игрой: губ и .fuz не будет, запись сохранится как .wav	The Creation Kit was not found next to the game: there will be no lip sync or .fuz, recordings are saved as .wav
+Условия не называют говорящего, поэтому голос не определён. Подойдут GetIsID, GetIsVoiceType, GetIsAliasRef или говорящий в самой реплике.	The conditions do not name the speaker, so the voice is unknown. Use GetIsID, GetIsVoiceType, GetIsAliasRef or a speaker in the info itself.
+Звук берётся у общей реплики {}	The sound comes from the shared info {}
+Прослушать {name}	Listen to {name}
+■ Готово	■ Done
+{t:.1} с	{t:.1} s
+● Записать	● Record
+Записать с микрофона. Прежний файл останется в резервных копиях	Record from the microphone. The previous file stays in the backups
+Из файла…	From file…
+Готовая запись: .wav, .xwm или .fuz	A finished recording: .wav, .xwm or .fuz
+Губы	Lips
+Создать губы заново по звуку и тексту; сам звук не меняется	Generate the lip sync again from the sound and text; the sound itself does not change
+{:.1} / {:.1} с	{:.1} / {:.1} s
+Настройки озвучки не записались: {e}	Voice settings were not saved: {e}
+Озвучка не читается: {e:#}	The voice file cannot be read: {e:#}
+Файл озвучки не найден	Voice file not found
+Выгружено строк: {}, {}	Rows exported: {}, {}
+Сохранение…	Saving…
+Проверка…	Checking…
+Поиск…	Searching…
+Сохранение уже идёт	Saving is already in progress
+Изменений нет	No changes
+Плагин не менялся{}	The plugin has not changed{}
+Сохранение прервалось, прежний файл цел. Подробности в crash.log	Saving was interrupted, the previous file is intact. Details in crash.log
+Сохранено: {n}{}. Прежняя версия — {}	Saved: {n}{}. Previous version: {}
+Сохранено: {n}{}	Saved: {n}{}
+Проверка прервалась, подробности в crash.log	The check was interrupted, details in crash.log
+Проверка: замечаний {}	Check: issues {}
+{label}: операция прервалась, данные не изменены. Подробности в crash.log	{label}: the operation was interrupted, the data has not changed. Details in crash.log
+Копия на случай сбоя не записана: {e:#}	The crash recovery copy was not written: {e:#}
+Копия на случай сбоя не записана, подробности в crash.log	The crash recovery copy was not written, details in crash.log
+Восстановлены правки, сделанные {}{}. Они ещё не сохранены	Recovered the changes made {}{}. They are not saved yet
+, и скриптов: {n}	, and scripts: {n}
+открыт {}: записей {}, плагинов {}	opened {}: records {}, plugins {}
+{} {}: подзапись {}, {n} байт — нет в схеме, сохраняется как есть	{} {}: subrecord {}, {n} bytes — not in the schema, kept as is
+{}: ещё {} подзаписей не описаны схемой	{}: {} more subrecords are not described by the schema
+Погода {}:{:02}	Weather {}:{:02}
+час	hour
+Время суток	Time of day
+Небо	Sky
+Туман	Fog
+обычная для места: {usual}	usual for this place: {usual}
+Найти погоду	Find weather
+Поиск погоды	Find weather
+Время суток, погода, небо и туман	Time of day, weather, sky and fog
+Дважды щёлкните ячейку в панели «Ячейки», чтобы открыть её здесь	Double-click a cell in the “Cells” panel to open it here
+Падать нечему: у выбранных объектов нет подвижных тел	Nothing can fall: the selected objects have no moving bodies
+Сетка	Grid
+Двигать по сетке (Q)	Move on a grid (Q)
+Шаг сетки	Grid step
+Угол	Angle
+Поворачивать по шагу (Ctrl+Q)	Rotate in steps (Ctrl+Q)
+Шаг угла	Angle step
+сетка от: {}	grid from: {}
+щёлкните объект…	click an object…
+сетка мира	world grid
+Привязать сетку к объекту: нажмите и щёлкните по нему. Ещё раз или Shift+Q — снова сетка мира	Snap the grid to an object: press this and click the object. Press again, or Shift+Q, to return to the world grid
+Сдвиг	Move
+Поворот	Rotate
+Размер	Scale
+Ручка ({k})	Gizmo ({k})
+свои оси	local axes
+Оси самого объекта вместо осей мира (G)	The object's own axes instead of the world axes (G)
+Навмеш	Navmesh
+Правка навмеша (Ctrl+E)	Edit navmesh (Ctrl+E)
+Земля	Landscape
+Высоты, текстуры и цвет земли (H)	Land heights, textures and colors (H)
+Регионы	Regions
+Границы регионов этого мира	Region borders of this worldspace
+Объёмы	Volumes
+Триггеры, преграды, комнаты, порталы, окклюзия. Ставятся перед камерой	Triggers, blockers, rooms, portals, occlusion. Placed in front of the camera
+Любимые объекты со случайным разбросом: ставятся щелчком	Favorite objects with random variation, placed with a click
+Физика	Physics
+Выбранные предметы падают и сталкиваются с соседями (Run Havok Sim). Ещё раз — оставить как есть, Esc — вернуть на место. То, что вы не двигали, спит, пока его не заденут; Shift+щелчок будит всё	The selected objects fall and collide with their neighbors (Run Havok Sim). Press again to keep the result, Esc to put them back. What you have not moved sleeps until it is touched; Shift+click wakes everything
+Показать	Show
+Яркий свет	Bright light
+Радиусы света	Light radii
+Трава	Grass
+Дальняя земля	Distant terrain
+Декали на поверхностях	Decals on surfaces
+Цветокоррекция (Image Space)	Color correction (Image Space)
+Насыщенность, яркость, контраст и тон из записи IMGS ячейки или погоды	Saturation, brightness, contrast and tint from the IMGS record of the cell or weather
+Границы ячеек	Cell borders
+Каркас	Wireframe
+Изнанка стен	Back faces of walls
+Стены и потолки помещений сделаны односторонними: снаружи комната выглядит срезанной. С этой галочкой их видно с обеих сторон	Interior walls and ceilings are one-sided, so from outside a room looks cut open. With this box checked they are visible from both sides
+Движение огня и воды	Moving fire and water
+Все маркеры	All markers
+Показать скрытое ({n})	Show hidden ({n})
+моделей осталось: {}	models left: {}
+объектов: {n} · щелчок — выбрать · Shift+мышь — облёт · пробел+мышь — сдвиг камеры · колесо — ближе · F1 — все клавиши	objects: {n} · click to select · Shift+mouse to orbit · Space+mouse to pan · wheel to zoom · F1 for all keys
+Открыть свойства объекта	Open object properties
+и ещё {}	and {} more
+радиус 	radius 
+Радиус объёма	Volume radius
+ширина 	width 
+Ширина	Width
+высота 	height 
+глубина 	depth 
+Глубина	Depth
+слой по умолчанию	default layer
+слой {n}	layer {n}
+Слой столкновений	Collision layer
+Радиус света	Light radius
+Открываю ячейку…	Opening the cell…
+Щёлкните объект, к которому привязать сетку. Esc — отмена	Click the object to snap the grid to. Esc to cancel
+Щёлкните объект, на который нужна ссылка. Esc — отмена	Click the object to refer to. Esc to cancel
+двойной щелчок	double-click
+Опустить на поверхность	Drop to surface
+Уронить по физике	Drop with physics
+Копировать	Copy
+Вырезать	Cut
+Вставить	Paste
+Вставить на прежнее место	Paste in place
+Перенести сюда	Move here
+Видно, прозрачно, скрыто	Visible, transparent, hidden
+Показать всё скрытое	Show everything hidden
+Сделать временным	Make temporary
+Сделать постоянным	Make persistent
+Связать по порядку выбора (Linked Ref)	Link in selection order (Linked Ref)
+Связать с ключевым словом…	Link with a keyword…
+Включать вместе с последним выбранным	Enable together with the last selected
+Включать, когда последний выключен	Enable when the last one is disabled
+Активировать вместе с последним	Activate together with the last selected
+Соединить две двери	Connect two doors
+Связать портал с комнатами	Link portal to rooms
+Перейти на ту сторону двери	Go to the other side of the door
+Вошедший появляется здесь, под указателем	Whoever enters appears here, under the cursor
+Заменить на {}	Replace with {}
+Здесь нужен объект другого рода	An object of another kind is needed here
+Под выбранным ничего нет	There is nothing under the selection
+Скопировано: {}	Copied: {}
+Перенесено: {}	Moved: {}
+Вставлено: {}	Pasted: {}
+Создано копий: {}. Они стоят на месте оригиналов	Copies created: {}. They stand in the same place as the originals
+Эти предметы держит стойка, полка или флаг «Don't Havok Settle»: в игре они не падают	These items are held by a rack, a shelf or the “Don't Havok Settle” flag: they do not fall in the game
+Все выбранные предметы стоят так, как их поставили авторы: физика их не трогает. Shift+щелчок по «Физика» разбудит их	All selected items stand exactly as their authors placed them, so physics leaves them alone. Shift+click “Physics” wakes them
+Падают: {}. На месте: {held} держат стойки, {} спят, пока их не заденут	Falling: {}. In place: {held} held by racks, {} asleep until touched
+Объекты стали постоянными	The objects are now persistent
+Объекты стали временными	The objects are now temporary
+Включаются вместе с последним: {}	Enabled together with the last one: {}
+Активируются вместе с последним: {}	Activated together with the last one: {}
+Портал связан с комнатами	The portal is linked to its rooms
+Место появления изменено; вошедший смотрит туда же, куда камера	The arrival point has changed; whoever enters looks the same way as the camera
+Заменено: {}	Replaced: {}
+Сначала откройте ячейку в окне мира	Open a cell in the world window first
+Объём поставлен. Стрелки ручки «Размер» (2) меняют его стороны	Volume placed. The arrows of the “Scale” gizmo (2) change its sides
+Удалено: {}	Deleted: {}
+отключены и убраны под землю	disabled and moved underground
+помечены удалёнными	marked as deleted
+. Объекты других плагинов ({}) {how}	. Objects of other plugins ({}) were {how}
+{t}. На них ссылались записи: {near}	{t}. Records that referred to them: {near}
+Найти и заменить в ячейке	Find and replace in the cell
+Найти:	Find:
+базовый объект, имя, тип или FormID	base object, name, type or FormID
+Найти объект	Find object
+Заменить на:	Replace with:
+EditorID базового объекта	EditorID of the base object
+Предыдущий	Previous
+Следующий	Next
+Выбрать все	Select all
+Заменить все	Replace all
+Объект поставлен	Object placed
++ Часть	+ Part
+найти часть	find a part
+Поиск части	Find part
+Добавить то, чего в записи нет	Add what the record does not have yet
+{cur} (неизвестно)	{cur} (unknown)
+Добавить раздел	Add section
+Добавить поле	Add field
+{label} (не распознано, сохраняется как есть)	{label} (not recognized, kept as is)
+пусто	empty
+Добавить элемент	Add item
+Удалить весь список	Delete the whole list
+Исходник	Source
+Открыть в редакторе скриптов	Open in the script editor
++ Свойство	+ Property
+{} шт.	{} items
+алиас	alias
+бит {b}	bit {b}
+Считается автоматически	Counted automatically
+ИЛИ	OR
+Соединить со следующим условием через ИЛИ	Join with the next condition using OR
+глоб.	glob.
+Сравнивать с глобальной переменной	Compare with a global variable
+Параметры — алиасы квеста	The parameters are quest aliases
+наоборот	swap
+Поменять субъект и цель	Swap subject and target
+— не задано —	— not set —
+Выбрать запись	Choose a record
+Перейти к записи	Go to the record
+Прослушать звук	Play sound
+Прослушать	Play
+Очистить	Clear
+Прослушать файл	Play file
+меньше минуты назад	less than a minute ago
+{} мин назад	{} min ago
+{} ч назад	{} h ago
+{} дн. назад	{} days ago
+Загрузка плагинов…	Loading plugins…
+внутренняя ошибка загрузки, подробности в crash.log	internal loading error, details in crash.log
+внутренняя ошибка: {i}	internal error: {i}
+запуск ForgeKit 	starting ForgeKit 
+Внутренняя ошибка просмотра. Подробности в crash.log	Internal preview error. Details in crash.log
+Просмотр моделей работает только в Windows	Model preview works only on Windows
+в архиве нет shaders011.fxp	there is no shaders011.fxp in the archive
+шейдеры игры: {e:#}	game shaders: {e:#}
+Шейдеры игры не прочитаны: картинка упрощённая	The game's shaders could not be read: the picture is simplified
+видеокарта: {e:#}; рисую без неё	video card: {e:#}; rendering without it
+Просмотр недоступен: {e:#}	Preview is unavailable: {e:#}
+просмотр моделей: {}, файлов в архивах {}	model preview: {}, files in archives {}
+отдельный файл	loose file
+Модели нет ни в папке Data, ни в подключённых архивах: {path}	The model is neither in the Data folder nor in the loaded archives: {path}
+Замена текстур: в модели нет формы «{x}»	Texture swap: the model has no shape “{x}”
+Пол	Floor
+Текстура {x}	Texture {x}
+Упрощённая поверхность {x}	Simplified surface {x}
+модель не загружена	the model is not loaded
+Кадр не нарисован: {e:#}	Frame not drawn: {e:#}
+тел {}	bodies {}
+, сочленений {}	, joints {}
+, масса {:.1}	, mass {:.1}
+, неподвижно	, fixed
+{path}: файла нет	{path}: no such file
+{p}: файла нет	{p}: no such file
+{hk}: скелета Havok нет	{hk}: no Havok skeleton
+{path}: движения нет	{path}: no such animation
+{}: «{x}» не меняется с весом	{}: “{x}” does not change with weight
+{}: в модели нет формы «{}», есть «{}»	{}: the model has no shape “{}”, it has “{}”
+{}: в скелете нет костей {}	{}: the skeleton has no bones {}
+Голова по записи не собралась: {e:#}	The head could not be built from the record: {e:#}
+Файл FaceGen не совпадает с записью: показано лицо по записи. Обновить файл: «Запись → Лица NPC»	The FaceGen file does not match the record, so the face from the record is shown. To update the file: “Record → NPC faces”
+Нет файла FaceGen: лицо собрано по записи. Создать файл: «Запись → Лица NPC»	No FaceGen file: the face was built from the record. To create the file: “Record → NPC faces”
+Собранная голова не читается: {e:#}	The built head cannot be read: {e:#}
+Нет файла FaceGen: голова собрана из общих частей, без черт лица этого NPC	No FaceGen file: the head is built from common parts, without this NPC's features
+У NPC нет ни одной модели\n{}	The NPC has no models at all\n{}
+Декаль	Decal
+Небо: {m}	Sky: {m}
+Небо: {e:#}	Sky: {e:#}
+Трава {}: {e}	Grass {}: {e}
+Трава: {e:#}	Grass: {e:#}
+Дальняя земля {:?}: {e:#}	Distant terrain {:?}: {e:#}
+Декаль: {e:#}	Decal: {e:#}
+не запускается {}	{} does not start
+без пояснений	no explanation
+{} не создал файл: {last}	{} did not create a file: {last}
+{} записал пустой файл: {last}	{} wrote an empty file: {last}
+нет xwmaencode.exe: он ставится вместе с Creation Kit, папка Tools\\Audio	xwmaencode.exe not found: it is installed with the Creation Kit, folder Tools\\Audio
+xwmaencode записал не xWMA	xwmaencode wrote something other than xWMA
+нет xwmaencode.exe	xwmaencode.exe not found
+нет LipGenerator.exe: он ставится вместе с Creation Kit, папка Tools\\LipGen	LipGenerator.exe not found: it is installed with the Creation Kit, folder Tools\\LipGen
+не копируется {}	cannot copy {}
+у ответа нет текста, по которому строить губы	the response has no text to build the lip sync from
+LipGenerator записал незнакомый файл	LipGenerator wrote an unfamiliar file
+запись не шла	nothing was being recorded
+микрофон ничего не дал	the microphone gave nothing
+ошибка {code}	error {code}
+звук пуст	the sound is empty
+звук слишком длинный	the sound is too long
+звук не открывается	the sound does not open
+звук не готовится	the sound cannot be prepared
+звук не проигрывается	the sound does not play
+микрофон не найден	no microphone found
+микрофон не открывается	the microphone does not open
+запись не начинается	recording does not start
+запись не готовится	recording cannot be prepared
+запись прервалась	recording was interrupted
+запись не останавливается	recording does not stop
+в файле нет сжатого звука	there is no compressed sound in the file
+в Windows нет декодера Windows Media: в версиях N он ставится отдельно (Media Feature Pack)	Windows has no Windows Media decoder: in N editions it is installed separately (Media Feature Pack)
+декодер не принял звук	the decoder did not accept the sound
+декодер не принял вид результата	the decoder did not accept the output format
+декодер остановился	the decoder stopped
+декодер не принял кусок	the decoder did not accept a chunk
+декодер ничего не вернул	the decoder returned nothing
+запись работает только в Windows	recording works only on Windows
+звук xWMA разбирается только в Windows	xWMA sound can be decoded only on Windows
+плагин	plugin
+скриптов: {}	scripts: {}
+эту копию уже открыла другая программа	this copy is already open in another program
+файл {} изменился после сбоя: при сохранении программа спросит, чью версию оставить	the file {} changed after the crash: when saving, you will be asked which version to keep
+Не удалось прочитать папку: {e}	Could not read the folder: {e}
+Прошлый сеанс закончился сбоем. Остались несохранённые правки:	The last session ended with a crash. Unsaved changes remain:
+Восстановить	Recover
+Копия переместится в папку backups	The copy moves to the backups folder
+Не удалось убрать копию: {e}	Could not remove the copy: {e}
+{e}. Снимите отметку с этого плагина или установите недостающий файл.	{e}. Uncheck this plugin or install the missing file.
+Загрузить	Load
+Отмечено плагинов: {n}. Мастер-файлы добавятся сами.	Plugins checked: {n}. Masters are added automatically.
+редактор плагинов Skyrim Special Edition	a plugin editor for Skyrim Special Edition
+Папка Data:	Data folder:
+Обзор…	Browse…
+Папка Data игры	The game's Data folder
+Язык текстов:	Text language:
+Активный плагин — в него сохраняются все изменения	Active plugin — all changes are saved to it
+Новый:	New:
+лёгкий (ESL)	light (ESL)
+Не занимает место среди 254 обычных плагинов. До 2048 новых записей.	Does not take one of the 254 regular plugin slots. Up to 2048 new records.
+формат 1.71	format 1.71
+До 4096 записей в лёгком плагине. Нужна игра 1.6.1130 или новее (или мод Backported ESL Support).	Up to 4096 records in a light plugin. Needs game version 1.6.1130 or newer (or the Backported ESL Support mod).
+Выбран существующий: {a}	Existing plugin selected: {a}
+Или выберите существующий плагин кружком в столбце «Активный».	Or choose an existing plugin with the circle in the “Active” column.
+Фильтр плагинов	Filter plugins
+Как в игре	As in the game
+Отметки из plugins.txt	Check marks from plugins.txt
+Плагинов нет. Проверьте путь к папке Data.	No plugins. Check the path to the Data folder.
+Активный	Active
+Мастера	Masters
+Загружать {}	Load {}
+Править {}	Edit {}
+Внутренняя ошибка окна мира. Подробности в crash.log	Internal error in the world window. Details in crash.log
+Окно мира работает только в Windows	The world window works only on Windows
+{}: в модели нет формы «{x}»	{}: the model has no shape “{x}”
+Земля {}, {}: {x}	Land {}, {}: {x}
+Земля {}, {}: {e:#}	Land {}, {}: {e:#}
+Вода: {e}	Water: {e}
+ошибка чтения	read error
+{}: текстура {x}	{}: texture {x}
+повторная запись отличается от исходной	writing it back gives a different result
+  ОШИБКА {} {id:08X}: {e}	  ERROR {} {id:08X}: {e}
+{}: версия {:.2}, записей {}, {} мс{}	{}: version {:.2}, records {}, {} ms{}
+, локализован	, localized
+{k}×{n} (напр. {id:08X})	{k}×{n} (e.g. {id:08X})
+разобрано полностью	fully parsed
+не распознано: {}	not recognized: {}
+{name}: навмешей {}, с ошибками {}; {}	{name}: navmeshes {}, with errors {}; {}
+Проверка чтения плагинов, файлы не изменяются.\n\n  forgekit-cli verify "C:\\...\\Skyrim Special Edition\\Data"\n  forgekit-cli verify Мод.esp\n\nСамопроверка навмешей: битые номера, оборванные связи, щели, границы ячеек.\n\n  forgekit-cli navmesh "C:\\...\\Data" Мод.esp	Reads plugins and checks them; the files are not changed.\n\n  forgekit-cli verify "C:\\...\\Skyrim Special Edition\\Data"\n  forgekit-cli verify MyMod.esp\n\nNavmesh self-check: bad indices, broken links, gaps, cell borders.\n\n  forgekit-cli navmesh "C:\\...\\Data" MyMod.esp
+\nФайлов: {}, с ошибками: {bad}	\nFiles: {}, with errors: {bad}
+{}: из {} вариантов показан первый	{}: the first of {} variants is shown
+{}: шаблон пуст	{}: the template is empty
+Шаблоны ссылаются друг на друга по кругу	The templates refer to each other in a circle
+{}: нет модели для расы {}	{}: no model for race {}
+У NPC не указана раса	The NPC has no race
+{}: слот уже занят, предмет не надет (надет {})	{}: the slot is taken, the item is not worn (worn: {})
+не читается копия {}	cannot read backup {}
+не удалось сделать копию нынешнего файла, он не тронут	could not back up the current file, it was not touched
+не BSA: {}	not a BSA: {}
+неподдерживаемая версия BSA {version}	unsupported BSA version {version}
+архив без имён файлов	the archive has no file names
+обрезанный BSA	truncated BSA
+нет файла с таким номером	there is no file with this number
+файл вне архива	the file is outside the archive
+пустой файл	empty file
+повреждённое имя	corrupted name
+обрезанный сжатый файл	truncated compressed file
+размер распакованного файла не совпал	the size of the unpacked file does not match
+байт {}	bytes {}
+из архива, {i}	from the archive, {i}
+не читается {}	cannot read {}
+упаковывать нечего	nothing to pack
+путь «{p}» игра в архиве не найдёт: нужны латинские буквы и папка	the game will not find the path “{p}” in an archive: Latin letters and a folder are required
+файл {l} указан дважды	file {l} is listed twice
+в папке {} у двух файлов одинаковая свёртка имени, один из них — {n}. Переименуйте его	two files in folder {} have the same name hash, one of them is {n}. Rename it
+не удалось создать {}	could not create {}
+файл {d}\\{n} больше гигабайта	file {d}\\{n} is larger than a gigabyte
+архив вышел бы больше двух гигабайт, такой игра не прочитает. Разделите файлы на два плагина	the archive would be larger than two gigabytes, and the game cannot read that. Split the files between two plugins
+упаковка отменена	packing cancelled
+заголовок архива посчитан неверно	the archive header was calculated incorrectly
+проверка архива не прошла: файлов {} вместо {}	the archive check failed: files {} instead of {}
+проверка архива не прошла: {d}\\{n}	the archive check failed: {d}\\{n}
+не удалось записать {}	could not write {}
+значение {v} вне диапазона {lo}…{hi}	value {v} is outside the range {lo}…{hi}
+значение должно быть конечным числом	the value must be a finite number
+строка содержит нулевой символ	the string contains a null character
+строка слишком длинная	the string is too long
+неверное число байт	wrong number of bytes
+тип значения не подходит полю	the value type does not suit the field
+длина этого списка постоянна	the length of this list is fixed
+поле «{p}» отсутствует в этой записи	this record has no field “{p}”
+строки локализованного плагина здесь не редактируются	strings of a localized plugin cannot be edited here
+номер строки нельзя записать в плагин без файлов строк	a string number cannot be written to a plugin without string files
+поле «{path}» нельзя задать одним значением	the field “{path}” cannot be set with a single value
+сюда нельзя добавить элемент	an item cannot be added here
+не найден владелец «{path}»	the owner of “{path}” was not found
+это поле обязательно, удалить его нельзя	this field is required and cannot be deleted
+недопустимое имя скрипта «{name}»	invalid script name “{name}”
+скрипт {name} уже есть на этой записи	script {name} is already on this record
+сюда нельзя добавить скрипт	a script cannot be added here
+неизвестный тип свойства {t}	unknown property type {t}
+недопустимое имя свойства «{name}»	invalid property name “{name}”
+свойство можно добавить только скрипту	a property can only be added to a script
+свойство {name} уже задано	property {name} is already set
+слишком много элементов: {n}, предел {}	too many items: {n}, the limit is {}
+анимаций не может быть больше 255	there cannot be more than 255 animations
+арифметика доступна только для числовых полей	arithmetic is only available for numeric fields
+операция доступна только для текстовых полей	this operation is only available for text fields
+не задано, что заменять	nothing to replace was given
+«{t}» — не число	“{t}” is not a number
+неверное шестнадцатеричное число	invalid hexadecimal number
+нужно целое число	an integer is required
+нет варианта «{t}»	there is no option “{t}”
+это поле нельзя задать текстом	this field cannot be set with text
+не найден файл {n}	file {n} not found
+{by}: не найден мастер-файл {n}	{by}: master file {n} not found
+Диалоги	Dialogue
+Реплики сцен	Scene lines
+Темы диалогов	Dialogue topics
+Озвучка вне меню диалога	Voice files outside the dialogue menu
+Озвучка по квестам	Voice files by quest
+NPC и их голоса	NPCs and their voices
+Отношения NPC	NPC relationships
+Стадии квестов	Quest stages
+Цели квестов	Quest objectives
+Имена	Names
+Описания	Descriptions
+Книги	Books
+Сообщения	Messages
+Ранги фракций	Faction ranks
+Игровые настройки	Game settings
+Навыки и параметры	Skills and actor values
+Боеприпасы	Ammo
+Части тела	Body parts
+Внешние ячейки и команды перехода	Exterior cells and travel commands
+Объекты открытой ячейки	Objects of the open cell
+Все поля всех записей	All fields of all records
+{} байт	{} bytes
+(без квеста)	(no quest)
+блок алиасов повреждён	the alias block is corrupted
+слишком много алиасов	too many aliases
+этот фрагмент не подходит квесту	this fragment does not suit a quest
+этот фрагмент не подходит перку	this fragment does not suit a perk
+этот фрагмент не подходит записи	this fragment does not suit the record
+у записей этого типа нет фрагментов	records of this type have no fragments
+неизвестный тип записи	unknown record type
+блок скриптов повреждён	the script block is corrupted
+конец блока скриптов не распознан — фрагменты этой записи править нельзя	the end of the script block was not recognized, so the fragments of this record cannot be edited
+у записи нет блока скриптов	the record has no script block
+в скрипте нет пометок фрагмента {func}	the script has no markers of fragment {func}
+служебные пометки фрагментов внутри кода недопустимы	fragment markers are not allowed inside the code
+в скрипте нет раздела фрагментов	the script has no fragment section
+в скрипте нет счётчика фрагментов	the script has no fragment counter
+слишком крутой склон: запись земли его не вместит	the slope is too steep: a land record cannot hold it
+Земля: {what}	Land: {what}
+этот мир берёт землю у родителя: правьте её там	this worldspace takes its land from the parent: edit it there
+Земля: создать	Land: create
+земля здесь уже есть	there is land here already
+нет номера	no such number
+в ячейке четыре четверти	a cell has four quads
+Земля: спрятать четверть	Land: hide quad
+у ячейки нет места в мире	the cell has no place in the worldspace
+неверные размеры для построения навмеша	invalid sizes for navmesh generation
+здесь не на чем ходить: у моделей нет столкновений, а земли нет	there is nothing to walk on here: the models have no collision and there is no land
+координаты столкновений испорчены	the collision coordinates are corrupted
+навмеш построить не удалось: {e}	the navmesh could not be generated: {e}
+нашлись только места, до которых не дойти от дверей и NPC. Включите «Оставлять отдельные куски»	only places that cannot be reached from doors and NPCs were found. Turn on “Keep places that cannot be reached”
+получилось {} треугольников, а навмеш вмещает 32 766: возьмите клетку покрупнее	the result has {} triangles, and a navmesh can hold 32,766: use a larger voxel size
+места, где человек может пройти, здесь не нашлось	no place where a person can walk was found here
+ВНИМАНИЕ 	WARNING 
+ОШИБКА 	ERROR 
+навмеш обрывается	the navmesh is cut short
+в навмеше неверное число элементов: {n}	wrong number of items in the navmesh: {n}
+в навмеше неверный размер решётки: {divisor}	wrong grid size in the navmesh: {divisor}
+в навмеше лишние байты: {}	extra bytes in the navmesh: {}
+вместе навмеши слишком большие	the navmeshes are too large together
+в навмеше слишком много точек	too many vertices in the navmesh
+в навмеше не может быть больше 32 767 треугольников	a navmesh cannot have more than 32,767 triangles
+точки лежат на одной линии: треугольника не получится	the vertices are in one line: they do not make a triangle
+такой треугольник уже есть	this triangle already exists
+у этой стороны треугольник с этой же стороны уже есть	this edge already has a triangle on this side
+чтобы слить, нужно хотя бы две точки	at least two vertices are needed to merge
+между этими точками нет стороны	there is no edge between these vertices
+повернуть можно только сторону между двумя треугольниками	only an edge between two triangles can be flipped
+четырёхугольник вогнутый: вторая диагональ выходит за него	the quad is concave: the other diagonal goes outside it
+вытянуть можно только сторону на краю навмеша	only an edge on the border of the navmesh can be extended
+сторону можно вытянуть только наружу	an edge can only be extended outward
+битый номер	bad index
+оборванная связь	broken link
+щель	gap
+разрыв	tear
+граница ячейки	cell border
+форма	shape
+дверь	door
+части	pieces
+ №{a} и №{b}	 #{a} and #{b}
+, сторона {}–{}	, edge {}–{}
+[{}]{t} в {}{e}: {}	[{}]{t} in {}{e}: {}
+Навмеш {name}: {}	Navmesh {name}: {}
+Навмеш {name} {}	Navmesh {name} {}
+Навмеш {name}: и ещё {}	Navmesh {name}: and {} more
+у точки {i} испорчены координаты {v:?}	vertex {i} has corrupted coordinates {v:?}
+угол ссылается на точку {v}, а точек {nv}	a corner refers to vertex {v}, but there are {nv} vertices
+переход {to}, а переходов {}	portal {to}, but there are {} portals
+сосед {to}, а треугольников {nt}	neighbor {to}, but there are {nt} triangles
+сторона общая с соседом, а связи нет	the edge is shared with a neighbor, but there is no link
+сосед не касается этой стороны	the neighbor does not touch this edge
+сосед ведёт обратно не сюда, а к {}	the neighbor links back not here but to {}
+дверь у треугольника {}, а треугольников {nt}	a door at triangle {}, but there are {nt} triangles
+укрытие у треугольника {c}, а треугольников {nt}	cover at triangle {c}, but there are {nt} triangles
+решётка ссылается на треугольник {c}, а треугольников {nt}	the grid refers to triangle {c}, but there are {nt} triangles
+треугольник вырожден: у него почти нет площади	degenerate triangle: it has almost no area
+треугольник смотрит вниз	the triangle faces down
+у одной стороны больше двух треугольников	one edge has more than two triangles
+стороны лежат вместе на {long:.0}, но не соединены, перепад {high:.0}	the edges lie together for {long:.0} but are not connected, height difference {high:.0}
+щель {wide:.0} между двумя кусками навмеша, перепад {high:.0}	a gap of {wide:.0} between two pieces of the navmesh, height difference {high:.0}
+выходит за границу своей ячейки на {:.0}	goes {:.0} beyond the border of its cell
+у соседней ячейки здесь есть продолжение на {long:.0}, а перехода нет; зазор {wide:.0}, перепад {high:.0}	the neighboring cell continues here for {long:.0}, but there is no link; gap {wide:.0}, height difference {high:.0}
+пройти можно, а куски навмеша не соединены; между ними {:.0}	it is walkable, but the pieces of the navmesh are not connected; {:.0} between them
+пройти можно, а навмеша нет: пустое место {:.0}×{0:.0}	it is walkable, but there is no navmesh: an empty spot of {:.0}×{0:.0}
+навмеш не найден	navmesh not found
+в записи навмеша нет сетки	the navmesh record has no mesh
+Навмеш: {what}	Navmesh: {what}
+нужны две разные стороны	two different edges are needed
+Навмеш: связать стороны	Navmesh: link edges
+связать можно только стороны на краю навмеша	only edges on the border of a navmesh can be linked
+это стороны одного треугольника	these are edges of one triangle
+слить можно только навмеши одной ячейки	only navmeshes of one cell can be merged
+Навмеш: слить	Navmesh: merge
+у навмеша нет ячейки	the navmesh has no cell
+в навмеше нет ни одного треугольника	the navmesh has no triangles
+Навмеш: создать	Navmesh: create
+Навмеш: удалить	Navmesh: delete
+Навмеш: построить заново	Navmesh: regenerate
+у точки навмеша нет места	a navmesh vertex has no position
+Навмеш: связать границы и двери	Navmesh: finalize borders and doors
+карта навмеша не найдена	the navmesh map was not found
+сведения о навмеше не читаются	the navmesh info cannot be read
+навмеш не читается: {e:#}	the navmesh cannot be read: {e:#}
+переход никуда не ведёт	the link leads nowhere
+переход в навмеш {}, которого нет	a link to navmesh {}, which does not exist
+переход в треугольник {} соседнего навмеша, а их {}	a link to triangle {} of the neighboring navmesh, which has {}
+переход в другой навмеш, который на него не отвечает	a link to another navmesh that does not link back
+связан с дверью, которой нет или которая никуда не ведёт	connected to a door that does not exist or leads nowhere
+навмеш состоит из несвязанных частей	the navmesh consists of unconnected parts
+{}: это не навмеш	{}: this is not a navmesh
+начало пути не на навмеше	the start of the path is not on a navmesh
+конец пути не на навмеше	the end of the path is not on a navmesh
+имя скрипта «{}» не совпадает с именем файла «{stem}» — игра его не найдёт	the script name “{}” does not match the file name “{stem}”: the game will not find it
+неизвестный флаг «{n}»	unknown flag “{n}”
+неизвестный тип «{}»: нет ни {}.psc, ни {}.pex	unknown type “{}”: there is no {}.psc or {}.pex
+значение по умолчанию не подходит типу {t}	the default value does not suit type {t}
+не найден родительский скрипт «{p}» (нужен {p}.psc или {p}.pex)	the parent script “{p}” was not found ({p}.psc or {p}.pex is needed)
+не найден импортируемый скрипт «{n}»	the imported script “{n}” was not found
+переменная «{}» объявлена дважды	variable “{}” is declared twice
+переменная	variable
+имя «{}» уже занято	the name “{}” is already taken
+свойство «{}» уже есть у родительского скрипта	the parent script already has property “{}”
+у AutoReadOnly должно быть значение	AutoReadOnly needs a value
+у свойства нет ни Get, ни Set	the property has neither Get nor Set
+Get должна возвращать {t} и не иметь параметров	Get must return {t} and have no parameters
+Set должна принимать один параметр типа {t} и ничего не возвращать	Set must take one parameter of type {t} and return nothing
+состояние «{n}» объявлено несколько раз — блоки объединены	state “{n}” is declared several times, the blocks were merged
+auto может быть только у одного состояния	only one state can be auto
+функция «{}» объявлена дважды	function “{}” is declared twice
+«{}» не совпадает с исходным объявлением: {r}{}({})	“{}” does not match the original declaration: {r}{}({})
+функция «{}» есть только в состоянии {state}: объявите её и вне состояний	function “{}” only exists in state {state}: declare it outside the states too
+параметр «{}» повторяется	parameter “{}” is repeated
+параметр «{}» назван как переменная скрипта	parameter “{}” has the same name as a script variable
+параметр	parameter
+«{}» не во всех случаях возвращает значение	“{}” does not return a value in all cases
+{what} «{n}» совпадает со свойством скрипта {}: здесь и в Creation Kit это имя означает свойство. Выберите другое имя	{what} “{n}” has the same name as a property of script {}: both here and in the Creation Kit this name means the property. Choose another name
+переменная «{n}» используется выше своего объявления: там она ещё пуста	variable “{n}” is used above its declaration: it is still empty there
+переменная «{n}» уже объявлена	variable “{n}” is already declared
+имя «{n}» уже занято переменной или свойством скрипта	the name “{n}” is already taken by a script variable or property
+нужно вернуть значение типа {}	a value of type {} must be returned
+функция ничего не возвращает: уберите значение или укажите тип перед Function	the function returns nothing: remove the value or put a type before Function
+условие ничего не возвращает	the condition returns nothing
+[] применимо только к массиву, а здесь {}	[] only applies to an array, and this is {}
+свойство «{}» только для чтения	property “{}” is read-only
+слева от «=» должна быть переменная, свойство или элемент массива	there must be a variable, a property or an array element to the left of “=”
+функция ничего не возвращает: здесь всегда будет пустое значение	the function returns nothing: the value here will always be empty
+. Если это верно по смыслу, напишите «as {t}»	. If this is what you mean, write “as {t}”
+здесь нужен тип {t}, а получен {}{hint}	type {t} is needed here, but got {}{hint}
+операция «{o}» не определена для {x} и {y}	operation “{o}” is not defined for {x} and {y}
+остаток «%» считается только для Int	the remainder “%” only works for Int
+нельзя сравнить {x} и {y}	{x} and {y} cannot be compared
+операция «{o}» не определена для {t}	operation “{o}” is not defined for {t}
+функция ничего не возвращает	the function returns nothing
+минус не определён для {t}	minus is not defined for {t}
+{} нельзя привести к {to}	{} cannot be cast to {to}
+размер массива {size}: допустимо от 1 до 128	array size {size}: from 1 to 128 is allowed
+в глобальной функции нет {n}	there is no {n} in a global function
+«{n}» принадлежит скрипту и недоступно в глобальной функции	“{n}” belongs to the script and is not available in a global function
+неизвестное имя «{n}»	unknown name “{n}”
+ожидалась переменная или свойство	a variable or property was expected
+у значения типа {} нет свойств	a value of type {} has no properties
+у {t} нет свойства «{n}»	{t} has no property “{n}”
+свойство «{}» только для записи	property “{}” is write-only
+«{n}» — обычная функция, из глобальной её вызвать нельзя	“{n}” is a regular function and cannot be called from a global one
+неизвестная функция «{n}»	unknown function “{n}”
+у родительского скрипта нет функции «{n}»	the parent script has no function “{n}”
+«{n}» — не глобальная функция: нужен объект типа {t}	“{n}” is not a global function: an object of type {t} is needed
+в скрипте {t} нет функции «{n}»	script {t} has no function “{n}”
+«{n}» — глобальная функция, вызывайте её через имя скрипта	“{n}” is a global function, call it through the script name
+у {t} нет функции «{n}»	{t} has no function “{n}”
+у значения типа {t} нет функций	a value of type {t} has no functions
+у «{}» нет параметра «{n}»	“{}” has no parameter “{n}”
+у «{}» параметров только {}	“{}” only has {} parameters
+параметр «{}» задан дважды	parameter “{}” is given twice
+не задан параметр «{pn}» функции «{}»	parameter “{pn}” of function “{}” is not given
+укажите параметр «{pn}» функции «{}»: исходника этого скрипта нет, и значение по умолчанию неизвестно	give parameter “{pn}” of function “{}”: the source of that script is missing and the default value is unknown
+у массива нет функции «{l}»: есть Find, RFind и Length	an array has no function “{l}”: it has Find, RFind and Length
+самопроверка .pex не прошла	.pex self-check failed
+скрипт	script
+комментарий «;/» не закрыт	the “;/” comment is not closed
+описание «{» не закрыто	the “{” documentation string is not closed
+после «\\» должен быть конец строки	“\\” must be followed by the end of the line
+неизвестная последовательность «\\{x}» в строке	unknown sequence “\\{x}” in a string
+строка не закрыта кавычкой	the string has no closing quote
+неверное шестнадцатеричное число 0x{t}	invalid hexadecimal number 0x{t}
+число {t} не помещается в Int: будет взято {}	the number {t} does not fit into Int: {} will be used
+недопустимый символ «{ch}»	invalid character “{ch}”
+строка	string
+описание {}	documentation {}
+конец строки	end of line
+конец файла	end of file
+ожидалось «{o}», а здесь {s}	expected “{o}”, found {s}
+ожидалось {what}, а здесь {s}	expected {what}, found {s}
+лишнее в конце строки: {s}	extra text at the end of the line: {s}
+ожидался тип, а здесь {s}	expected a type, found {s}
+здесь допустимо только готовое значение (число, строка, true/false, none), а не {s}	only a ready value (number, string, true/false, none) is allowed here, not {s}
+скрипт должен начинаться со ScriptName, а здесь {s}	a script must begin with ScriptName, found {s}
+имя скрипта	script name
+имя родительского скрипта	parent script name
+имя состояния	state name
+состояние {name} не закрыто: нет EndState	state {name} is not closed: EndState is missing
+имя переменной	variable name
+имя свойства	property name
+свойство {}: ожидались Function Get/Set или EndProperty, а здесь {s} (может быть, забыто Auto?)	property {}: expected Function Get/Set or EndProperty, found {s} (did you forget Auto?)
+ожидались Function или Event, а здесь {s}	expected Function or Event, found {s}
+имя функции	function name
+имя параметра	parameter name
+{what}: ожидалось {}, а здесь {s}	{what}: expected {}, found {s}
+имя функции или свойства	function or property name
+после new нужен тип элементов	new must be followed by the element type
+размер массива должен быть числом от 1 до 128	the array size must be a number from 1 to 128
+здесь нужно выражение, а не «{s}»	an expression is needed here, not “{s}”
+здесь нужно выражение, а не {s}	an expression is needed here, not {s}
+нет команды {n}	there is no opcode {n}
+файл скрипта обрезан	the script file is truncated
+номер строки вне таблицы	string index outside the table
+неизвестный тип значения {t}	unknown value type {t}
+неизвестная команда {op:#X}	unknown opcode {op:#X}
+нет числа аргументов вызова	the call has no argument count
+это не скрипт Skyrim	this is not a Skyrim script
+в файле должен быть ровно один скрипт	the file must contain exactly one script
+скрипт слишком велик для формата .pex	the script is too large for the .pex format
+слишком много разных строк в скрипте	too many different strings in the script
+слишком длинная строка в скрипте	a string in the script is too long
+Триггер…	Trigger…
+Область звука…	Sound region…
+Невидимая преграда	Invisible blocker
+Невидимая стенка	Invisible wall
+Вырез в навмеше (NavCut)	Navmesh cut (NavCut)
+Комната (Room Bound)	Room (Room Bound)
+Портал между комнатами	Portal between rooms
+Плоскость окклюзии	Occlusion plane
+Ящик окклюзии	Occlusion box
+место объекта должно быть числом	the object position must be a number
+объект слишком далеко от начала координат	the object is too far from the origin
+{} — не ячейка	{} is not a cell
+масштаб может быть от 0,01 до 10	the scale can be from 0.01 to 10
+{}: в записи нет места	{}: the record has no position
+Поставить {}	Place {}
+для этого объёма нужен другой базовый объект	this volume needs another base object
+Поставить: {}	Place: {}
+запись не найдена	record not found
+{}: такие записи в мире не размещаются	{}: records of this type are not placed in the world
+Новое место	New position
+размер должен быть положительным	the size must be positive
+у этого объекта нет объёма	this object has no volume
+это не размещённый объект	this is not a placed object
+Создать мир {edid}	Create worldspace {edid}
+радиус должен быть числом	the radius must be a number
+для связи нужны хотя бы два объекта	at least two objects are needed to link
+Связать ({})	Link ({})
+объект не может включаться вместе с самим собой	an object cannot be enabled together with itself
+Включать вместе с другим	Enable together with another
+объект не может активировать сам себя	an object cannot activate itself
+Активировать вместе с другим	Activate together with another
+это не портал	this is not a portal
+портал должен стоять между двумя комнатами: с одной из сторон комнаты нет	a portal must stand between two rooms: there is no room on one of the sides
+по обе стороны портала одна и та же комната	the same room is on both sides of the portal
+эта дверь никуда не ведёт	this door leads nowhere
+парная дверь ведёт в другое место	the paired door leads somewhere else
+Место появления	Arrival point
+Переставить	Reposition
+у объекта нет ячейки	the object has no cell
+Перенести	Move
+удалять так можно только размещённые объекты	only placed objects can be deleted this way
+Вставить ({})	Paste ({})
+после копирования сменились номера записей: скопируйте объекты заново	record numbers have changed since copying: copy the objects again
+{}: это не размещённый объект	{}: this is not a placed object
+дверь не может вести сама в себя	a door cannot lead to itself
+соединить можно только две двери	only two doors can be connected
+Соединить двери: {} и {}	Connect doors: {} and {}
+{}: заменить объект можно только на объект того же рода	{}: an object can only be replaced with one of the same kind
+Заменить на {} ({})	Replace with {} ({})
+Создать ячейку {edid}	Create cell {edid}
+копировать можно только внутреннюю ячейку	only an interior cell can be copied
+Копия ячейки {}	Copy of cell {}
+не удалось открыть {}	could not open {}
+сжатая запись слишком короткая	the compressed record is too short
+неправдоподобный размер сжатой записи: {n}	implausible size of a compressed record: {n}
+ошибка zlib	zlib error
+размер распакованной записи не совпал: {} вместо {n}	the size of the unpacked record does not match: {} instead of {n}
+обрезанный заголовок подзаписи	truncated subrecord header
+повреждённая подзапись XXXX	corrupted XXXX subrecord
+подзапись {} выходит за границу записи	subrecord {} goes beyond the end of the record
+XXXX без последующей подзаписи	XXXX without a following subrecord
+это не плагин Skyrim (нет заголовка TES4)	this is not a Skyrim plugin (no TES4 header)
+обрезанный заголовок плагина	truncated plugin header
+нет HEDR	no HEDR
+HEDR неверного размера	HEDR has the wrong size
+версия плагина {version} — это не Skyrim (ожидается 0.94, 1.70 или 1.71)	plugin version {version} is not Skyrim (0.94, 1.70 or 1.71 is expected)
+обрезанные данные по смещению {o:#X}	data truncated at offset {o:#X}
+группа выходит за границы по смещению {o:#X}	a group goes out of bounds at offset {o:#X}
+запись выходит за границы по смещению {o:#X}	a record goes out of bounds at offset {o:#X}
+у пакета нет счётчиков	the package has no counters
+у пакета нет конца входных данных	the package has no end of input data
+входные данные пакета не распознаны	the package input data was not recognized
+у пакета значений {}, а номеров {}	the package has {} values but {} indices
+дерево процедур не распознано	the procedure tree was not recognized
+дерево процедур слишком глубокое	the procedure tree is too deep
+в дереве процедур меньше шагов, чем обещают ветви	the procedure tree has fewer steps than its branches promise
+такого шага нет	there is no such step
+{}: это не пакет	{}: this is not a package
+новая ветвь	new branch
+новая процедура	new procedure
+убрать шаг	remove step
+переставить шаг	move step
+обернуть шаг	wrap step
+шаг процедур	procedure step
+внутрь процедуры ничего не вложить: выберите ветвь	nothing can be put inside a procedure: choose a branch
+неизвестный вид ветви «{kind}»	unknown branch type “{kind}”
+образца процедуры «{name}» в открытых плагинах нет	there is no sample of procedure “{name}” in the open plugins
+у пакета слишком много входных значений	the package has too many input values
+шаг нельзя вложить в самого себя	a step cannot be put inside itself
+у процедуры нет вида ветви	a procedure has no branch type
+это не ветвь	this is not a branch
+завершить пакет может только процедура	only a procedure can complete a package
+такого входного значения нет	there is no such input value
+у процедуры нет такого места	the procedure has no such slot
+{}: это не перк	{}: this is not a perk
+{}: новое действие при активации	{}: new activation choice
+Урон	Damage
+Скорость	Speed
+Досяг.	Reach
+Крит	Crit
+Вес	Weight
+Цена	Value
+Защита	Armor
+Класс	Class
+Зачарование	Enchantment
+Стоимость	Cost
+Применение	Casting
+Доставка	Delivery
+Перк	Perk
+Заряд	Charge
+Архетип	Archetype
+Школа	School
+Параметр	Actor value
+Рангов	Ranks
+Раса	Race
+Уровень	Level
+Флаги	Flags
+Одежда	Outfit
+Результат	Result
+Кол-во	Count
+Верстак	Workbench
+Пусто %	Empty %
+Гравитация	Gravity
+Дальность	Range
+Создать тему {edid}	Create topic {edid}
+Создать ветку {edid}	Create branch {edid}
+Создать сцену {edid}	Create scene {edid}
+Создать пакет {edid}	Create package {edid}
+{}: новое действие	{}: new action
+{}: удалить фазу {}	{}: delete phase {}
+такой фазы нет	there is no such phase
+в сцене должна остаться хотя бы одна фаза	a scene must keep at least one phase
+реплика не из этой темы	the info is not from this topic
+{}: порядок реплик	{}: info order
+порядок задать не удалось: часть реплик принадлежит разным плагинам	the order could not be set: some of the infos belong to different plugins
+{}: фрагмент скрипта	{}: script fragment
+включить можно только фрагмент без флага	only a fragment without a flag can be enabled
+это место уже занято другим фрагментом	this place is already taken by another fragment
+такого фрагмента нет	there is no such fragment
+{}: включить фрагмент {}	{}: enable fragment {}
+у квеста нет алиаса с номером {alias}	the quest has no alias with number {alias}
+{}: скрипты алиаса	{}: alias scripts
+нет блока скриптов	there is no script block
+скрипт не добавлен	the script has not been added
+шаблоном может быть только пакет	only a package can be a template
+{} — не шаблон пакета	{} is not a package template
+пакет не может быть шаблоном самому себе	a package cannot be its own template
+{}: шаблон пакета	{}: package template
+создать можно ветку или узел квестов	a branch or a quest node can be created
+узел добавляется в событие или ветку	a node is added to an event or a branch
+Создать узел {edid}	Create node {edid}
+у шаблона нет счётчиков	the template has no counters
+у шаблона нет конца входных данных	the template has no end of input data
+входные данные шаблона не распознаны	the template input data was not recognized
+у шаблона значений {}, а номеров {}	the template has {} values but {} indices
+условие {}	condition {}
+условие {}: проверяется этот алиас	condition {}: runs on this alias
+свойство {} скрипта {script}	property {} of script {script}
+актёр сцены	scene actor
+действие сцены {}	scene action {}
+{what}: смотрит на него	{what}: looks at it
+цель квеста	quest target
+место в пакете	location in a package
+цель в пакете	target in a package
+алиас {name} передаёт сюда	alias {name} passes its reference here
+алиас {name} заполняется через него	alias {name} is filled through it
+{}: это не раса	{}: this is not a race
+Создать расу {edid}	Create race {edid}
+файл восстановления обрезан	the recovery file is truncated
+это не файл восстановления	this is not a recovery file
+файл восстановления повреждён	the recovery file is corrupted
+неверное время	invalid time
+в папке {} слишком много файлов восстановления	there are too many recovery files in folder {}
+встроенная схема повреждена	the built-in schema is corrupted
+строка {}: {m}, встречено «{}»	line {}: {m}, found “{}”
+ожидалось «{s}»	expected “{s}”
+ожидалась строка	expected a string
+ожидалась сигнатура	expected a signature
+ожидался целый тип	expected an integer type
+ожидалось число	expected a number
+нет такого перечисления	there is no such enumeration
+vunion требует двух вариантов	vunion needs two options
+неизвестный выбор union	unknown union choice
+нет такой примеси	there is no such mixin
+неизвестный тип параметра условия {n}	unknown condition parameter type {n}
+ожидалось enum/flags/mixin/record	expected enum/flags/mixin/record
+перечисление параметров	parameter enumeration
+{}: заполнить свойства ({})	{}: fill properties ({})
+скрипт не найден	script not found
+прикреплён	attached
+на алиасе	on an alias
+фрагменты	fragments
+Переименовать скрипт {old} → {new}	Rename script {old} → {new}
+{}: имя скрипта стоит не там, где ожидалось	{}: the script name is not where it was expected
+нет исходника .psc	no .psc source
+реплики создаются внутри темы диалога	infos are created inside a dialogue topic
+новый мир создаётся в панели «Ячейки»	a new worldspace is created in the “Cells” panel
+объекты размещаются в окне мира: перетащите туда запись	objects are placed in the world window: drag the record there
+остаток прежних игр: Skyrim записи этого типа не использует	a leftover from earlier games: Skyrim does not use records of this type
+этот тип доступен только для просмотра	this type is view only
+файл больше 4 ГБ	the file is larger than 4 GB
+имя должно заканчиваться на .esp, .esl или .esm	the name must end with .esp, .esl or .esm
+неверное имя файла	invalid file name
+недопустимые символы в имени файла	invalid characters in the file name
+имя плагина лучше давать латиницей: игра и другие программы не всегда читают кириллицу	use Latin letters in plugin names: the game and other programs cannot always read other alphabets
+это имя официального файла	this is the name of an official file
+{n} — официальный файл, менять его нельзя. Создайте новый плагин: правки лягут поверх.	{n} is an official file and cannot be edited. Create a new plugin: your changes will be applied on top.
+активный плагин {n} не выбран для загрузки	the active plugin {n} is not selected for loading
+файл {name} уже существует — выберите его активным	file {name} already exists: select it as the active plugin
+слишком много плагинов	too many plugins
+{}: не найден мастер-файл {m}	{}: master file {m} not found
+{}: мастер {m} должен загружаться раньше него	{}: master {m} must load before it
+{}: не найдены таблицы строк ({lang}), названия будут пустыми	{}: string tables not found ({lang}), names will be empty
+обычных плагинов {full}, игра поддерживает не более 254	{full} regular plugins, the game supports no more than 254
+{aname} хранит тексты в файлах строк, но они не найдены (Strings\\…_{lang}.strings). Без них правка испортила бы названия	{aname} keeps its text in string files, but they were not found (Strings\\…_{lang}.strings). Editing without them would corrupt the names
+запись с нулевым FormID	a record with a null FormID
+FormID {:08X} встречается дважды — файл повреждён, исправьте его в xEdit	FormID {:08X} appears twice: the file is corrupted, fix it in xEdit
+⚠ не найдено [{}]	⚠ not found [{}]
+ ИЛИ	 OR
+<строка {id:X} не найдена>	<string {id:X} not found>
+данные изменились, пока выполнялась правка; повторите её	the data changed while the edit was running; try again
+{} загружается после {} и не может быть его мастером	{} loads after {} and cannot be its master
+слишком много мастер-файлов	too many master files
+нельзя добавить мастер-файл: в записи {} подзапись {} содержит ссылки, которые ForgeKit не умеет перенумеровать. Добавьте мастер в xEdit и откройте плагин снова	cannot add a master file: in record {} subrecord {} contains references that ForgeKit cannot renumber. Add the master in xEdit and open the plugin again
+записи типа {} пока доступны только для просмотра	records of type {} are view only for now
+{}: подзапись {} содержит ссылки, которые нельзя безопасно перенести	{}: subrecord {} contains references that cannot be moved safely
+{}: запись с нераспознанными данными нельзя перенести между плагинами с файлами строк	{}: a record with unrecognized data cannot be moved between plugins with string files
+{}: нет текста строки {id:X} — не найдены файлы строк {}	{}: the text of string {id:X} is missing, string files of {} were not found
+записи типа {} правятся только в окне мира	records of type {} are only edited in the world window
+{}: добавить {p}	{}: add {p}
+{}: удалить {p}	{}: delete {p}
+{}: скрипт {n}	{}: script {n}
+{}: свойство {n}	{}: property {n}
+{}: правка	{}: edit
+Перенос в активный плагин ({})	Copy into the active plugin ({})
+{}: флаг записи	{}: record flag
+постоянная ячейка у мира одна, назначить её нельзя	a worldspace has only one persistent cell, and it cannot be assigned
+Массовая правка {path} ({})	Batch edit {path} ({})
+правка отменена, ошибок: {}. Первая — {}: {e}	the edit was cancelled, errors: {}. The first: {}: {e}
+нет текста строки	the string has no text
+элемент не добавлен	the item was not added
+в этом списке нет ссылок	there are no references in this list
+запись «{t}» не найдена	record “{t}” not found
+в лёгком плагине (ESL) закончились FormID	the light plugin (ESL) has run out of FormIDs
+закончились FormID	no FormIDs left
+{} использует {} как мастер: после смены номеров его ссылки станут битыми. Загрузите плагин без него или меняйте номера в xEdit	{} uses {} as a master: after renumbering its references will break. Load the plugin without it, or change the numbers in xEdit
+{}: номер можно менять только у собственных записей активного плагина	{}: only records that belong to the active plugin can be renumbered
+номер {id:X} вне допустимого диапазона {low:X}…{max:X}	ID {id:X} is outside the allowed range {low:X}…{max:X}
+номер {id:06X} занят или освободился в этом сеансе — сохраните и откройте плагин заново либо выберите другой	ID {id:06X} is taken or was freed during this session: save and reopen the plugin, or choose another
+номер {id:06X} указан дважды	ID {id:06X} is given twice
+{}: новый FormID	{}: new FormID
+Смена FormID ({})	Change FormIDs ({})
+{}: подзапись {} содержит ссылку, которую нельзя безопасно изменить	{}: subrecord {} contains a reference that cannot be changed safely
+в плагине {} новых записей, а в лёгкий помещается {room}	the plugin has {} new records, and a light plugin holds {room}
+не хватает свободных номеров: сохраните плагин, откройте заново и повторите	not enough free IDs: save the plugin, reopen it and try again
+нужен EditorID	an EditorID is required
+EditorID: только латиница, цифры и «_»	EditorID: only Latin letters, digits and “_”
+EditorID «{edid}» уже занят	EditorID “{edid}” is already taken
+Создать {edid}	Create {edid}
+реплику можно создать только в теме диалога	an info can only be created in a dialogue topic
+{}: новая реплика	{}: new info
+тип не поддерживается	this type is not supported
+Дублировать ({})	Duplicate ({})
+{}: ячейки и объекты мира копируются в окне мира	{}: cells and world objects are copied in the world window
+не удалось подобрать EditorID	could not find a free EditorID
+Удалить из плагина ({})	Delete from the plugin ({})
+нельзя сделать плагин лёгким (ESL): у {bad} записей FormID больше FFF. Сначала выполните «Файл → Сжать FormID для ESL»	the plugin cannot be made light (ESL): {bad} records have a FormID above FFF. Use “File → Compact FormIDs for ESL” first
+не читается: {e:#}	cannot be read: {e:#}
+фрагмент скрипта {f} записан без флага: игра его не выполнит. Включите его в форме реплики	script fragment {f} is stored without its flag: the game will not run it. Enable it in the info form
+{path}: ссылка на несуществующую запись {}	{path}: reference to a record that does not exist: {}
+{path}: неподходящий тип {} ({})	{path}: wrong type {} ({})
+{path}: ссылка на объект, помеченный удалённым: {}	{path}: reference to an object marked as deleted: {}
+{path}: {} не постоянный, и вдали от него ссылка не сработает	{path}: {} is not persistent, and far away from it the reference will not work
+есть данные, не описанные схемой; они сохранятся как есть	there is data the schema does not describe; it will be kept as is
+запись помечена удалённой — это может вызвать вылеты у других модов	the record is marked as deleted, which can crash other mods
+EditorID «{}» совпадает с {}	EditorID “{}” is the same as {}
+FormID вне диапазона ESL (больше FFF)	the FormID is outside the ESL range (above FFF)
+FormID меньше 800 требует версии плагина 1.71	a FormID below 800 needs plugin version 1.71
+не найдена запись-владелец {}	the owner record {} was not found
+{}: у внешней ячейки нет координат	{}: the exterior cell has no coordinates
+метка группы ссылается на отсутствующий мастер	a group label refers to a missing master
+самопроверка: список мастеров не совпал	self-check: the master list does not match
+самопроверка: нулевой FormID	self-check: null FormID
+самопроверка: лишняя запись	self-check: extra record
+самопроверка: запись {} повреждена	self-check: record {} is corrupted
+самопроверка: записано {n} записей из {}	self-check: {n} of {} records were written
+сохранение остановлено: {}: {}	saving stopped: {}: {}
+CHANGED: файл {} изменён другой программой после открытия	CHANGED: file {} was changed by another program after it was opened
+из файла Seq убраны квесты без Start Game Enabled ({}): {}	quests without Start Game Enabled were removed from the Seq file ({}): {}
+не удалось создать папку копий {}	could not create the backup folder {}
+не удалось сделать резервную копию, файлы не тронуты	could not make a backup, the files were not touched
+сохранение не выполнено, прежние файлы возвращены	saving failed, the previous files were restored
+у области должно быть хотя бы три точки	an area must have at least three points
+{}: это не регион	{}: this is not a region
+{}: границы	{}: borders
+Создать регион {edid}	Create region {edid}
+Статика	Statics
+Движущаяся статика	Movable statics
+Деревья и растения	Trees and plants
+Мебель	Furniture
+Контейнеры	Containers
+Двери	Doors
+Активаторы	Activators
+Свет	Lights
+Декали	Decals
+Маркеры	Markers
+Маркеры простоя	Idle markers
+Триггеры и области	Triggers and areas
+Комнаты	Rooms
+Порталы	Portals
+Окклюзия	Occlusion
+Опасные зоны	Hazards
+в списке не число	not a number in the list
+{}: объекты региона	{}: region objects
+у региона нет мира или списка объектов	the region has no worldspace or object list
+чужие объекты не убираются	objects of other plugins are not removed
+{}: расставить объекты ({})	{}: place objects ({})
+файл строк слишком короткий	the string file is too short
+повреждённый каталог строк	the string directory is corrupted
+строка {id:X} вне файла	string {id:X} is outside the file
+Тексты ({})	Texts ({})
+файл пуст	the file is empty
+в первой строке нет столбца {n}: это таблица из «Тексты → Выгрузить»?	the first row has no {n} column: is this a table from “Text → Export”?
+строка {}: {t}	row {}: {t}
+нет плагина {}	there is no plugin {}
+неверный номер {}	invalid ID {}
+нет текста {} у {}	there is no text {} in {}
+текст {} уже изменён после выгрузки	the text {} was changed after the export
+в таблице нет строк	the table has no rows
+{} · {} байт	{} · {} bytes
+Форма	Form
+Алиас	Alias
+Скрипт	Script
+Функция	Function
+Файл фрагментов	Fragment file
+Стадия {}, запись {log}	Stage {}, entry {log}
+Алиас {alias}	Alias {alias}
+Фрагмент {}	Fragment {}
+Фрагмент без флага	Fragment without a flag
+Фаза {i}: {}	Phase {i}: {}
+начало	begin
+завершение	end
+обрезанный DDS	truncated DDS
+это не DDS	this is not a DDS
+размер {width}×{height}	size {width}×{height}
+объёмные текстуры не поддерживаются	volume textures are not supported
+формат DXGI {f} не поддерживается	DXGI format {f} is not supported
+формат {:?} не поддерживается	format {:?} is not supported
+точек по {bits} бит не бывает	pixels of {bits} bits do not exist
+в файле нет данных картинки	the file has no picture data
+картинку {f:?} процессор не распаковывает	the processor cannot unpack a {f:?} picture
+у формы нет вершин	the shape has no vertices
+вершины формы записаны не так, как ожидалось	the shape's vertices are not stored as expected
+блок обрезан	the block is truncated
+вершины лица записаны не так, как ожидалось	the face vertices are not stored as expected
+набор текстур обрезан	the texture set is truncated
+{}: модель {} в формате 2011 года, часть пропущена. Пересохраните её для Special Edition	{}: model {} is in the 2011 format, the part was skipped. Convert it for Special Edition
+{}: в модели {} нет формы лица, часть пропущена	{}: model {} has no face shape, the part was skipped
+{}: в модели {} несколько форм, взята первая	{}: model {} has several shapes, the first one was used
+у NPC нет ни одной подходящей части головы	the NPC has no suitable head parts
+кость вне модели	a bone is outside the model
+кость без имени	a bone has no name
+{}: файл морфов {} сделан для другой модели и не применён	{}: morph file {} was made for another model and was not applied
+{}: шейдер {k} у части головы не поддерживается	{}: shader {k} of the head part is not supported
+нет маски окраски {}	there is no tint mask {}
+{}: нет модели {}	{}: there is no model {}
+{}: нет файла морфов {}	{}: there is no morph file {}
+данные обрываются	the data is cut short
+отрицательное число там, где должно быть количество	a negative number where a count should be
+массив без данных	an array without data
+слишком большой массив	the array is too large
+слишком много дорожек	too many tracks
+нет кадров	there are no frames
+число блоков не совпало	the number of blocks does not match
+блок за пределами данных	a block is outside the data
+блок {k}	block {k}
+кадры не делятся на дорожки	the frames do not divide into tracks
+сжатие {kind} не поддерживается	compression {kind} is not supported
+степень кривой {degree} при {n} отрезках	curve degree {degree} with {n} segments
+узлы кривой не по порядку	the curve knots are out of order
+сжатие поворота {kind} не поддерживается	rotation compression {kind} is not supported
+размер масок не совпал	the mask size does not match
+прочитано {} байт из {stop}	read {} bytes of {stop}
+это не упакованный HKX	this is not a packed HKX
+порядок байтов или размер указателя не поддерживается	this byte order or pointer size is not supported
+слишком много разделов	too many sections
+нет раздела {n}	there is no section {n}
+таблицы указателей перепутаны	the pointer tables are mixed up
+скелет	skeleton
+Не видны издалека, как в игре ({}): {}	Not visible from afar, as in the game ({}): {}
+{path}: модель не разобрана, её текстуры не найдены: {e:#}	{path}: the model could not be parsed, its textures were not found: {e:#}
+записей не разобрано: {unread}; их файлы добавьте вручную	records that could not be parsed: {unread}; add their files by hand
+озвучка изменённых реплик	voice files of the edited infos
+озвучка плагина	voice files of the plugin
+лица NPC плагина	NPC faces of the plugin
+квесты, которые стартуют вместе с игрой	quests that start with the game
+тексты плагина	texts of the plugin
+переводы меню	menu translations
+дальняя земля мира	distant terrain of the worldspace
+трава мира	grass of the worldspace
+уже было в архиве мода	was already in the mod's archive
+добавлен вручную	added by hand
+элементов {n}, а данных меньше	{n} items, but there is less data
+вершины не помещаются в данные	the vertices do not fit into the data
+слишком много материалов	too many materials
+размер вершины не совпал с описанием	the vertex size does not match its description
+это не NIF	this is not a NIF
+версия NIF {}.{}.{}.{} не от Skyrim	NIF version {}.{}.{}.{} is not from Skyrim
+порядок байтов не поддерживается	this byte order is not supported
+модель не от Skyrim (версия {user}/{bs})	the model is not from Skyrim (version {user}/{bs})
+нет такого вида блока	there is no such block type
+блок {i} {kind}	block {i} {kind}
+вид ключей {kind}	key type {kind}
+полоса длиннее списка	a strip is longer than its list
+сетка столкновений вышла за свои границы: {out} точек из {}	the collision mesh goes beyond its bounds: {out} of {} points
+модель обрезана	the model is truncated
+модель не от Skyrim	the model is not from Skyrim
+модель повреждена	the model is corrupted
+блок {i}: {e}	block {i}: {e}
+«{}»: метка редактора, в игре её не видно	“{}”: an editor marker, not visible in the game
+«{}»: {} треугольников ссылаются на несуществующие вершины	“{}”: {} triangles refer to vertices that do not exist
+«{}»: материал {k} пока не показывается	“{}”: material {k} is not shown yet
+это не .wav и не .xwm	this is neither .wav nor .xwm
+в файле нет описания звука	the file has no sound description
+в файле нет звука	there is no sound in the file
+описание звука повреждено: каналов {}, {} Гц	the sound description is corrupted: channels {}, {} Hz
+звук сжат в xWMA	the sound is compressed as xWMA
+вид звука {k:#x}, {n} бит, не поддерживается: сохраните файл как обычный WAV, 16 бит	sound format {k:#x}, {n} bits, is not supported: save the file as a regular 16-bit WAV
+это не .fuz	this is not a .fuz
+.fuz обрезан	the .fuz is truncated
+это не файл морфов	this is not a morph file
+файл морфов обрезан	the morph file is truncated
+файл морфов повреждён	the morph file is corrupted
+Direct3D не вернул объект	Direct3D did not return an object
+шейдер: {x} {}	shader: {x} {}
+пустой шейдер	empty shader
+видеокарта не поддерживает Direct3D 11	the video card does not support Direct3D 11
+нет устройства	there is no device
+нет контекста	there is no context
+файла нет	there is no such file
+нет нормалей или касательных	there are no normals or tangents
+нет файла шейдеров игры	the game's shader file is missing
+в игре нет шейдера эффекта {k:#x}	the game has no effect shader {k:#x}
+нет нормалей	there are no normals
+в игре нет шейдера воды {k:#x}	the game has no water shader {k:#x}
+земля: {e:#}	land: {e:#}
+в игре нет вершинного шейдера {vs:#x}	the game has no vertex shader {vs:#x}
+в игре нет пиксельного шейдера {ps:#x}	the game has no pixel shader {ps:#x}
+размер кадра {w}×{h}	frame size {w}×{h}
+файл шейдеров обрывается	the shader file is cut short
+нет метки шейдера по адресу {o}	there is no shader label at address {o}
+шейдер {id:#x} не похож на Direct3D 11	shader {id:#x} does not look like Direct3D 11
+в файле шейдеров только {} групп	the shader file has only {} groups
+# Подписи полей, типов записей и значений из crates/fk-core/schema
+Подпись	Key
+Левая рука	Left hand
+Правая рука	Right hand
+Мгновенно	Instant
+Лёгкая броня	Light Armor
+Тяжёлая броня	Heavy Armor
+Громко	Loud
+Обычно	Normal
+Бесшумно	Silent
+Очень громко	Very Loud
+Кулаки	Hand to Hand
+Одноручный меч	One-Handed Sword
+Кинжал	Dagger
+Одноручный топор	One-Handed Axe
+Булава	Mace
+Двуручный меч	Two-Handed Sword
+Двуручный топор/молот	Two-Handed Axe/Warhammer
+Лук	Bow
+Посох	Staff
+Арбалет	Crossbow
+Постоянный эффект	Constant Effect
+Выстрел (Fire and Forget)	Fire and Forget
+Концентрация	Concentration
+Свиток	Scroll
+На себя	Self
+Касание	Touch
+Прицельно	Aimed
+На актёра	Target Actor
+На место	Target Location
+Заклинание	Spell
+Болезнь	Disease
+Сила	Force
+Малая сила	Lesser Power
+Способность	Ability
+Яд	Poison
+Зависимость	Addiction
+Крик (голос)	Voice
+Зачарование посоха	Staff Enchantment
+Одноручное оружие	One-Handed
+Двуручное оружие	Two-Handed
+Стрельба	Archery
+Блокирование	Block
+Кузнечное дело	Smithing
+Карманные кражи	Pickpocket
+Взлом	Lockpicking
+Скрытность	Sneak
+Алхимия	Alchemy
+Красноречие	Speech
+Изменение	Alteration
+Колдовство	Conjuration
+Разрушение	Destruction
+Иллюзия	Illusion
+Пусто	None
+Крошечная	Petty
+Малая	Lesser
+Обычная	Common
+Большая	Greater
+Великая	Grand
+Без формулы	No Formula
+Только расчленение	Dismember Only
+Только взрыв	Explode Only
+Без расчленения/взрыва	No Dismember/Explode
+Книга/том	Book/Tome
+Записка/свиток	Note/Scroll
+Неагрессивный	Unaggressive
+Агрессивный	Aggressive
+Очень агрессивный	Very Aggressive
+Бешеный	Frenzied
+Трус	Cowardly
+Осторожный	Cautious
+Средний	Average
+Храбрый	Brave
+Безрассудный	Foolhardy
+Любое преступление	Any Crime
+Насилие против врагов	Violence Against Enemies
+Только имущественные	Property Crime Only
+Никаких преступлений	No Crime
+Нейтральное	Neutral
+Злость	Anger
+Страх	Fear
+Радость	Happy
+Грусть	Sad
+Удивление	Surprised
+Замешательство	Puzzled
+Отвращение	Disgusted
+Никому не помогает	Helps Nobody
+Помогает союзникам	Helps Allies
+Помогает друзьям и союзникам	Helps Friends and Allies
+Нейтрально	Neutral
+Враг	Enemy
+Союзник	Ally
+Друг	Friend
+Достать/убрать	Draw/Sheathe
+Зарядка	Charge
+Готовность	Ready
+Выпуск	Release
+Цикл концентрации	Concentration Cast Loop
+Попадание	On Hit
+Левая нога	Left Foot
+Правая нога	Right Foot
+Левая задняя нога	Left Back Foot
+Правая задняя нога	Right Back Foot
+Покой	Idle
+Насторожен	Aware
+Атака	Attack
+Оружие	Weapon
+Движение (цикл)	Movement (loop)
+В сознании (цикл)	Conscious (loop)
+Доп. 1	Auxiliary 1
+Доп. 2	Auxiliary 2
+Доп. 3	Auxiliary 3
+Доп. 4	Auxiliary 4
+Доп. 5	Auxiliary 5
+Доп. 6	Auxiliary 6
+Доп. 7	Auxiliary 7
+Доп. 8	Auxiliary 8
+Прыжок	Jump
+Изменение значения	Value Modifier
+Рассеивание	Dispel
+Лечение болезни	Cure Disease
+Поглощение	Absorb
+Двойное изменение	Dual Value Modifier
+Успокоение	Calm
+Деморализация	Demoralize
+Бешенство	Frenzy
+Обезоруживание	Disarm
+Приказ призванному	Command Summoned
+Невидимость	Invisibility
+Запереть	Lock
+Открыть	Open
+Призванное оружие	Bound Weapon
+Призыв существа	Summon Creature
+Обнаружение жизни	Detect Life
+Телекинез	Telekinesis
+Паралич	Paralysis
+Воскрешение	Reanimate
+Захват душ	Soul Trap
+Изгнание нежити	Turn Undead
+Проводник	Guide
+Кормление оборотня	Werewolf Feed
+Лечение паралича	Cure Paralysis
+Лечение зависимости	Cure Addiction
+Лечение яда	Cure Poison
+Контузия	Concussion
+Значение и части	Value and Parts
+Накопление величины	Accumulate Magnitude
+Пиковое изменение	Peak Value Modifier
+Плащ	Cloak
+Оборотень	Werewolf
+Замедление времени	Slow Time
+Воодушевление	Rally
+Усиление оружия	Enhance Weapon
+Создание опасности	Spawn Hazard
+Бесплотность	Etherealize
+Изгнание	Banish
+Создание скрипт. объекта	Spawn Scripted Ref
+Маскировка	Disguise
+Захват актёра	Grab Actor
+Вампир-лорд	Vampire Lord
+Субъект	Subject
+Ссылка (Reference)	Reference
+Цель боя	Combat Target
+Связанная ссылка	Linked Reference
+Алиас квеста	Quest Alias
+Квест + стадия	Quest + Stage
+Точка входа	Entry Point
+Установить	Set Value
+Прибавить	Add Value
+Умножить	Multiply Value
+Прибавить диапазон	Add Range to Value
+Прибавить AV × множитель	Add Actor Value Mult
+Модуль	Absolute Value
+Минус модуль	Negative Absolute Value
+Добавить уровневый список	Add Leveled List
+Добавить действие активации	Add Activate Choice
+Выбрать заклинание	Select Spell
+Выбрать текст	Select Text
+Установить AV × множитель	Set to Actor Value Mult
+Умножить на AV × множитель	Multiply Actor Value Mult
+Умножить на 1 + AV × множитель	Multiply 1 + Actor Value Mult
+Установить текст	Set Text
+Число/AV, число	Float/AV, Float
+Уровневый список	Leveled Item
+Заклинание, текст, флаги	Spell, Text, Flags
+Строка	String
+Текст (перевод)	Text (localized)
+Снаряд	Projectile
+Навесной	Lobber
+Луч	Beam
+Пламя	Flame
+Конус	Cone
+Барьер	Barrier
+Стрела	Arrow
+Рядом со ссылкой	Near Reference
+В ячейке	In Cell
+У начала пакета	Near Package Start Location
+У места в редакторе	Near Editor Location
+ID объекта	Object ID
+Тип объекта	Object Type
+Неизвестно	Unknown
+Алиас места	Location Alias
+Алиас ссылки	Reference Alias
+Неизвестно 10	Unknown 10
+Неизвестно 11	Unknown 11
+У себя	Near Self
+Локальный	Local
+Унаследован	Inherited
+Удалён	Removed
+Унаследован и удалён	Inherited and Removed
+Неиграбельный (Non-Playable)	Non-Playable
+Игнорируется	Ignored
+30 Голова	30 Head
+31 Волосы	31 Hair
+32 Тело	32 Body
+33 Руки	33 Hands
+34 Предплечья	34 Forearms
+35 Амулет	35 Amulet
+36 Кольцо	36 Ring
+37 Ступни	37 Feet
+38 Голени	38 Calves
+39 Щит	39 Shield
+40 Хвост	40 Tail
+41 Длинные волосы	41 Long Hair
+42 Диадема	42 Circlet
+43 Уши	43 Ears
+50 Обезглавливание	50 Decapitate Head
+51 Обезглавлен	51 Decapitate
+Влияет на голос (ARMA)	Modulates Voice (ARMA)
+Неиграбельный (ARMO)	Non-Playable (ARMO)
+Игнорирует сопротивление обычному оружию	Ignores Normal Weapon Resistance
+Нельзя выбросить	Can't Drop
+Встроенное оружие	Embedded Weapon
+Неиграбельное	Non-Playable
+Только игрок	Player Only
+NPC тратят боеприпасы	NPCs Use Ammo
+Мелкое преступление	Minor Crime
+Фикс. дальность	Range Fixed
+Не в обычном бою	Not Used in Normal Combat
+Свой урон оружию	Override Damage to Weapon
+Очередь	Burst Shot
+Альтернативная вибрация	Alternate Rumble
+Длинные очереди	Long Bursts
+Не враждебное	Non-Hostile
+Только при смерти	On Death Only
+Не болт (стрела)	Non-Bolt (arrow)
+Без авторасчёта	No Auto-Calc
+Еда	Food Item
+Лекарство	Medicine
+Ссылки сохраняются	References Persist
+Продлевать при повторе	Extend Duration on Recast
+Ручная стоимость	Manual Cost Calc
+Стартовое заклинание игрока	PC Start Spell
+Область игнорирует преграды	Area Effect Ignores LOS
+Игнорирует сопротивление	Ignore Resistance
+Нельзя поглотить/отразить	No Absorb/Reflect
+Без изменений при двойном касте	No Dual Cast Modification
+Обучает навыку	Teaches Skill
+Нельзя взять	Can't be Taken
+Обучает заклинанию	Teaches Spell
+Со всех уровней ≤ уровня игрока	Calculate from All Levels <= PC's Level
+Для каждого предмета в количестве	Calculate for Each Item in Count
+Использовать все	Use All
+Особая добыча	Special Loot
+Звуки при анимации	Allow Sounds When Animation
+Обновляется	Respawns
+Показывать владельца	Show Owner
+Враждебный	Hostile
+Восстанавливать	Recover
+Вредный	Detrimental
+Привязка к navmesh	Snap to Navmesh
+Без события попадания	No Hit Event
+Рассеивает по ключ. словам	Dispel Effects with Keywords
+Без длительности	No Duration
+Без величины	No Magnitude
+Без области	No Area
+FX сохраняется	FX Persist
+Кровавые эффекты	Gory Visuals
+Скрыт в интерфейсе	Hide in UI
+Без повторного каста	No Recast
+Сила влияет на величину	Power Affects Magnitude
+Сила влияет на длительность	Power Affects Duration
+Безболезненный	Painless
+Без эффекта попадания	No Hit Effect
+Не рассеивать при смерти	No Death Dispel
+Женщина	Female
+Бессмертный (Essential)	Essential
+Пресет CharGen	Is CharGen Face Preset
+Возрождается	Respawn
+Авторасчёт характеристик	Auto-calc Stats
+Уникальный	Unique
+Не влияет на скрытность	Doesn't Affect Stealth Meter
+Множитель уровня игрока	PC Level Mult
+Использует шаблон	Use Template
+Защищённый	Protected
+Призываемый	Summonable
+Не кровоточит	Doesn't Bleed
+Свой порог bleedout	Bleedout Override
+Анимации другого пола	Opposite Gender Anims
+Простой актёр	Simple Actor
+Призрак	Is Ghost
+Неуязвимый	Invulnerable
+Черты	Traits
+Характеристики	Stats
+Фракции	Factions
+Заклинания	Spells
+Данные ИИ	AI Data
+Модель/анимация	Model/Animation
+Базовые данные	Base Data
+Инвентарь	Inventory
+Список пакетов	Default Package List
+Данные атак	Attack Data
+Ключевые слова	Keywords
+Игнорирует оружие	Ignore Weapon
+Удар щитом	Bash Attack
+Силовая атака	Power Attack
+С вращением	Rotating Attack
+Переопределение	Override
+Скрыта от игрока	Hidden from PC
+Особый бой	Special Combat
+Отслеживает преступления	Track Crime
+Игнор: убийство	Ignore Crimes: Murder
+Игнор: нападение	Ignore Crimes: Assault
+Игнор: кража	Ignore Crimes: Stealing
+Игнор: проникновение	Ignore Crimes: Trespass
+Не сообщать о преступлениях против членов	Do Not Report Crimes Against Members
+Штрафы по умолчанию	Crime Gold - Use Defaults
+Игнор: карманная кража	Ignore Crimes: Pickpocket
+Торговец	Vendor
+Может быть владельцем	Can Be Owner
+Игнор: оборотень	Ignore Crimes: Werewolf
+Ограничить урон	Cap Damage
+Отключить	Disable
+Уничтожить	Destroy
+Игнор. внешний урон	Ignore External Damage
+Выполнить сразу	Run Immediately
+Заменить стандартное	Replace Default
+ИЛИ (OR)	OR
+Использовать алиасы	Use Aliases
+Сравнить с глобальной	Use Global
+Использовать данные пакета	Use Pack Data
+Включён	Enabled
+Взрыв	Explosion
+Альт. триггер	Alternate Trigger
+Вспышка	Muzzle Flash
+Можно отключить	Can Be Disabled
+Можно подобрать	Can Be Picked Up
+Сверхзвуковой	Supersonic
+Пришпиливает	Pins Limbs
+Сквозь мелкое прозрачное	Pass Through Small Transparent
+Без коррекции прицела	Disable Combat Aim Correction
+Вращение	Rotation
+Длительность от заклинания	Inherit Duration from Spawn Spell
+По нормали удара	Align to Impact Normal
+Радиус от заклинания	Inherit Radius from Spawn Spell
+Опустить на землю	Drop to Ground
+Мировая ориентация	Always Uses World Orientation
+Сбивает: всегда	Knock Down - Always
+Сбивает: по формуле	Knock Down - By Formula
+Игнор. преграды	Ignore LOS Check
+Толкать только источник	Push Explosion Source Ref Only
+Игнор. подмену IS	Ignore Image Space Swap
+Цепной	Chain
+Без вибрации	No Controller Vibration
+Динамический	Dynamic
+Можно носить	Can Be Carried
+Негативный	Negative
+Мерцание	Flicker
+Выключен по умолчанию	Off by Default
+Медленное мерцание	Flicker Slow
+Пульсация	Pulse
+Медленная пульсация	Pulse Slow
+Прожектор	Spotlight
+Теневой прожектор	Shadow Spotlight
+Теневая полусфера	Shadow Hemisphere
+Теневой всенаправленный	Shadow Omnidirectional
+Дуэль	Dueling
+Фланговый обход	Flanking
+Два оружия	Allow Dual Wielding
+Границы объекта	Object Bounds
+X мин	X Min
+Y мин	Y Min
+Z мин	Z Min
+X макс	X Max
+Y макс	Y Max
+Z макс	Z Max
+Замена текстур	Alternate Textures
+3D-имя	3D Name
+3D-индекс	3D Index
+Иконка	Icon
+Малая иконка	Message Icon
+Звук: взять	Pickup Sound
+Звук: положить	Putdown Sound
+Тип экипировки	Equip Type
+Объект в меню	Menu Display Object
+Слоты	Slots
+Разрушаемость	Destructible
+Число стадий	Stage Count
+Цель VATS	VATS Targetable
+Стадии разрушения	Destruction Stages
+Стадия	Stage
+Здоровье %	Health %
+Стадия модели	Model Damage Stage
+Урон себе/с	Self Damage per Second
+Число обломков	Debris Count
+Конец	End
+Условие	Condition
+Сравнение	Comparison
+Параметр 1	Parameter 1
+Параметр 2	Parameter 2
+Проверять на	Run On
+Параметр 3	Parameter 3
+Текстовый параметр 1	Text Parameter 1
+Текстовый параметр 2	Text Parameter 2
+Магические эффекты	Magic Effects
+Базовый эффект	Base Effect
+Параметры	Parameters
+Величина	Magnitude
+Область	Area
+Длительность	Duration
+Владелец/состояние	Owner/Condition
+Глобальная / ранг	Global / Rank
+Состояние	Condition Level
+Предмет	Item
+Базовая стоимость	Base Cost
+Время зарядки	Charge Time
+Тип применения	Cast Type
+Длительность каста	Cast Duration
+Перк половинной стоимости	Half-cost Perk
+Заряд зачарования	Enchantment Charge
+Эффект удара (bash)	Block Bash Impact Data Set
+Материал блока	Alternate Block Material
+Модель прицела	Scope Model
+Данные модели прицела	Scope Model Data
+Текстуры прицела	Scope Textures
+Эффект прицела	Scope Effect
+Узел встроенного оружия	Embedded Weapon Node
+Модель от 1-го лица	1st Person Model
+Звук атаки	Attack Sound
+Звук атаки 2D	Attack Sound 2D
+Звук цикла атаки	Attack Loop Sound
+Звук промаха	Attack Fail Sound
+Звук покоя	Idle Sound
+Звук: достать	Equip Sound
+Звук: убрать	Unequip Sound
+Основное	General
+Данные оружия	Weapon Data
+Тип оружия	Weapon Type
+Досягаемость	Reach
+FOV прицела	Sight FOV
+Шанс VATS	Base VATS To-Hit Chance
+Анимация атаки	Attack Animation
+Снарядов	Number of Projectiles
+AV встроенного оружия	Embedded Weapon AV
+Мин. дальность	Min Range
+Макс. дальность	Max Range
+При попадании	On Hit
+Флаги 2	Flags 2
+Множ. анимации атаки	Animation Attack Mult
+Скорострельность	Fire Rate
+Вибрация: левая	Rumble: Left Motor
+Вибрация: правая	Rumble: Right Motor
+Вибрация: длительность	Rumble: Duration
+Урон оружию	Damage to Weapon
+Атак в секунду	Attack Shots/Sec
+Сопротивление	Resist
+Критический удар	Critical
+Крит. урон	Crit Damage
+Множ. шанса	Crit % Mult
+Эффект	Effect
+Шаблон	Template
+Броня	Armor
+Мужская модель (мир)	Male World Model
+Данные мужской модели	Male World Model Data
+Замена текстур (муж.)	Alternate Textures (male)
+Иконка (муж.)	Icon (male)
+Малая иконка (муж.)	Message Icon (male)
+Женская модель (мир)	Female World Model
+Данные женской модели	Female World Model Data
+Замена текстур (жен.)	Alternate Textures (female)
+Иконка (жен.)	Icon (female)
+Малая иконка (жен.)	Message Icon (female)
+Шаблон рэгдолла	Ragdoll Constraint Template
+Части брони (ARMA)	Armor Addons (ARMA)
+Часть брони	Armor Addon
+Основная раса	Primary Race
+Приоритет (муж.)	Priority (male)
+Приоритет (жен.)	Priority (female)
+Ползунок веса (муж.)	Weight Slider (male)
+Ползунок веса (жен.)	Weight Slider (female)
+Шумность	Detection Sound Value
+Сдвиг оружия	Weapon Adjust
+Модель (муж.)	Biped Model (male)
+Данные модели (муж.)	Biped Model Data (male)
+Модель (жен.)	Biped Model (female)
+Данные модели (жен.)	Biped Model Data (female)
+1-е лицо (муж.)	1st Person (male)
+Данные 1-го лица (муж.)	1st Person Data (male)
+Текстуры 1-го лица (муж.)	1st Person Textures (male)
+1-е лицо (жен.)	1st Person (female)
+Данные 1-го лица (жен.)	1st Person Data (female)
+Текстуры 1-го лица (жен.)	1st Person Textures (female)
+Текстура кожи (муж.)	Skin Texture (male)
+Текстура кожи (жен.)	Skin Texture (female)
+Замена кожи (муж.)	Skin Texture Swap List (male)
+Замена кожи (жен.)	Skin Texture Swap List (female)
+Дополнительные расы	Additional Races
+Звук шагов	Footstep Sound
+Арт-объект	Art Object
+Короткое имя	Short Name
+Зелья и еда	Potions & Food
+Шанс зависимости	Addiction Chance
+Звук употребления	Use Sound
+Ингредиенты	Ingredients
+Данные эффектов	Effect Data
+Стоимость эффектов	Ingredient Value
+Текст книги	Book Text
+Обучает	Teaches
+Модель в инвентаре	Inventory Art
+Свитки	Scrolls
+Разное	Misc Items
+Ключи	Keys
+Камни душ	Soul Gems
+Душа внутри	Contained Soul
+Вместимость	Capacity
+Связан с	Linked To
+Источники света	Lights
+Время горения	Time
+Затухание	Falloff Exponent
+Ближняя граница	Near Clip
+Мерцание: период	Flicker Period
+Мерцание: яркость	Flicker Intensity Amplitude
+Мерцание: движение	Flicker Movement Amplitude
+Яркость (fade)	Fade
+Блик	Lens Flare
+Рецепты крафта	Constructible Objects
+Создаваемый предмет	Created Object
+Верстак (ключ. слово)	Workbench Keyword
+Списки предметов	Leveled Items
+Шанс пустоты %	Chance None %
+Глобальная (шанс)	Global (chance)
+Записи	Entries
+Комплекты одежды	Outfits
+Конфигурация	Configuration
+Смещение магии	Magicka Offset
+Смещение запаса сил	Stamina Offset
+Скорость %	Speed %
+Отношение (не исп.)	Disposition (unused)
+Берёт из шаблона	Use Template Data
+Смещение здоровья	Health Offset
+Порог bleedout	Bleedout Override
+Фракция	Faction
+Добыча при смерти	Death Item
+Заклинания и способности	Spells and Abilities
+Кожа (броня)	Skin (armor)
+Дальняя модель	Far Away Model
+Шанс	Chance
+Перки	Perks
+Поведение ИИ	AI Behavior
+Агрессия	Aggression
+Уверенность	Confidence
+Энергия	Energy
+Мораль	Morality
+Настроение	Mood
+Помощь	Assistance
+Радиус агрессии	Aggro Radius
+Предупреждение	Warn
+Предупр./атака	Warn/Attack
+Навыки и характеристики	Skills and Stats
+Навыки	Skills
+Одноручное	One-Handed
+Двуручное	Two-Handed
+Смещения навыков	Skill Offsets
+Запас сил	Stamina
+Дальность дальней модели	Far Away Model Distance
+Оружия наготове	Geared Up Weapons
+Цвет волос	Hair Color
+Фильтр подарков	Gift Filter
+NAM5 (служебное)	NAM5 (internal)
+Вес тела	Body Weight
+Шанс %	Chance %
+Звуки как у	Inherits Sounds From
+Одежда для сна	Sleep Outfit
+Фракция преступлений	Crime Faction
+Текстура головы	Head Texture
+Тон кожи	Skin Tone
+Морфы лица	Face Morphs
+Нос: длина	Nose: Length
+Нос: высота	Nose: Height
+Челюсть: высота	Jaw: Height
+Челюсть: ширина	Jaw: Width
+Челюсть: вперёд	Jaw: Forward
+Щёки: высота	Cheeks: Height
+Щёки: вперёд	Cheeks: Forward
+Глаза: высота	Eyes: Height
+Глаза: сведение	Eyes: Together
+Брови: высота	Brows: Height
+Брови: сведение	Brows: Together
+Брови: вперёд	Brows: Forward
+Губы: высота	Lips: Height
+Губы: вперёд	Lips: Forward
+Подбородок: ширина	Chin: Width
+Подбородок: высота	Chin: Height
+Подбородок: прикус	Chin: Underbite
+Глаза: вперёд	Eyes: Forward
+Вампиризм	Vampire Morph
+Детали лица	Face Parts
+Нос	Nose
+Рот	Mouth
+Слои окраски	Tint Layers
+Пресет	Preset
+Списки NPC	Leveled NPCs
+Модификатор	Modifier
+Реакция в бою	Group Combat Reaction
+Маркер тюрьмы	Exterior Jail Marker
+Маркер ожидания спутника	Follower Wait Marker
+Сундук краденого	Stolen Goods Container
+Сундук вещей игрока	Player Inventory Container
+Общий список преступлений	Shared Crime Faction List
+Тюремная одежда	Jail Outfit
+Штрафы	Crime Gold
+Арест	Arrest
+Атака на месте	Attack on Sight
+Убийство	Murder
+Нападение	Assault
+Проникновение	Trespass
+Карманная кража	Pickpocket
+Множ. кражи	Steal Mult
+Побег	Escape
+Ранги	Ranks
+Номер	Number
+Титул (муж.)	Male Title
+Титул (жен.)	Female Title
+Знак (не исп.)	Insignia (unused)
+Список торговца	Vendor Buy/Sell List
+Торговля	Vendor
+Начало, ч	Start Hour
+Конец, ч	End Hour
+Только краденое	Only Buys Stolen Items
+Инвертировать список	Not Sell/Buy
+Место торговли	Vendor Location
+Классы	Classes
+Макс. уровень обучения	Max Training Level
+Вес: одноручное	Weight: One-Handed
+Вес: двуручное	Weight: Two-Handed
+Вес: стрельба	Weight: Archery
+Вес: блок	Weight: Block
+Вес: кузнечное дело	Weight: Smithing
+Вес: тяжёлая броня	Weight: Heavy Armor
+Вес: лёгкая броня	Weight: Light Armor
+Вес: карманные кражи	Weight: Pickpocket
+Вес: взлом	Weight: Lockpicking
+Вес: скрытность	Weight: Sneak
+Вес: алхимия	Weight: Alchemy
+Вес: красноречие	Weight: Speech
+Вес: изменение	Weight: Alteration
+Вес: колдовство	Weight: Conjuration
+Вес: разрушение	Weight: Destruction
+Вес: иллюзия	Weight: Illusion
+Вес: восстановление	Weight: Restoration
+Вес: зачарование	Weight: Enchanting
+Очки голоса	Voice Points
+Вес: здоровье	Weight: Health
+Вес: магия	Weight: Magicka
+Вес: запас сил	Weight: Stamina
+Стили боя	Combat Styles
+Атака в группе	Group Offensive Mult
+Оценка: ближний	Equipment Score: Melee
+Оценка: магия	Equipment Score: Magic
+Оценка: дальний	Equipment Score: Ranged
+Оценка: крик	Equipment Score: Shout
+Оценка: кулаки	Equipment Score: Unarmed
+Оценка: посох	Equipment Score: Staff
+Избегать угрозы	Avoid Threat Chance
+CSMD (служебное)	CSMD (internal)
+Ближний бой	Melee
+Атака пошатнувшегося	Attack Staggered Mult
+Силовая по пошатнувшемуся	Power Attack Staggered Mult
+Силовая по блоку	Power Attack Blocking Mult
+Щитом при отдаче	Bash Recoiled Mult
+Щитом по атаке	Bash Attack Mult
+Щитом по силовой	Bash Power Attack Mult
+Особая атака	Special Attack Mult
+Близкая дистанция	Close Range
+Кружение	Circle Mult
+Отступление	Fallback Mult
+Дистанция фланга	Flank Distance
+Время слежки	Stalk Time
+Дальняя дистанция	Long Range
+Стрейф	Strafe Mult
+Полёт	Flight
+Зависание	Hover Chance
+Пикирование	Dive Bomb Chance
+Атака с земли	Ground Attack Chance
+Время зависания	Hover Time
+Время на земле	Ground Attack Time
+Атака с насеста	Perch Attack Chance
+Время на насесте	Perch Attack Time
+Атака в полёте	Flying Attack Chance
+Связанный объект	Assoc. Item
+Школа магии	Magic Skill
+Число контрэффектов	Counter Effect Count
+Свет при касте	Casting Light
+Затухание: вес	Taper Weight
+Шейдер попадания	Hit Shader
+Шейдер зачарования	Enchant Shader
+Мин. навык	Minimum Skill Level
+Время каста	Casting Time
+Затухание: кривая	Taper Curve
+Затухание: длительность	Taper Duration
+Вес второго AV	2nd AV Weight
+Второй параметр (AV)	Second Actor Value
+Арт каста	Casting Art
+Арт попадания	Hit Effect Art
+Эффект удара	Impact Data Set
+Множ. опыта навыка	Skill Usage Mult
+Арт двойного каста	Dual Casting Art
+Масштаб двойного каста	Dual Casting Scale
+Арт зачарования	Enchant Art
+Визуал попадания	Hit Visuals
+Визуал зачарования	Enchant Visuals
+Способность при экипировке	Equip Ability
+Даёт перк	Perk to Apply
+Громкость каста	Casting Sound Level
+ИИ: оценка	Script Effect AI Score
+ИИ: задержка	Script Effect AI Delay
+Контрэффекты	Counter Effects
+Зачарования	Enchantments
+Базовое зачарование	Base Enchantment
+Ограничения слотов	Worn Restrictions
+Черта	Trait
+Скрыт	Hidden
+Следующий перк	Next Perk
+Эффекты перка	Perk Entries
+Заголовок	Header
+Вкладок условий	Condition Tabs
+Условия перка	Perk Conditions
+Вкладка	Tab
+Тип параметра	Parameter Type
+Надпись кнопки	Button Label
+Флаги скрипта	Script Flags
+Фрагмент	Fragment
+Число 1	Float 1
+Число 2	Float 2
+Параметр (AV), как число	Actor Value (as number)
+Множитель	Multiplier
+Крики	Shouts
+Слова силы	Words of Power
+Слово	Word
+Перезарядка	Recovery Time
+Списки заклинаний	Leveled Spells
+Снаряды	Projectiles
+Свет вспышки	Muzzle Flash Light
+Шанс трассера	Tracer Chance
+Альт. взрыв: близость	Alt. Trigger: Proximity
+Альт. взрыв: таймер	Alt. Trigger: Timer
+Вспышка: длительность	Muzzle Flash Duration
+Угасание	Fade Duration
+Сила удара	Impact Force
+Звук отсчёта	Countdown Sound
+Звук отключения	Disable Sound
+Оружие-источник	Default Weapon Source
+Разброс конуса	Cone Spread
+Радиус столкновения	Collision Radius
+Время жизни	Lifetime
+Перезапуск	Relaunch Interval
+Модель вспышки	Muzzle Flash Model
+Данные модели вспышки	Muzzle Flash Model Data
+Опасности	Hazards
+Лимит	Limit
+Радиус Image Space	Image Space Radius
+Интервал	Target Interval
+Взрывы	Explosions
+Звук 1	Sound 1
+Звук 2	Sound 2
+Создаваемый объект	Placed Object
+Создаваемый снаряд	Spawn Projectile
+Верт. смещение	Vertical Offset Mult
+Типы экипировки	Equip Slots
+Слоты-родители	Slot Parents
+Списки форм	Form Lists
+Формы	Forms
+Глобальные переменные	Globals
+Нет	No
+Да	Yes
+Мужской	Male
+Женский	Female
+Восстановление	Recovery Time
+Смерть	Death
+Пошатывание	Stagger
+Цель	Target
+Данные пакета	Pack Data
+Данные события	Event Data
+Число	Date
+Ключевое слово	Keyword
+Неиграбельный	Non-Playable
+Пакеты ИИ	Package
+Данные модели	Model Information
+Набор текстур	Texture Set
+Слоты тела	First Person Flags
+Тип брони	Armor Type
+Слоты тела (старый формат)	Body Template
+Общие флаги	General Flags
+Здоровье	Health
+Индекс	Index
+Обломки	Debris
+Ссылка	Ref
+Условия	Conditions
+Количество	Count
+Набор эффектов попадания	Impact Data Set
+Навык	Skill
+Громкость	Sound Level
+Звук открытия	Sound - Open
+Звук закрытия	Sound - Close
+Мин. уровень	Min Level
+Макс. уровень	Max Level
+Ранг	Rank
+Раса атак	Attack Race
+Атаки	Attacks
+Множ. урона	Damage Mult
+Угол удара	Strike Angle
+Тип атаки	Attack Type
+Сбивание	Knockdown
+Множ. запаса сил	Stamina Mult
+Событие атаки	Attack Event
+Пакеты: зритель	Spectator override package list
+Пакеты: труп	Observe dead body override package list
+Пакеты: стража	Guard warn override package list
+Пакеты: бой	Combat override package list
+Маркер	Marker
+Части головы	Head Parts
+Стиль боя	Combat Style
+Звуки	Sounds
+Глаза	Eyes
+Отношения	Relationship
+Сундук торговца	Merchant Container
+Место	Location Value
+Число условий	Condition Count
+Общее	General
+Параметр (AV)	Actor Value
+Доступен игроку	Playable
+Анимация (idle)	Idle
+Сцены	Scene
+Игнорируется песочницей	Ignored by Sandbox
+Рассеянный свет	Ambient Color
+Направленный свет	Directional Color
+Туман: ближняя граница	Fog Near
+Туман: дальняя граница	Fog Far
+Затухание направленного света	Directional Fade
+Степень тумана	Fog Power
+Макс. туман	Fog Max
+Бой	Combat
+Освещение	Lighting
+Голова	Head
+Наборы шагов	Footstep Set
+Звук сбора	Harvest Sound
+Шаблон пакета	Package Template
+Все до повтора	Do All Before Repeating
+Запускать квестов	Num quests to run
+Диалог	Dialogue
+Таймер	Timer
+Повтор	Looping
+Вывод звука	Audio Output Override
+Растения	Flora
+Конкретная ссылка	Specific Reference
+Изначально отключён	Initially Disabled
+Ребёнок	Child
+Погода	Weather
+Постоянная ссылка	Persistent
+Размещённый NPC	Placed NPC
+Зона столкновений	Encounter Zone
+Положение и поворот	Position/Rotation
+Положение	Position
+Время анимации	Idle Time
+Связанные ссылки	Linked References
+Ключевое слово/ссылка	Keyword/Ref
+Активируется только родителем	Parent Activate Only
+Активирующие ссылки	Activate Parent Refs
+Задержка	Delay
+Постоянная локация	Persist Location
+Тип в локации	Location Reference
+Типы в локации	Location Ref Type
+Включается вместе с	Enable Parent
+Ранг фракции	Faction rank
+Цвет маркера	Marker Color
+Звук (цикл)	Looping Sound
+Звук активации	Sound - Activation
+Тип воды	Water Type
+Говорящие активаторы	Talking Activator
+Тип голоса	Voice Type
+Цвет тумана вблизи	Fog Color Near
+Рассеянный свет по сторонам	Ambient Colors
+Цвет тумана вдали	Fog Color Far
+Шаблон освещения	Lighting Template
+Высота воды	Water Height
+Локация	Location
+Список доступа	Lock List
+Акустика	Acoustic Space
+Музыка	Music Type
+Климат	Climate
+Рассвет	Sunrise
+Закат	Sunset
+Категория	Category
+Подтип	Subtype
+Код подтипа	Subtype Name
+Число реплик	Info Count
+Дверь	Door
+Случайные точки телепорта	Random teleport destinations
+Шейдеры эффектов	Effect Shader
+Тип верстака	Bench Type
+Использует навык	Uses Skill
+Связанное заклинание	Associated Spell
+Номер маркера	Marker Index
+Ключевое слово маркера	Marker Keyword
+Точки входа маркера	Marker Entry Points
+Точки входа	Entry Points
+Файл модели	Model FileName
+Типы в локациях	Location Reference Type
+Действия	Action
+Диффузная	Diffuse
+Нормали/блеск	Normal/Gloss
+Часть головы	Head Part
+Дополнительные части	Extra Parts
+Части	Parts
+Тип части	Part Type
+Имя файла	File Name
+Допустимые расы	Valid Races
+Подвижная статика	Moveable Static
+Маркеры анимаций	Idle Marker
+Число анимаций	Animation Count
+Анимации	Animations
+Мин.	Min
+Макс.	Max
+Карта навмеша	Navmesh Info Map
+Красный	Red
+Зелёный	Green
+Синий	Blue
+Модификаторы Image Space	Image Space Adapter
+Данные частей тела	Body Part Data
+Название части	Part Name
+Шанс попадания	To Hit Chance
+Узлы-дополнения	Addon Node
+Сокращение	Abbreviation
+Категория навыка	Skill Category
+Дерево перков	Perk Tree
+Нужен родитель	Parent Required
+Связанный навык	Associated Skill
+Связи	Connections
+Кадры камеры	Camera Shot
+Пути камеры	Camera Path
+Родитель	Parent
+Предыдущая	Previous
+Типы материалов	Material Type
+Попадания	Impact
+Материал	Material
+Мир/ячейка	World/Cell
+Ссылка на актёра	Actor Ref
+Родительская локация	Parent Location
+Фракция незамеченных преступлений	Unreported Crime Faction
+Маркер на карте	World Location Marker Ref
+Радиус на карте	World Location Radius
+Маркер лошади	Horse Marker Ref
+Квест-владелец	Owner Quest
+Время показа	Display Time
+Кнопки	Menu Buttons
+Текст кнопки	Button Text
+Объекты по умолчанию	Default Object Manager
+Длительность затухания	Fade Duration
+Дорожки	Music Tracks
+Шаги	Footstep
+Менеджер сюжетов: ветки	Story Manager Branch Node
+Родительский узел	Parent Node
+Предыдущий узел	Previous Node
+Макс. одновременных квестов	Max concurrent quests
+Менеджер сюжетов: квесты	Story Manager Quest Node
+Сброс через сутки	24 Hours Till Reset
+Часов до сброса	Hours until reset
+Менеджер сюжетов: события	Story Manager Event Node
+Ветки диалогов	Dialog Branch
+Начальная тема	Starting Topic
+Музыкальные дорожки	Music Track
+Виды диалогов	Dialog View
+Тип связи	Association Type
+Фазы	Phases
+Начало фазы	Marker Phase Start
+Условия начала	Start Conditions
+Условия завершения	Completion Conditions
+Ширина в редакторе	Editor Width
+Конец фазы	Marker Phase End
+Актёры	Actors
+Номер алиаса актёра	Actor ID
+Флаги поведения	Behaviour Flags
+Начальная фаза	Start Phase
+Конечная фаза	End Phase
+Смотреть на (алиас)	Headtrack Actor ID
+Повтор: макс., с	Looping - Max
+Повтор: мин., с	Looping - Min
+Сила эмоции	Emotion Value
+Пакеты	Packages
+Длительность, с	Duration (Seconds)
+Номер последнего действия	Last Action Index
+Поведение актёров	Actor Behavior Settings
+Наблюдение боя	Observe Combat
+Арт-объекты	Art Object
+Материалы	Material Object
+Тип движения	Movement Type
+Влево: шаг	Left Walk
+Влево: бег	Left Run
+Вправо: шаг	Right Walk
+Вправо: бег	Right Run
+Вперёд: шаг	Forward Walk
+Вперёд: бег	Forward Run
+Назад: шаг	Back Walk
+Назад: бег	Back Run
+Описания звуков	Sound Descriptor
+Модель вывода	Output Model
+Значения	Values
+Двойной каст	Dual Cast Data
+Категории звуков	Sound Category
+Модели вывода звука	Sound Output Model
+Слои столкновений	Collision Layer
+Реверберация	Reverb Parameters
+Анимации (idle)	Idle Animation
+Событие анимации	Animation Event
+Реплики	Dialog response
+Вкладка диалога	Quest Dialogue Tab
+Флаги ответа	Response Flags
+Сброс, дней	Reset Days
+Сброс, часов	Reset Hours
+Предыдущая тема	Previous Topic
+Предыдущая реплика	Previous INFO
+Уровень услуги	Favor Level
+Ведёт к темам	Link To
+Общая реплика	Shared Info
+Ответы	Responses
+Данные ответа	Response Data
+Номер ответа	Response Number
+Анимация эмоции	Use Emotion Animation
+Текст ответа	Response Text
+Заметки актёру	Script Notes
+Правки	Edits
+Анимация говорящего	Idle Animations: Speaker
+Анимация слушателя	Idle Animations: Listener
+Говорящий	Speaker
+Тема при уходе	Walk Away Topic
+Ландшафт	Landscape
+Экраны загрузки	Load Screen
+Начальный масштаб	Initial Scale
+Текстуры ландшафта	Landscape Texture
+Прерывание	Interrupt Override
+Флаги прерывания	Interrupt Flags
+Расписание	Schedule
+Месяц	Month
+День недели	Day Of Week
+Час	Hour
+Минута	Minute
+Длительность, ч	Duration (Hours)
+Шаблон и счётчики	Counter
+Число входных данных	Data Input Count
+Входные данные пакета	Package Data
+Данные темы	Topic Data
+Количество / расстояние	Count / Distance
+Тема диалога	Dialogue Topic
+Номера	Indexes
+Следующий номер	Next Index
+Тип ветви	Branch Type
+Корень	Root
+Число ветвей	Branch Count
+Номера входных данных	Data Input Indexes
+Переопределение флагов	Flags Override
+Включить общие флаги	Set General Flags
+Выключить общие флаги	Clear General Flags
+Включить флаги прерывания	Set Interrupt Flags
+Выключить флаги прерывания	Clear Interrupt Flags
+Переопределение скорости	Preferred Speed Override
+Входные данные шаблона	Data Inputs
+Открытое	Public
+При начале	OnBegin
+При завершении	OnEnd
+При смене	OnChange
+Версия	Form Version
+Глобальные для текста	Text Display Globals
+Фильтр списка объектов	Object Window Filter
+Условия диалогов квеста	Quest Dialogue Conditions
+Условия менеджера сюжетов	Story Manager Conditions
+Номер стадии	Stage Index
+Записи журнала	Log Entries
+Флаги записи	Stage Flags
+Запись журнала	Log Entry
+Следующий квест	Next Quest
+Номер цели	Objective Index
+ИЛИ с предыдущей	ORed With Previous
+Маркер компаса не учитывает замки	Compass Marker Ignores Locks
+Следующий номер алиаса	Next Alias ID
+Алиасы-ссылки	Reference Alias
+Номер алиаса	Alias ID
+Имя алиаса	Alias Name
+После заполнения передать алиасу	Force Into Alias When Filled
+Актёр	Actor
+Тип ссылки	Ref Type
+Объект	Object
+Близость	Near Type
+Условия отбора	Match Conditions
+Отображаемое имя	Display Name
+Заклинания алиаса	Alias Spells
+Фракции алиаса	Alias Factions
+Пакеты алиаса	Alias Package Data
+Типы голосов	Voice Types
+Конец алиаса	Alias End
+Алиасы-локации	Location Alias
+Из события	From Event
+Расы	Race
+Способности расы	Actor Effects
+Кожа	Skin
+Бонусы навыков	Skill Boosts
+Бонус	Boost
+Рост (муж.)	Male Height
+Рост (жен.)	Female Height
+Вес (муж.)	Male Weight
+Вес (жен.)	Female Weight
+Начальное здоровье	Starting Health
+Начальная магия	Starting Magicka
+Начальный запас сил	Starting Stamina
+Базовый переносимый вес	Base Carry Weight
+Масса	Base Mass
+Ускорение	Acceleration rate
+Замедление	Deceleration rate
+Порог ранения	Injured Health Pct
+Восстановление здоровья	Health Regen
+Восстановление магии	Magicka Regen
+Восстановление запаса сил	Stamina Regen
+Урон без оружия	Unarmed Damage
+Досягаемость без оружия	Unarmed Reach
+Мужской скелет	Male Skeletal Model
+Женский скелет	Female Skeletal Model
+Броня обезглавливания	Decapitate Armors
+Цвета волос по умолчанию	Default Hair Colors
+Данные атаки	Attack Data
+Шанс атаки	Attack Chance
+Заклинание атаки	Attack Spell
+Флаги атаки	Attack Flags
+Угол атаки	Attack Angle
+Тело	Body Data
+Мужское тело	Male Body Data
+Маркер: мужские данные	Male Data Marker
+Женское тело	Female Body Data
+Маркер: женские данные	Female Data Marker
+Причёски	Hairs
+Мужской граф поведения	Male Behavior Graph
+Женский граф поведения	Female Behavior Graph
+Эффект обезглавливания	Decapitation FX
+Звук открытия добычи	Open Loot Sound
+Звук закрытия добычи	Close Loot Sound
+Названия слотов	Biped Object Names
+Типы движения	Movement Types
+Переопределения	Override Values
+Поворот: шаг	Rotate - Walk
+Доступное снаряжение	Equipment Flags
+Слоты экипировки	Equip Slots
+Слот кулаков	Unarmed Equip Slot
+Фонемы FaceFX	FaceFX Phonemes
+Веса фонемы	Phoneme Target Weight
+Движение: шаг	Base Movement Default - Walk
+Движение: бег	Base Movement Default - Run
+Движение: плавание	Base Movement Default - Swim
+Движение: полёт	Base Movement Default - Fly
+Движение: крадучись	Base Movement Default - Sneak
+Движение: спринт	Base Movement Default - Sprint
+Данные головы	Head Data
+Мужская голова	Male Head Data
+Номер части головы	Head Part Number
+Доступные морфы	Available Morphs
+Варианты носа	Nose Variants
+Варианты бровей	Brow Variants
+Варианты глаз	Eye Variants
+Варианты губ	Lip Variants
+Пресеты (муж.)	Race Presets Male
+Цвета волос (муж.)	Available Hair Colors Male
+Маски окраски	Tint Masks
+Тип маски	Mask Type
+Пресет по умолчанию	Preset Default
+Пресеты	Presets
+Значение по умолчанию	Default Value
+Женская голова	Female Head Data
+Пресеты (жен.)	Race Presets Female
+Цвета волос (жен.)	Available Hair Colors Female
+Раса морфов	Morph race
+Раса брони	Armor race
+Размещённый объект	Placed Object
+Примитив	Primitive
+Границы	Bounds
+Связанные комнаты	Linked Rooms
+Данные света	Light Data
+Куда ведёт дверь	Teleport Destination
+Без тревоги	No Alarm
+Ключ	Key
+Патруль	Patrol
+Маркер карты	Map Marker Data
+Миры	Worldspace
+Звуковые маркеры	Sound Marker
+Ингредиент	Ingredient
+Сбор по сезонам, %	Ingredient Production
+Весна	Spring
+Лето	Summer
+Осень	Fall
+Зима	Winter
+Блики	Lens Flare
+День	Day
+Ночь	Night
+# То же слово в подписи поля значит другое, чем в окне: такие строки начинаются с @.
+@Скорость	Velocity
+@Звук	Sound
+@Статика	Statics
+@Деревья	Trees
+@Базовый объект	Base Object
+@Поворот	Rotation
+@Активаторы	Activators
+@Наследует	Inherits
+@Темы диалогов	Dialogue Topics
+@Верстак	Workbench Data
+@Части тела	Body Parts
+@Навыки и параметры	Actor Values
+@Сообщения	Messages
+@Эмоция	Emotion Type
+@Фраза игрока	Prompt
+@Дерево процедур	Procedure Tree
+@Процедура	Procedure Type
+@Успех завершает пакет	Success Completes Package
+@Цели	Targets
+@Текст	Display Text
+@Размер	Size
+@Замок	Lock Data
+Сила (Power)	Power

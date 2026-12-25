@@ -1,0 +1,11 @@
+[package]
+name = "fk-physics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Падение и столкновения моделей по их собственным формам"
+
+[dependencies]
+fk-model = { path = "../fk-model" }
+anyhow = "1"
+rapier3d = { version = "0.36", default-features = false, features = ["dim3", "f32", "std"] }

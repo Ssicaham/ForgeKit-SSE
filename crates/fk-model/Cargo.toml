@@ -1,0 +1,17 @@
+[package]
+name = "fk-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Модели и текстуры Skyrim: NIF, DDS, поиск файлов в папках и BSA"
+
+[dependencies]
+fk-lang = { path = "../fk-lang" }
+fk-core = { path = "../fk-core" }
+anyhow = "1"
+rustc-hash = "2"
+bcdec_rs = "0.2"
+texpresso = "2"
+
+[dev-dependencies]
+tempfile = "3"

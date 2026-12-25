@@ -1,0 +1,21 @@
+[package]
+name = "fk-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fk-lang = { path = "../fk-lang" }
+anyhow = "1"
+encoding_rs = "0.8"
+flate2 = "1"
+glam = { version = "0.33", default-features = false, features = ["std"] }
+lz4_flex = "0.14"
+memmap2 = "0.9"
+rayon = "1.12"
+rerecast = { version = "1.0.0", default-features = false, features = ["std"] }
+rustc-hash = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

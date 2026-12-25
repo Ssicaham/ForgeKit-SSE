@@ -1,0 +1,15 @@
+[package]
+name = "fk-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "forgekit-cli"
+path = "src/main.rs"
+
+[dependencies]
+fk-lang = { path = "../fk-lang" }
+anyhow = "1"
+fk-core = { path = "../fk-core" }
+rayon = "1.12"

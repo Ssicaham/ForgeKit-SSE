@@ -1,0 +1,484 @@
+# Схема записей Skyrim SE. Раскладка полей сверена с определениями xEdit (TES5Edit).
+# SIG[!] Ключ "Подпись" тип   — подзапись; "!" = создаётся в новой записи
+# each SIG Ключ "Подпись" тип [count SIG:тип] — повторяющаяся подзапись
+# repeat Ключ "Подпись" [count SIG:тип] { ... } — повторяющаяся группа
+# "_" вместо ключа — служебные байты, в форме не показываются
+
+enum Bool { 0 "Нет" 1 "Да" }
+enum Sex { 0 "Мужской" 1 "Женский" }
+enum Axis { 88 "X" 89 "Y" 90 "Z" }
+enum CastSource { 0 "Левая рука" 1 "Правая рука" 2 "Голос" 3 "Мгновенно" }
+enum ArmorType { 0 "Лёгкая броня" 1 "Тяжёлая броня" 2 "Одежда" }
+enum SoundLevel { 0 "Громко" 1 "Обычно" 2 "Бесшумно" 3 "Очень громко" }
+enum WeaponAnim { 0 "Кулаки" 1 "Одноручный меч" 2 "Кинжал" 3 "Одноручный топор" 4 "Булава" 5 "Двуручный меч" 6 "Двуручный топор/молот" 7 "Лук" 8 "Посох" 9 "Арбалет" }
+enum CastType { 0 "Постоянный эффект" 1 "Выстрел (Fire and Forget)" 2 "Концентрация" 3 "Свиток" }
+enum Delivery { 0 "На себя" 1 "Касание" 2 "Прицельно" 3 "На актёра" 4 "На место" }
+enum SpellType { 0 "Заклинание" 1 "Болезнь" 2 "Сила" 3 "Малая сила" 4 "Способность" 5 "Яд" 10 "Зависимость" 11 "Крик (голос)" }
+enum EnchType { 6 "Зачарование" 12 "Зачарование посоха" }
+enum Skill { -1 "Нет" 6 "Одноручное оружие" 7 "Двуручное оружие" 8 "Стрельба" 9 "Блокирование" 10 "Кузнечное дело" 11 "Тяжёлая броня" 12 "Лёгкая броня" 13 "Карманные кражи" 14 "Взлом" 15 "Скрытность" 16 "Алхимия" 17 "Красноречие" 18 "Изменение" 19 "Колдовство" 20 "Разрушение" 21 "Иллюзия" 22 "Восстановление" 23 "Зачарование" }
+enum ClassSkill { -1 "Нет" 0 "Одноручное оружие" 1 "Двуручное оружие" 2 "Стрельба" 3 "Блокирование" 4 "Кузнечное дело" 5 "Тяжёлая броня" 6 "Лёгкая броня" 7 "Карманные кражи" 8 "Взлом" 9 "Скрытность" 10 "Алхимия" 11 "Красноречие" 12 "Изменение" 13 "Колдовство" 14 "Разрушение" 15 "Иллюзия" 16 "Восстановление" 17 "Зачарование" }
+enum SoulGem { 0 "Пусто" 1 "Крошечная" 2 "Малая" 3 "Обычная" 4 "Большая" 5 "Великая" }
+enum OnHit { 0 "Без формулы" 1 "Только расчленение" 2 "Только взрыв" 3 "Без расчленения/взрыва" }
+enum BookType { 0 "Книга/том" 255 "Записка/свиток" }
+enum GlobType { 115 "Short" 108 "Long" 102 "Float" }
+enum Aggression { 0 "Неагрессивный" 1 "Агрессивный" 2 "Очень агрессивный" 3 "Бешеный" }
+enum Confidence { 0 "Трус" 1 "Осторожный" 2 "Средний" 3 "Храбрый" 4 "Безрассудный" }
+enum Morality { 0 "Любое преступление" 1 "Насилие против врагов" 2 "Только имущественные" 3 "Никаких преступлений" }
+enum Mood { 0 "Нейтральное" 1 "Злость" 2 "Страх" 3 "Радость" 4 "Грусть" 5 "Удивление" 6 "Замешательство" 7 "Отвращение" }
+enum Assistance { 0 "Никому не помогает" 1 "Помогает союзникам" 2 "Помогает друзьям и союзникам" }
+enum GroupReaction { 0 "Нейтрально" 1 "Враг" 2 "Союзник" 3 "Друг" }
+enum MgefSound { 0 "Достать/убрать" 1 "Зарядка" 2 "Готовность" 3 "Выпуск" 4 "Цикл концентрации" 5 "Попадание" }
+enum ActorSound { 0 "Левая нога" 1 "Правая нога" 2 "Левая задняя нога" 3 "Правая задняя нога" 4 "Покой" 5 "Насторожен" 6 "Атака" 7 "Попадание" 8 "Смерть" 9 "Оружие" 10 "Движение (цикл)" 11 "В сознании (цикл)" 12 "Доп. 1" 13 "Доп. 2" 14 "Доп. 3" 15 "Доп. 4" 16 "Доп. 5" 17 "Доп. 6" 18 "Доп. 7" 19 "Доп. 8" 20 "Прыжок" 21 "PlayRandom/Loop" }
+enum Archetype { 0 "Изменение значения" 1 "Скрипт" 2 "Рассеивание" 3 "Лечение болезни" 4 "Поглощение" 5 "Двойное изменение" 6 "Успокоение" 7 "Деморализация" 8 "Бешенство" 9 "Обезоруживание" 10 "Приказ призванному" 11 "Невидимость" 12 "Свет" 15 "Запереть" 16 "Открыть" 17 "Призванное оружие" 18 "Призыв существа" 19 "Обнаружение жизни" 20 "Телекинез" 21 "Паралич" 22 "Воскрешение" 23 "Захват душ" 24 "Изгнание нежити" 25 "Проводник" 26 "Кормление оборотня" 27 "Лечение паралича" 28 "Лечение зависимости" 29 "Лечение яда" 30 "Контузия" 31 "Значение и части" 32 "Накопление величины" 33 "Пошатывание" 34 "Пиковое изменение" 35 "Плащ" 36 "Оборотень" 37 "Замедление времени" 38 "Воодушевление" 39 "Усиление оружия" 40 "Создание опасности" 41 "Бесплотность" 42 "Изгнание" 43 "Создание скрипт. объекта" 44 "Маскировка" 45 "Захват актёра" 46 "Вампир-лорд" }
+enum RunOn { 0 "Субъект" 1 "Цель" 2 "Ссылка (Reference)" 3 "Цель боя" 4 "Связанная ссылка" 5 "Алиас квеста" 6 "Данные пакета" 7 "Данные события" }
+enum PerkEffect { 0 "Квест + стадия" 1 "Способность" 2 "Точка входа" }
+enum PerkFunc { 1 "Установить" 2 "Прибавить" 3 "Умножить" 4 "Прибавить диапазон" 5 "Прибавить AV × множитель" 6 "Модуль" 7 "Минус модуль" 8 "Добавить уровневый список" 9 "Добавить действие активации" 10 "Выбрать заклинание" 11 "Выбрать текст" 12 "Установить AV × множитель" 13 "Умножить на AV × множитель" 14 "Умножить на 1 + AV × множитель" 15 "Установить текст" }
+enum PerkParam { 0 "Нет" 1 "Число" 2 "Число/AV, число" 3 "Уровневый список" 4 "Заклинание, текст, флаги" 5 "Заклинание" 6 "Строка" 7 "Текст (перевод)" }
+enum ProjType { 1 "Снаряд" 2 "Навесной" 4 "Луч" 8 "Пламя" 16 "Конус" 32 "Барьер" 64 "Стрела" }
+enum LocType { 0 "Рядом со ссылкой" 1 "В ячейке" 2 "У начала пакета" 3 "У места в редакторе" 4 "ID объекта" 5 "Тип объекта" 6 "Ключевое слово" 7 "Неизвестно" 8 "Алиас места" 9 "Алиас ссылки" 10 "Неизвестно 10" 11 "Неизвестно 11" 12 "У себя" }
+enum ScriptFlags { 0 "Локальный" 1 "Унаследован" 2 "Удалён" 3 "Унаследован и удалён" }
+
+flags RecCommon { 2 "Неиграбельный (Non-Playable)" 5 "Удалён" 12 "Игнорируется" }
+flags Biped { 0 "30 Голова" 1 "31 Волосы" 2 "32 Тело" 3 "33 Руки" 4 "34 Предплечья" 5 "35 Амулет" 6 "36 Кольцо" 7 "37 Ступни" 8 "38 Голени" 9 "39 Щит" 10 "40 Хвост" 11 "41 Длинные волосы" 12 "42 Диадема" 13 "43 Уши" 14 "44" 15 "45" 16 "46" 17 "47" 18 "48" 19 "49" 20 "50 Обезглавливание" 21 "51 Обезглавлен" 22 "52" 23 "53" 24 "54" 25 "55" 26 "56" 27 "57" 28 "58" 29 "59" 30 "60" 31 "61 FX01" }
+flags BodtGeneral { 0 "Влияет на голос (ARMA)" 4 "Неиграбельный (ARMO)" }
+flags WeapFlags { 0 "Игнорирует сопротивление обычному оружию" 3 "Нельзя выбросить" 5 "Встроенное оружие" 7 "Неиграбельное" }
+flags WeapFlags2 { 0 "Только игрок" 1 "NPC тратят боеприпасы" 4 "Мелкое преступление" 5 "Фикс. дальность" 6 "Не в обычном бою" 7 "Свой урон оружию" 9 "Очередь" 10 "Альтернативная вибрация" 11 "Длинные очереди" 12 "Не враждебное" 13 "Призванное оружие" }
+flags CritFlags { 0 "Только при смерти" }
+flags AmmoFlags { 0 "Игнорирует сопротивление обычному оружию" 1 "Неиграбельный" 2 "Не болт (стрела)" }
+flags PotionFlags { 0 "Без авторасчёта" 1 "Еда" 16 "Лекарство" 17 "Яд" }
+flags IngrFlags { 0 "Без авторасчёта" 1 "Еда" 8 "Ссылки сохраняются" }
+flags EnchFlags { 0 "Без авторасчёта" 2 "Продлевать при повторе" }
+flags SpellFlags { 0 "Ручная стоимость" 17 "Стартовое заклинание игрока" 19 "Область игнорирует преграды" 20 "Игнорирует сопротивление" 21 "Нельзя поглотить/отразить" 23 "Без изменений при двойном касте" }
+flags BookFlags { 0 "Обучает навыку" 1 "Нельзя взять" 2 "Обучает заклинанию" }
+flags LvlFlags { 0 "Со всех уровней ≤ уровня игрока" 1 "Для каждого предмета в количестве" 2 "Использовать все" 3 "Особая добыча" }
+flags ContFlags { 0 "Звуки при анимации" 1 "Обновляется" 2 "Показывать владельца" }
+flags MgefFlags { 0 "Враждебный" 1 "Восстанавливать" 2 "Вредный" 3 "Привязка к navmesh" 4 "Без события попадания" 8 "Рассеивает по ключ. словам" 9 "Без длительности" 10 "Без величины" 11 "Без области" 12 "FX сохраняется" 14 "Кровавые эффекты" 15 "Скрыт в интерфейсе" 17 "Без повторного каста" 21 "Сила влияет на величину" 22 "Сила влияет на длительность" 26 "Безболезненный" 27 "Без эффекта попадания" 28 "Не рассеивать при смерти" }
+flags NpcFlags { 0 "Женщина" 1 "Бессмертный (Essential)" 2 "Пресет CharGen" 3 "Возрождается" 4 "Авторасчёт характеристик" 5 "Уникальный" 6 "Не влияет на скрытность" 7 "Множитель уровня игрока" 8 "Использует шаблон" 11 "Защищённый" 14 "Призываемый" 16 "Не кровоточит" 18 "Свой порог bleedout" 19 "Анимации другого пола" 20 "Простой актёр" 29 "Призрак" 31 "Неуязвимый" }
+flags NpcTemplate { 0 "Черты" 1 "Характеристики" 2 "Фракции" 3 "Заклинания" 4 "Данные ИИ" 5 "Пакеты ИИ" 6 "Модель/анимация" 7 "Базовые данные" 8 "Инвентарь" 9 "Скрипт" 10 "Список пакетов" 11 "Данные атак" 12 "Ключевые слова" }
+flags AttackFlags { 0 "Игнорирует оружие" 1 "Удар щитом" 2 "Силовая атака" 3 "Левая рука" 4 "С вращением" 31 "Переопределение" }
+flags FactFlags { 0 "Скрыта от игрока" 1 "Особый бой" 6 "Отслеживает преступления" 7 "Игнор: убийство" 8 "Игнор: нападение" 9 "Игнор: кража" 10 "Игнор: проникновение" 11 "Не сообщать о преступлениях против членов" 12 "Штрафы по умолчанию" 13 "Игнор: карманная кража" 14 "Торговец" 15 "Может быть владельцем" 16 "Игнор: оборотень" }
+flags DestFlags { 0 "Ограничить урон" 1 "Отключить" 2 "Уничтожить" 3 "Игнор. внешний урон" }
+flags PerkScript { 0 "Выполнить сразу" 1 "Заменить стандартное" }
+flags CondType { 0 "ИЛИ (OR)" 1 "Использовать алиасы" 2 "Сравнить с глобальной" 3 "Использовать данные пакета" 4 "Поменять субъект и цель" }
+flags Enabled { 1 "Включён" }
+flags ProjFlags { 0 "Hitscan" 1 "Взрыв" 2 "Альт. триггер" 3 "Вспышка" 5 "Можно отключить" 6 "Можно подобрать" 7 "Сверхзвуковой" 8 "Пришпиливает" 9 "Сквозь мелкое прозрачное" 10 "Без коррекции прицела" 11 "Вращение" }
+flags HazdFlags { 0 "Только игрок" 1 "Длительность от заклинания" 2 "По нормали удара" 3 "Радиус от заклинания" 4 "Опустить на землю" }
+flags ExplFlags { 0 "Мировая ориентация" 1 "Сбивает: всегда" 2 "Сбивает: по формуле" 3 "Игнор. преграды" 4 "Толкать только источник" 5 "Игнор. подмену IS" 6 "Цепной" 7 "Без вибрации" }
+flags LighFlags { 0 "Динамический" 1 "Можно носить" 2 "Негативный" 3 "Мерцание" 5 "Выключен по умолчанию" 6 "Медленное мерцание" 7 "Пульсация" 8 "Медленная пульсация" 9 "Прожектор" 10 "Теневой прожектор" 11 "Теневая полусфера" 12 "Теневой всенаправленный" 13 "Portal-strict" }
+flags CstyFlags { 0 "Дуэль" 1 "Фланговый обход" 2 "Два оружия" }
+
+mixin Id { EDID! EditorID "EditorID" zstr }
+mixin Vmad { VMAD Scripts "Скрипты" vmad }
+mixin Obnd { OBND! Bounds "Границы объекта" struct { X1 "X мин" i16 Y1 "Y мин" i16 Z1 "Z мин" i16 X2 "X макс" i16 Y2 "Y макс" i16 Z2 "Z макс" i16 } }
+mixin Full { FULL! Name "Имя" lstr }
+mixin Kw { KWDA Keywords "Ключевые слова" array(form(KYWD)) count KSIZ:u32 }
+mixin Desc { DESC! Description "Описание" lstr }
+mixin Model { MODL Model "Модель" zstr  MODT ModelInfo "Данные модели" bytes  MODS ModelTextures "Замена текстур" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 }) }
+mixin Icon { ICON Icon "Иконка" zstr  MICO SmallIcon "Малая иконка" zstr }
+mixin Snd { YNAM PickupSound "Звук: взять" form(SNDR)  ZNAM DropSound "Звук: положить" form(SNDR) }
+mixin Etyp { ETYP EquipType "Тип экипировки" form(EQUP) }
+mixin Mdob { MDOB MenuObject "Объект в меню" form(STAT) }
+mixin Body {
+  BOD2! Body "Слоты тела" struct { Slots "Слоты" flags(u32,Biped) ArmorType "Тип брони" enum(u32,ArmorType) }
+  BODT BodyOld "Слоты тела (старый формат)" struct { Slots "Слоты" flags(u32,Biped) General "Общие флаги" flags(u8,BodtGeneral) _ bytes(3) ArmorType "Тип брони" enum(u32,ArmorType) }
+}
+mixin Dest {
+  DEST Destructible "Разрушаемость" struct { Health "Здоровье" i32 Count "Число стадий" u8 Vats "Цель VATS" enum(u8,Bool) _ bytes(2) }
+  repeat DestStages "Стадии разрушения" {
+    DSTD! Stage "Стадия" struct { HealthPct "Здоровье %" u8 Index "Индекс" u8 ModelStage "Стадия модели" u8 Flags "Флаги" flags(u8,DestFlags) SelfDamage "Урон себе/с" i32 Explosion "Взрыв" form(EXPL) Debris "Обломки" form(DEBR) DebrisCount "Число обломков" i32 }
+    DMDL Model "Модель" zstr  DMDT ModelInfo "Данные модели" bytes
+    DMDS Textures "Замена текстур" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+    DSTF! End "Конец" marker
+  }
+}
+mixin CondItems {
+    CTDA! Condition "Условие" struct {
+      Op "Сравнение" condop  _ bytes(3)
+      Value "Значение" union(CondValue) { 0: f32 1: form(GLOB) }
+      Function "Функция" condfn  _ bytes(2)
+      Param1 "Параметр 1" condparam(1)
+      Param2 "Параметр 2" condparam(2)
+      RunOn "Проверять на" enum(u32,RunOn)
+      Reference "Ссылка" union(CondRef) { 0: u32 1: form() }
+      Param3 "Параметр 3" i32
+    }
+    CIS1 Text1 "Текстовый параметр 1" zstr
+    CIS2 Text2 "Текстовый параметр 2" zstr
+}
+mixin Cond { repeat Conditions "Условия" { use CondItems } }
+mixin Effects {
+  repeat Effects "Магические эффекты" {
+    EFID! Effect "Базовый эффект" form(MGEF)
+    EFIT! Data "Параметры" struct { Magnitude "Величина" f32 Area "Область" u32 Duration "Длительность" u32 }
+    use Cond
+  }
+}
+mixin Coed { COED Extra "Владелец/состояние" struct { Owner "Владелец" form(NPC_,FACT) Rank "Глобальная / ранг" union(CoedOwner) { 0: bytes(4) 1: form(GLOB) 2: i32 } Condition "Состояние" f32 } }
+mixin Items {
+  repeat Items "Предметы" count COCT:u32 {
+    CNTO! Item "Предмет" struct { Item "Предмет" form(ARMO,AMMO,APPA,MISC,WEAP,BOOK,LVLI,KEYM,ALCH,INGR,LIGH,SLGM,SCRL) Count "Количество" i32=1 }
+    use Coed
+  }
+}
+mixin Spit { SPIT! Data "Данные" struct { Cost "Базовая стоимость" u32 Flags "Флаги" flags(u32,SpellFlags) Type "Тип" enum(u32,SpellType) ChargeTime "Время зарядки" f32 CastType "Тип применения" enum(u32,CastType)=1 Delivery "Доставка" enum(u32,Delivery) CastDuration "Длительность каста" f32 Range "Дальность" f32 HalfCostPerk "Перк половинной стоимости" form(PERK) } }
+
+# ───────── Предметы ─────────
+record WEAP "Оружие" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Icon
+  EITM Enchantment "Зачарование" form(ENCH)
+  EAMT EnchantCharge "Заряд зачарования" u16
+  use Dest use Etyp
+  BIDS BashImpact "Эффект удара (bash)" form(IPDS)
+  BAMT BlockMaterial "Материал блока" form(MATT)
+  use Snd use Kw use Desc
+  MOD3 ScopeModel "Модель прицела" zstr  MO3T ScopeModelInfo "Данные модели прицела" bytes
+  MO3S ScopeTextures "Текстуры прицела" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  EFSD ScopeEffect "Эффект прицела" form(EFSH)
+  NNAM EmbeddedNode "Узел встроенного оружия" zstr
+  INAM ImpactData "Набор эффектов попадания" form(IPDS)
+  WNAM FirstPersonModel "Модель от 1-го лица" form(STAT)
+  SNAM AttackSound "Звук атаки" form(SNDR)
+  XNAM AttackSound2D "Звук атаки 2D" form(SNDR)
+  NAM7 AttackLoopSound "Звук цикла атаки" form(SNDR)
+  TNAM AttackFailSound "Звук промаха" form(SNDR)
+  UNAM IdleSound "Звук покоя" form(SNDR)
+  NAM9 EquipSound "Звук: достать" form(SNDR)
+  NAM8 UnequipSound "Звук: убрать" form(SNDR)
+  DATA! Game "Основное" struct { Value "Стоимость" u32 Weight "Вес" f32 Damage "Урон" u16 }
+  DNAM! Data "Данные оружия" struct {
+    AnimType "Тип оружия" enum(u8,WeaponAnim)=1 _ bytes(3)
+    Speed "Скорость" f32=1 Reach "Досягаемость" f32=1
+    Flags "Флаги" flags(u16,WeapFlags) _ bytes(2)
+    SightFov "FOV прицела" f32 _ bytes(4)
+    VatsChance "Шанс VATS" u8 AttackAnim "Анимация атаки" enum(u8,AttackAnim)=255
+    Projectiles "Снарядов" u8=1 EmbeddedAV "AV встроенного оружия" u8
+    RangeMin "Мин. дальность" f32 RangeMax "Макс. дальность" f32
+    OnHit "При попадании" enum(u32,OnHit)
+    Flags2 "Флаги 2" flags(u32,WeapFlags2)
+    AnimAttackMult "Множ. анимации атаки" f32=1 FireRate "Скорострельность" f32
+    RumbleLeft "Вибрация: левая" f32 RumbleRight "Вибрация: правая" f32 RumbleDuration "Вибрация: длительность" f32
+    DamageToWeapon "Урон оружию" f32 ShotsPerSec "Атак в секунду" f32 _ bytes(4)
+    Skill "Навык" enum(i32,Skill)=6 _ bytes(8)
+    Resist "Сопротивление" enum(i32,ActorValue)=-1 _ bytes(4)
+    Stagger "Пошатывание" f32
+  }
+  CRDT! Critical "Критический удар" struct { Damage "Крит. урон" u16 _ bytes(2) Mult "Множ. шанса" f32=1 Flags "Флаги" flags(u8,CritFlags) _ bytes(7) Effect "Эффект" form(SPEL) _ bytes(4) }
+  VNAM! DetectionLevel "Громкость" enum(u32,SoundLevel)=1
+  CNAM Template "Шаблон" form(WEAP)
+}
+record ARMO "Броня" "Предметы" {
+  use Id use Vmad use Obnd use Full
+  EITM Enchantment "Зачарование" form(ENCH)
+  EAMT EnchantCharge "Заряд зачарования" u16
+  MOD2 MaleModel "Мужская модель (мир)" zstr  MO2T MaleModelInfo "Данные мужской модели" bytes
+  MO2S MaleTextures "Замена текстур (муж.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  ICON MaleIcon "Иконка (муж.)" zstr  MICO MaleSmallIcon "Малая иконка (муж.)" zstr
+  MOD4 FemaleModel "Женская модель (мир)" zstr  MO4T FemaleModelInfo "Данные женской модели" bytes
+  MO4S FemaleTextures "Замена текстур (жен.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  ICO2 FemaleIcon "Иконка (жен.)" zstr  MIC2 FemaleSmallIcon "Малая иконка (жен.)" zstr
+  use Body use Dest use Snd
+  BMCT RagdollTemplate "Шаблон рэгдолла" zstr
+  use Etyp
+  BIDS BashImpact "Эффект удара (bash)" form(IPDS)
+  BAMT BlockMaterial "Материал блока" form(MATT)
+  RNAM! Race "Раса" form(RACE)
+  use Kw use Desc
+  each MODL Armature "Части брони (ARMA)" form(ARMA)
+  DATA! Data "Основное" struct { Value "Стоимость" i32 Weight "Вес" f32 }
+  DNAM! ArmorRating "Защита" div(i32,100)
+  TNAM Template "Шаблон" form(ARMO)
+}
+record ARMA "Часть брони" "Предметы" {
+  use Id use Body
+  RNAM! Race "Основная раса" form(RACE)
+  DNAM! Data "Данные" struct { MalePriority "Приоритет (муж.)" u8 FemalePriority "Приоритет (жен.)" u8 MaleSlider "Ползунок веса (муж.)" flags(u8,Enabled) FemaleSlider "Ползунок веса (жен.)" flags(u8,Enabled) _ bytes(2) DetectionSound "Шумность" u8 _ bytes(1) WeaponAdjust "Сдвиг оружия" f32 }
+  MOD2 MaleModel "Модель (муж.)" zstr  MO2T MaleModelInfo "Данные модели (муж.)" bytes
+  MO2S MaleTextures "Замена текстур (муж.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  MOD3 FemaleModel "Модель (жен.)" zstr  MO3T FemaleModelInfo "Данные модели (жен.)" bytes
+  MO3S FemaleTextures "Замена текстур (жен.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  MOD4 Male1stModel "1-е лицо (муж.)" zstr  MO4T Male1stInfo "Данные 1-го лица (муж.)" bytes
+  MO4S Male1stTextures "Текстуры 1-го лица (муж.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  MOD5 Female1stModel "1-е лицо (жен.)" zstr  MO5T Female1stInfo "Данные 1-го лица (жен.)" bytes
+  MO5S Female1stTextures "Текстуры 1-го лица (жен.)" carray(struct { Name "3D-имя" lenstr4 Texture "Набор текстур" form(TXST) Index "3D-индекс" i32 })
+  NAM0 MaleSkin "Текстура кожи (муж.)" form(TXST)
+  NAM1 FemaleSkin "Текстура кожи (жен.)" form(TXST)
+  NAM2 MaleSkinSwap "Замена кожи (муж.)" form(FLST)
+  NAM3 FemaleSkinSwap "Замена кожи (жен.)" form(FLST)
+  each MODL Races "Дополнительные расы" form(RACE)
+  SNDD Footsteps "Звук шагов" form(FSTS)
+  ONAM ArtObject "Арт-объект" form(ARTO)
+}
+record AMMO "Боеприпасы" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Icon use Dest use Snd use Desc use Kw
+  DATA! Data "Данные" struct { Projectile "Снаряд" form(PROJ) Flags "Флаги" flags(u32,AmmoFlags)=4 Damage "Урон" f32 Value "Стоимость" u32 Weight "Вес" f32 }
+  ONAM ShortName "Короткое имя" zstr
+}
+record ALCH "Зелья и еда" "Предметы" {
+  use Id use Vmad use Obnd use Full use Kw use Desc use Model use Dest use Icon use Snd use Etyp
+  DATA! Weight "Вес" f32
+  ENIT! Data "Данные" struct { Value "Стоимость" i32 Flags "Флаги" flags(u32,PotionFlags) Addiction "Зависимость" form(SPEL) AddictionChance "Шанс зависимости" f32 UseSound "Звук употребления" form(SNDR) }
+  use Effects
+}
+record INGR "Ингредиенты" "Предметы" {
+  use Id use Vmad use Obnd use Full use Kw use Model use Icon use Dest use Etyp use Snd
+  DATA! Data "Основное" struct { Value "Стоимость" i32 Weight "Вес" f32 }
+  ENIT! Effect "Данные эффектов" struct { IngredientValue "Стоимость эффектов" i32 Flags "Флаги" flags(u32,IngrFlags) }
+  use Effects
+}
+record BOOK "Книги" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Icon
+  DESC! Text "Текст книги" lstr
+  use Dest use Snd use Kw
+  DATA! Data "Данные" struct { Flags "Флаги" flags(u8,BookFlags) Type "Тип" enum(u8,BookType) _ bytes(2) Teaches "Обучает" union(BookTeaches) { 0: bytes(4) 1: enum(i32,Skill) 2: form(SPEL) } Value "Стоимость" u32 Weight "Вес" f32 }
+  INAM InventoryArt "Модель в инвентаре" form(STAT)
+  CNAM! Description "Описание" lstr
+}
+record SCRL "Свитки" "Предметы" {
+  use Id use Vmad use Obnd use Full use Kw use Mdob use Etyp use Desc use Model use Dest use Snd
+  DATA! Item "Основное" struct { Value "Стоимость" u32 Weight "Вес" f32 }
+  use Spit use Effects
+}
+record MISC "Разное" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Icon use Dest use Snd use Kw
+  DATA! Data "Основное" struct { Value "Стоимость" i32 Weight "Вес" f32 }
+}
+record KEYM "Ключи" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Icon use Dest use Snd use Kw
+  DATA! Data "Основное" struct { Value "Стоимость" i32 Weight "Вес" f32 }
+}
+record SLGM "Камни душ" "Предметы" {
+  use Id use Obnd use Full use Model use Icon use Dest use Snd use Kw
+  DATA! Data "Основное" struct { Value "Стоимость" u32 Weight "Вес" f32 }
+  SOUL! Soul "Душа внутри" enum(u8,SoulGem)
+  SLCP! Capacity "Вместимость" enum(u8,SoulGem)=1
+  NAM0 LinkedTo "Связан с" form(SLGM)
+}
+record LIGH "Источники света" "Предметы" {
+  use Id use Vmad use Obnd use Model use Dest use Full use Icon
+  DATA! Data "Данные" struct { Time "Время горения" i32=-1 Radius "Радиус" u32=256 Color "Цвет" rgba Flags "Флаги" flags(u32,LighFlags) Falloff "Затухание" f32=1 Fov "FOV" f32=90 NearClip "Ближняя граница" f32 FlickerPeriod "Мерцание: период" f32 FlickerIntensity "Мерцание: яркость" f32 FlickerMovement "Мерцание: движение" f32 Value "Стоимость" u32 Weight "Вес" f32 }
+  FNAM! Fade "Яркость (fade)" f32=1
+  SNAM Sound "Звук" form(SNDR)
+  LNAM LensFlare "Блик" form(LENS)
+}
+record COBJ "Рецепты крафта" "Предметы" {
+  use Id use Items use Cond
+  CNAM! Result "Создаваемый предмет" form(ALCH,AMMO,ARMO,BOOK,INGR,KEYM,LIGH,MISC,SCRL,SLGM,WEAP)
+  BNAM! Workbench "Верстак (ключ. слово)" form(KYWD)
+  NAM1! Count "Количество" u16=1
+}
+record CONT "Контейнеры" "Предметы" {
+  use Id use Vmad use Obnd use Full use Model use Items use Dest
+  DATA! Data "Данные" struct { Flags "Флаги" flags(u8,ContFlags) Weight "Вес" f32 }
+  SNAM OpenSound "Звук открытия" form(SNDR)
+  QNAM CloseSound "Звук закрытия" form(SNDR)
+}
+record LVLI "Списки предметов" "Предметы" {
+  use Id use Obnd
+  LVLD! ChanceNone "Шанс пустоты %" u8
+  LVLF! Flags "Флаги" flags(u8,LvlFlags)
+  LVLG Global "Глобальная (шанс)" form(GLOB)
+  repeat Entries "Записи" count LLCT:u8 {
+    LVLO! Entry "Запись" struct { Level "Уровень" u16=1 _ bytes(2) Item "Предмет" form(ALCH,AMMO,APPA,ARMO,BOOK,INGR,KEYM,LIGH,LVLI,MISC,SCRL,SLGM,WEAP) Count "Количество" u16=1 _ bytes(2) }
+    use Coed
+  }
+}
+record OTFT "Комплекты одежды" "Предметы" {
+  use Id
+  INAM! Items "Предметы" array(form(ARMO,LVLI))
+}
+# ───────── Персонажи ─────────
+record NPC_ "NPC" "Персонажи" {
+  use Id use Vmad use Obnd
+  ACBS! Config "Конфигурация" struct { Flags "Флаги" flags(u32,NpcFlags)=16 MagickaOffset "Смещение магии" i16 StaminaOffset "Смещение запаса сил" i16 Level "Уровень" union(NpcLevel) { 0: u16=1 1: div(u16,1000) } MinLevel "Мин. уровень" u16 MaxLevel "Макс. уровень" u16 SpeedMult "Скорость %" u16=100 Disposition "Отношение (не исп.)" i16=35 TemplateFlags "Берёт из шаблона" flags(u16,NpcTemplate) HealthOffset "Смещение здоровья" i16 Bleedout "Порог bleedout" u16 }
+  each SNAM Factions "Фракции" struct { Faction "Фракция" form(FACT) Rank "Ранг" i8 _ bytes(3) }
+  INAM DeathItem "Добыча при смерти" form(LVLI)
+  VTCK! Voice "Голос" form(VTYP)
+  TPLT Template "Шаблон" form(LVLN,NPC_)
+  RNAM! Race "Раса" form(RACE)
+  each SPLO Spells "Заклинания и способности" form(SPEL,SHOU,LVSP) count SPCT:u32
+  use Dest
+  WNAM Skin "Кожа (броня)" form(ARMO)
+  ANAM FarModel "Дальняя модель" form(ARMO)
+  ATKR AttackRace "Раса атак" form(RACE)
+  repeat Attacks "Атаки" {
+    ATKD! Attack "Атака" struct { DamageMult "Множ. урона" f32=1 Chance "Шанс" f32=1 Spell "Заклинание" form(SPEL,SHOU) Flags "Флаги" flags(u32,AttackFlags) Angle "Угол" f32 StrikeAngle "Угол удара" f32 Stagger "Пошатывание" f32 Type "Тип атаки" form(KYWD) Knockdown "Сбивание" f32 Recovery "Восстановление" f32 StaminaMult "Множ. запаса сил" f32=1 }
+    ATKE! Event "Событие атаки" zstr
+  }
+  SPOR SpectatorPackages "Пакеты: зритель" form(FLST)
+  OCOR DeadBodyPackages "Пакеты: труп" form(FLST)
+  GWOR GuardPackages "Пакеты: стража" form(FLST)
+  ECOR CombatPackages "Пакеты: бой" form(FLST)
+  each PRKR Perks "Перки" struct { Perk "Перк" form(PERK) Rank "Ранг" u8=1 _ bytes(3) } count PRKZ:u32
+  use Items
+  AIDT! AI "Поведение ИИ" struct { Aggression "Агрессия" enum(u8,Aggression) Confidence "Уверенность" enum(u8,Confidence)=2 Energy "Энергия" u8=50 Morality "Мораль" enum(u8,Morality)=3 Mood "Настроение" enum(u8,Mood) Assistance "Помощь" enum(u8,Assistance) AggroRadius "Радиус агрессии" enum(u8,Bool) _ bytes(1) Warn "Предупреждение" u32 WarnAttack "Предупр./атака" u32 Attack "Атака" u32 }
+  each PKID Packages "Пакеты ИИ" form(PACK)
+  use Kw
+  CNAM! Class "Класс" form(CLAS)
+  use Full
+  SHRT ShortName "Короткое имя" lstr
+  DATA! Marker "Маркер" marker
+  DNAM! Stats "Навыки и характеристики" struct {
+    Skills "Навыки" struct { OneHanded "Одноручное" u8=15 TwoHanded "Двуручное" u8=15 Marksman "Стрельба" u8=15 Block "Блокирование" u8=15 Smithing "Кузнечное дело" u8=15 HeavyArmor "Тяжёлая броня" u8=15 LightArmor "Лёгкая броня" u8=15 Pickpocket "Карманные кражи" u8=15 Lockpicking "Взлом" u8=15 Sneak "Скрытность" u8=15 Alchemy "Алхимия" u8=15 Speechcraft "Красноречие" u8=15 Alteration "Изменение" u8=15 Conjuration "Колдовство" u8=15 Destruction "Разрушение" u8=15 Illusion "Иллюзия" u8=15 Restoration "Восстановление" u8=15 Enchanting "Зачарование" u8=15 }
+    Offsets "Смещения навыков" struct { OneHanded "Одноручное" u8 TwoHanded "Двуручное" u8 Marksman "Стрельба" u8 Block "Блокирование" u8 Smithing "Кузнечное дело" u8 HeavyArmor "Тяжёлая броня" u8 LightArmor "Лёгкая броня" u8 Pickpocket "Карманные кражи" u8 Lockpicking "Взлом" u8 Sneak "Скрытность" u8 Alchemy "Алхимия" u8 Speechcraft "Красноречие" u8 Alteration "Изменение" u8 Conjuration "Колдовство" u8 Destruction "Разрушение" u8 Illusion "Иллюзия" u8 Restoration "Восстановление" u8 Enchanting "Зачарование" u8 }
+    Health "Здоровье" u16=50 Magicka "Магия" u16=50 Stamina "Запас сил" u16=50 _ bytes(2) FarDistance "Дальность дальней модели" f32 GearedWeapons "Оружия наготове" u8 _ bytes(3)
+  }
+  each PNAM HeadParts "Части головы" form(HDPT)
+  HCLF HairColor "Цвет волос" form(CLFM)
+  ZNAM CombatStyle "Стиль боя" form(CSTY)
+  GNAM GiftFilter "Фильтр подарков" form(FLST)
+  NAM5! Unknown5 "NAM5 (служебное)" u16=255
+  NAM6! Height "Рост" f32=1
+  NAM7! Weight "Вес тела" f32=50
+  NAM8! SoundLevel "Громкость" enum(u32,SoundLevel)=1
+  repeat SoundTypes "Звуки" {
+    CSDT! Type "Тип" enum(u32,ActorSound)
+    repeat Sounds "Звуки" { CSDI! Sound "Звук" form(SNDR) CSDC! Chance "Шанс %" u8=100 }
+  }
+  CSCR InheritSounds "Звуки как у" form(NPC_)
+  DOFT DefaultOutfit "Одежда" form(OTFT)
+  SOFT SleepOutfit "Одежда для сна" form(OTFT)
+  DPLT DefaultPackages "Список пакетов" form(FLST)
+  CRIF CrimeFaction "Фракция преступлений" form(FACT)
+  FTST HeadTexture "Текстура головы" form(TXST)
+  QNAM TextureLighting "Тон кожи" struct { R "R" f32 G "G" f32 B "B" f32 }
+  NAM9 FaceMorph "Морфы лица" struct { NoseLong "Нос: длина" f32 NoseUp "Нос: высота" f32 JawUp "Челюсть: высота" f32 JawWide "Челюсть: ширина" f32 JawForward "Челюсть: вперёд" f32 CheeksUp "Щёки: высота" f32 CheeksForward "Щёки: вперёд" f32 EyesUp "Глаза: высота" f32 EyesIn "Глаза: сведение" f32 BrowsUp "Брови: высота" f32 BrowsIn "Брови: сведение" f32 BrowsForward "Брови: вперёд" f32 LipsUp "Губы: высота" f32 LipsIn "Губы: вперёд" f32 ChinWide "Подбородок: ширина" f32 ChinUp "Подбородок: высота" f32 ChinUnderbite "Подбородок: прикус" f32 EyesForward "Глаза: вперёд" f32 Vampire "Вампиризм" f32 }
+  NAMA FaceParts "Детали лица" struct { Nose "Нос" u32 Unknown "Неизвестно" i32=-1 Eyes "Глаза" u32 Mouth "Рот" u32 }
+  repeat Tints "Слои окраски" { TINI! Index "Индекс" u16 TINC! Color "Цвет" rgba TINV! Value "Сила" div(u32,100) TIAS! Preset "Пресет" i16=-1 }
+}
+record LVLN "Списки NPC" "Персонажи" {
+  use Id use Obnd
+  LVLD! ChanceNone "Шанс пустоты %" u8
+  LVLF! Flags "Флаги" flags(u8,LvlFlags)
+  LVLG Global "Глобальная (шанс)" form(GLOB)
+  repeat Entries "Записи" count LLCT:u8 {
+    LVLO! Entry "Запись" struct { Level "Уровень" u16=1 _ bytes(2) Npc "NPC" form(NPC_,LVLN) Count "Количество" u16=1 _ bytes(2) }
+    use Coed
+  }
+  use Model
+}
+record FACT "Фракции" "Персонажи" {
+  use Id use Full
+  each XNAM Relations "Отношения" struct { Faction "Фракция" form(FACT,RACE) Modifier "Модификатор" i32 Reaction "Реакция в бою" enum(u32,GroupReaction) }
+  DATA! Flags "Флаги" flags(u32,FactFlags)
+  JAIL Jail "Маркер тюрьмы" form(REFR)  WAIT FollowerWait "Маркер ожидания спутника" form(REFR)
+  STOL StolenGoods "Сундук краденого" form(REFR)  PLCN PlayerItems "Сундук вещей игрока" form(REFR)
+  CRGR CrimeGroup "Общий список преступлений" form(FLST)  JOUT JailOutfit "Тюремная одежда" form(OTFT)
+  CRVA! Crime "Штрафы" struct { Arrest "Арест" enum(u8,Bool) AttackOnSight "Атака на месте" enum(u8,Bool) Murder "Убийство" u16 Assault "Нападение" u16 Trespass "Проникновение" u16 Pickpocket "Карманная кража" u16 Unknown "Неизвестно" u16 StealMult "Множ. кражи" f32 Escape "Побег" u16 Werewolf "Оборотень" u16 }
+  repeat Ranks "Ранги" { RNAM! Rank "Номер" u32 MNAM MaleTitle "Титул (муж.)" lstr FNAM FemaleTitle "Титул (жен.)" lstr INAM Insignia "Знак (не исп.)" zstr }
+  VEND VendorList "Список торговца" form(FLST)  VENC VendorChest "Сундук торговца" form(REFR)
+  VENV! Vendor "Торговля" struct { StartHour "Начало, ч" u16 EndHour "Конец, ч" u16=24 Radius "Радиус" u16 _ bytes(2) StolenOnly "Только краденое" enum(u8,Bool) Invert "Инвертировать список" enum(u8,Bool) _ bytes(2) }
+  PLVD VendorLocation "Место торговли" struct { Type "Тип" enum(i32,LocType) Location "Место" union(LocValue) { 0: form(REFR,ACHR) 1: form(CELL) 4: form() 5: u32 6: form(KYWD) 8: i32 9: i32 else: bytes(4) } Radius "Радиус" i32 }
+  CITC ConditionCount "Число условий" u32
+  use Cond
+}
+record CLAS "Классы" "Персонажи" {
+  use Id use Full use Desc use Icon
+  DATA! Data "Данные" struct { _ bytes(4) Teaches "Обучает" enum(i8,ClassSkill)=-1 MaxTraining "Макс. уровень обучения" u8
+    OneHanded "Вес: одноручное" u8 TwoHanded "Вес: двуручное" u8 Marksman "Вес: стрельба" u8 Block "Вес: блок" u8 Smithing "Вес: кузнечное дело" u8 HeavyArmor "Вес: тяжёлая броня" u8 LightArmor "Вес: лёгкая броня" u8 Pickpocket "Вес: карманные кражи" u8 Lockpicking "Вес: взлом" u8 Sneak "Вес: скрытность" u8 Alchemy "Вес: алхимия" u8 Speechcraft "Вес: красноречие" u8 Alteration "Вес: изменение" u8 Conjuration "Вес: колдовство" u8 Destruction "Вес: разрушение" u8 Illusion "Вес: иллюзия" u8 Restoration "Вес: восстановление" u8 Enchanting "Вес: зачарование" u8
+    Bleedout "Порог bleedout" f32=0.1 VoicePoints "Очки голоса" u32 HealthWeight "Вес: здоровье" u8=1 MagickaWeight "Вес: магия" u8=1 StaminaWeight "Вес: запас сил" u8=1 _ bytes(1) }
+}
+record CSTY "Стили боя" "Персонажи" {
+  use Id
+  CSGD! General "Общее" struct { Offensive "Атака" f32=0.5 Defensive "Защита" f32=0.5 GroupOffensive "Атака в группе" f32=1 Melee "Оценка: ближний" f32=1 Magic "Оценка: магия" f32=1 Ranged "Оценка: дальний" f32=1 Shout "Оценка: крик" f32=1 Unarmed "Оценка: кулаки" f32=1 Staff "Оценка: посох" f32=1 AvoidThreat "Избегать угрозы" f32=0.2 }
+  CSMD Unknown "CSMD (служебное)" bytes
+  CSME! MeleeData "Ближний бой" struct { AttackStaggered "Атака пошатнувшегося" f32=1 PowerStaggered "Силовая по пошатнувшемуся" f32=1 PowerBlocking "Силовая по блоку" f32=1 Bash "Удар щитом" f32=1 BashRecoil "Щитом при отдаче" f32=1 BashAttack "Щитом по атаке" f32=1 BashPower "Щитом по силовой" f32=1 Special "Особая атака" f32=1 }
+  CSCR! Close "Близкая дистанция" struct { Circle "Кружение" f32=0.2 Fallback "Отступление" f32=0.2 Flank "Дистанция фланга" f32 Stalk "Время слежки" f32 }
+  CSLR! Long "Дальняя дистанция" struct { Strafe "Стрейф" f32=0.2 }
+  CSFL! Flight "Полёт" struct { Hover "Зависание" f32=0.5 DiveBomb "Пикирование" f32=0.5 GroundAttack "Атака с земли" f32=0.5 HoverTime "Время зависания" f32=0.5 GroundTime "Время на земле" f32=0.5 Perch "Атака с насеста" f32=0.5 PerchTime "Время на насесте" f32=0.5 FlyingAttack "Атака в полёте" f32=0.5 }
+  DATA! Flags "Флаги" flags(u32,CstyFlags)
+}
+# ───────── Магия ─────────
+record SPEL "Заклинания" "Магия" {
+  use Id use Obnd use Full use Kw use Mdob
+  ETYP! EquipType "Тип экипировки" form(EQUP)
+  use Desc use Spit use Effects
+}
+record MGEF "Магические эффекты" "Магия" {
+  use Id use Vmad use Full use Mdob use Kw
+  DATA! Data "Данные" struct {
+    Flags "Флаги" flags(u32,MgefFlags) BaseCost "Базовая стоимость" f32
+    AssocItem "Связанный объект" union(MgefAssoc) { 1: form(LIGH) 2: form(WEAP,ARMO) 3: form(NPC_) 4: form(HAZD) 5: form(SPEL) 6: form(RACE) 7: form(ENCH) 8: form(KYWD) else: form() }
+    Skill "Школа магии" enum(i32,ActorValue)=-1 Resist "Сопротивление" enum(i32,ActorValue)=-1
+    CounterCount "Число контрэффектов" u16 _ bytes(2)
+    CastingLight "Свет при касте" form(LIGH) TaperWeight "Затухание: вес" f32
+    HitShader "Шейдер попадания" form(EFSH) EnchantShader "Шейдер зачарования" form(EFSH)
+    MinSkill "Мин. навык" u32 SpellArea "Область" u32 CastTime "Время каста" f32
+    TaperCurve "Затухание: кривая" f32 TaperDuration "Затухание: длительность" f32 SecondAVWeight "Вес второго AV" f32
+    Archetype "Архетип" enum(u32,Archetype) ActorValue "Параметр (AV)" enum(i32,ActorValue)=-1
+    Projectile "Снаряд" form(PROJ) Explosion "Взрыв" form(EXPL)
+    CastType "Тип применения" enum(u32,CastType)=1 Delivery "Доставка" enum(u32,Delivery)
+    SecondAV "Второй параметр (AV)" enum(i32,ActorValue)=-1
+    CastingArt "Арт каста" form(ARTO) HitArt "Арт попадания" form(ARTO) Impact "Эффект удара" form(IPDS)
+    SkillUsage "Множ. опыта навыка" f32=1 DualArt "Арт двойного каста" form(DUAL) DualScale "Масштаб двойного каста" f32=1
+    EnchantArt "Арт зачарования" form(ARTO) HitVisuals "Визуал попадания" form(RFCT) EnchantVisuals "Визуал зачарования" form(RFCT)
+    EquipAbility "Способность при экипировке" form(SPEL) ImageSpace "Image Space" form(IMAD) Perk "Даёт перк" form(PERK)
+    SoundLevel "Громкость каста" enum(u32,SoundLevel)=1 AiScore "ИИ: оценка" f32 AiDelay "ИИ: задержка" f32
+  }
+  each ESCE CounterEffects "Контрэффекты" form(MGEF)
+  SNDD Sounds "Звуки" array(struct { Type "Тип" enum(u32,MgefSound) Sound "Звук" form(SNDR) })
+  DNAM! Description "Описание" lstr
+  use Cond
+}
+record ENCH "Зачарования" "Магия" {
+  use Id use Obnd use Full
+  ENIT! Data "Данные" struct { Cost "Стоимость" i32 Flags "Флаги" flags(u32,EnchFlags) CastType "Тип применения" enum(u32,CastType) Amount "Заряд" i32 Delivery "Доставка" enum(u32,Delivery) Type "Тип" enum(u32,EnchType)=6 ChargeTime "Время зарядки" f32 Base "Базовое зачарование" form(ENCH) WornRestrictions "Ограничения слотов" form(FLST) }
+  use Effects
+}
+record PERK "Перки" "Магия" {
+  use Id use Vmad use Full use Desc use Icon use Cond
+  DATA! Data "Данные" struct { Trait "Черта" enum(u8,Bool) Level "Уровень" u8 Ranks "Рангов" u8=1 Playable "Доступен игроку" enum(u8,Bool)=1 Hidden "Скрыт" enum(u8,Bool) }
+  NNAM Next "Следующий перк" form(PERK)
+  repeat Effects "Эффекты перка" {
+    PRKE! Header "Заголовок" struct { Type "Тип" enum(u8,PerkEffect)=1 Rank "Ранг" u8 Priority "Приоритет" u8 }
+    DATA! Effect "Эффект" union(PerkData) { 0: struct { Quest "Квест" form(QUST) Stage "Стадия" u16 _ bytes(2) } 1: form(SPEL) 2: struct { EntryPoint "Точка входа" enum(u8,EntryPoint) Function "Функция" enum(u8,PerkFunc) Tabs "Вкладок условий" u8 } }
+    repeat PerkConditions "Условия перка" { PRKC! RunOn "Вкладка" i8 use Cond }
+    EPFT ParamType "Тип параметра" enum(u8,PerkParam)
+    EPF2 Button "Надпись кнопки" lstr
+    EPF3 ScriptFlags "Флаги скрипта" struct { Flags "Флаги" flags(u16,PerkScript) FragmentIndex "Фрагмент" u16 }
+    EPFD Param "Параметр" union(Epfd) { 1: f32 2: struct { A "Число 1" f32 B "Число 2" f32 } 3: form(LVLI) 4: form(SPEL) 5: form(SPEL) 6: zstr 7: lstr 8: struct { ActorValue "Параметр (AV), как число" f32 Mult "Множитель" f32 } else: bytes }
+    PRKF! End "Конец" marker
+  }
+}
+record SHOU "Крики" "Магия" {
+  use Id use Full use Mdob use Etyp use Desc
+  each SNAM Words "Слова силы" struct { Word "Слово" form(WOOP) Spell "Заклинание" form(SPEL) Recovery "Перезарядка" f32 }
+}
+record WOOP "Слова силы" "Магия" { use Id use Full TNAM! Translation "Перевод" lstr }
+record LVSP "Списки заклинаний" "Магия" {
+  use Id use Obnd
+  LVLD! ChanceNone "Шанс пустоты %" u8
+  LVLF! Flags "Флаги" flags(u8,LvlFlags)
+  repeat Entries "Записи" count LLCT:u8 { LVLO! Entry "Запись" struct { Level "Уровень" u16=1 _ bytes(2) Spell "Заклинание" form(SPEL,LVSP) Count "Количество" u16=1 _ bytes(2) } }
+}
+record PROJ "Снаряды" "Магия" {
+  use Id use Obnd use Full use Model use Dest
+  DATA! Data "Данные" struct { Flags "Флаги" flags(u16,ProjFlags) Type "Тип" enum(u16,ProjType)=1 Gravity "Гравитация" f32 Speed "Скорость" f32=1000 Range "Дальность" f32=10000 Light "Свет" form(LIGH) MuzzleLight "Свет вспышки" form(LIGH) TracerChance "Шанс трассера" f32 AltProximity "Альт. взрыв: близость" f32 AltTimer "Альт. взрыв: таймер" f32 Explosion "Взрыв" form(EXPL) Sound "Звук" form(SNDR) MuzzleDuration "Вспышка: длительность" f32 FadeDuration "Угасание" f32 Impact "Сила удара" f32 CountdownSound "Звук отсчёта" form(SNDR) DisableSound "Звук отключения" form(SNDR) DefaultWeapon "Оружие-источник" form(WEAP) ConeSpread "Разброс конуса" f32 CollisionRadius "Радиус столкновения" f32 Lifetime "Время жизни" f32 Relaunch "Перезапуск" f32 Decal "Декаль" form(TXST) CollisionLayer "Слой столкновений" form(COLL) }
+  NAM1! MuzzleModel "Модель вспышки" zstr  NAM2 MuzzleInfo "Данные модели вспышки" bytes
+  VNAM! SoundLevel "Громкость" enum(u32,SoundLevel)=1
+}
+record HAZD "Опасности" "Магия" {
+  use Id use Obnd use Full use Model
+  MNAM ImageSpace "Image Space" form(IMAD)
+  DATA! Data "Данные" struct { Limit "Лимит" u32 Radius "Радиус" f32 Lifetime "Время жизни" f32 IsRadius "Радиус Image Space" f32 Interval "Интервал" f32 Flags "Флаги" flags(u32,HazdFlags) Spell "Заклинание" form(SPEL,ENCH) Light "Свет" form(LIGH) Impact "Эффект удара" form(IPDS) Sound "Звук" form(SNDR) }
+}
+record EXPL "Взрывы" "Магия" {
+  use Id use Vmad use Obnd use Full use Model
+  EITM Enchantment "Зачарование" form(ENCH)
+  MNAM ImageSpace "Image Space" form(IMAD)
+  DATA! Data "Данные" union(Size) {
+    else: struct { Light "Свет" form(LIGH) Sound1 "Звук 1" form(SNDR) Sound2 "Звук 2" form(SNDR) Impact "Эффект удара" form(IPDS) Placed "Создаваемый объект" form() SpawnProjectile "Создаваемый снаряд" form(PROJ) Force "Сила" f32 Damage "Урон" f32 Radius "Радиус" f32 IsRadius "Радиус Image Space" f32 VerticalMult "Верт. смещение" f32 Flags "Флаги" flags(u32,ExplFlags) SoundLevel "Громкость" enum(u32,SoundLevel)=1 }
+    # Версии формы 19–30, найдены в Skyrim.esm: порядок полей другой.
+    48: struct { Light "Свет" form(LIGH) Sound1 "Звук 1" form(SNDR) Sound2 "Звук 2" form(SNDR) Impact "Эффект удара" form(IPDS) Placed "Создаваемый объект" form() SpawnProjectile "Создаваемый снаряд" form(PROJ) Force "Сила" f32 Damage "Урон" f32 Radius "Радиус" f32 IsRadius "Радиус Image Space" f32 Flags "Флаги" flags(u32,ExplFlags) SoundLevel "Громкость" enum(u32,SoundLevel)=1 }
+    44: struct { Force "Сила" f32 Damage "Урон" f32 Radius "Радиус" f32 Light "Свет" form(LIGH) Sound1 "Звук 1" form(SNDR,SOUN) Flags "Флаги" flags(u32,ExplFlags) IsRadius "Радиус Image Space" f32 Impact "Эффект удара" form(IPDS) Sound2 "Звук 2" form(SNDR,SOUN) SoundLevel "Громкость" enum(u32,SoundLevel)=1 Unknown "Неизвестно" u32 }
+    40: struct { Force "Сила" f32 Damage "Урон" f32 Radius "Радиус" f32 Light "Свет" form(LIGH) Sound1 "Звук 1" form(SNDR,SOUN) Flags "Флаги" flags(u32,ExplFlags) IsRadius "Радиус Image Space" f32 Impact "Эффект удара" form(IPDS) Sound2 "Звук 2" form(SNDR,SOUN) SoundLevel "Громкость" enum(u32,SoundLevel)=1 }
+  }
+}
+record EQUP "Типы экипировки" "Магия" { use Id PNAM Parents "Слоты-родители" array(form(EQUP)) DATA! UseAll "Использовать все" enum(u32,Bool) }
+# ───────── Служебные ─────────
+record KYWD "Ключевые слова" "Служебные" { use Id CNAM! Color "Цвет" rgba }
+record FLST "Списки форм" "Служебные" { use Id each LNAM Forms "Формы" form() }
+record GLOB "Глобальные переменные" "Служебные" { use Id FNAM! Type "Тип" enum(u8,GlobType)=102 FLTV! Value "Значение" f32 }
+record GMST "Игровые настройки" "Служебные" { use Id DATA! Value "Значение" union(Gmst) { 0: lstr 1: i32 2: f32 3: enum(u32,Bool) } }
+
+# Запасная схема: распознаёт только общие подзаписи прочих типов
+record ???? "Прочее" "Прочее" { EDID EditorID "EditorID" zstr use Vmad FULL Name "Имя" lstr use Kw use Cond }
