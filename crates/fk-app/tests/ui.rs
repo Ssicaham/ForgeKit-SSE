@@ -71,7 +71,7 @@ fn search_select_duplicate_undo() {
     let (_t, mut h) = harness();
     steps(&mut h, 3);
     ed(&mut h).query = "sword damage>10".into();
-    steps(&mut h, 3);
+    settle(&mut h);
     assert_eq!(ed(&mut h).view.len(), 1);
     h.get_by_label("BetaSword").click();
     steps(&mut h, 3);
@@ -127,7 +127,7 @@ fn bulk_dialog_applies_to_selection() {
     steps(&mut h, 2);
     let e = ed(&mut h);
     e.scope = fk_app::scope_of(*b"WEAP");
-    steps(&mut h, 2);
+    settle(&mut h);
     h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::A);
     steps(&mut h, 2);
     assert_eq!(ed(&mut h).sel.len(), 3);

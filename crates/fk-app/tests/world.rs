@@ -100,7 +100,9 @@ impl T {
         t.ed().scope = fk_app::scope_of(*b"STAT");
         t.steps(2);
         t.h.get_by_label("Мир").click();
-        t.wait("список ячеек", |t| t.h.query_by_label("MyRoom").is_some());
+        // Таблица и список ячеек готовятся в фоне, каждый в своём потоке.
+        t.wait("список ячеек и таблица", |t| t.h.query_by_label("MyRoom").is_some() && !t.ed().busy());
+        t.steps(1);
         t
     }
     /// То же, и ячейка уже открыта двойным щелчком.
@@ -694,8 +696,9 @@ fn navmesh_is_built_and_edited_with_the_mouse() {
     t.ed().s.undo();
     t.sync();
     assert_eq!(t.ed().s.nav(k).unwrap().tris.len(), 3);
-    // Проверка и выход из режима: клавиши снова относятся к объектам.
+    // Проверка и выход из режима: клавиши снова относятся к объектам. Проверка идёт в фоне.
     t.key(Modifiers::COMMAND, K::F);
+    t.wait("проверка навмеша", |t| t.ed().nav_is_checked());
     t.steps(2);
     assert!(t.h.query_by_label("Ошибок нет").is_some());
     assert!(t.seen.lock().unwrap().last().unwrap().sheet.as_ref().is_some_and(|s| !s.0.lines.is_empty()));

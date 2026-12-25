@@ -1,4 +1,5 @@
 # Builds and tests ForgeKit on Windows. Runs only by hand or for a version tag.
+# Use the archive only when both jobs are green.
 name: build
 on:
   workflow_dispatch:
@@ -7,12 +8,17 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
+  test:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
-      - run: cargo test --locked --workspace
+      - run: cargo test --locked --workspace --no-fail-fast
+  pack:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
       - run: cargo build --release --locked -p fk-app -p fk-cli
       - name: Pack
         shell: pwsh
