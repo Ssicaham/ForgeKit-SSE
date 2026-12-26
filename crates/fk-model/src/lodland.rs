@@ -279,7 +279,7 @@ pub struct Ground {
     pub bare: f32,
 }
 /// Сторона плитки в единицах модели; в мире она больше в `level` раз.
-const WIDE: f32 = CELL;
+pub(crate) const WIDE: f32 = CELL;
 /// На столько опущена юбка, в единицах модели.
 const SKIRT: f32 = 250.0;
 /// Треугольников земли в плитке вместе с юбкой около двух тысяч, как у готовых.
@@ -311,34 +311,87 @@ impl Ground {
         let side = (t.level * 32 / step) as usize + 1;
         Field { side, high: (0..side * side).map(|i| self.dot(t.x * 32 + (i % side) as i32 * step, t.y * 32 + (i / side) as i32 * step)).collect() }
     }
-    /// Модель плитки. `None` — земли в ней нет.
-    pub fn model(&self, t: Tile, world: &str) -> Option<Vec<u8>> {
+    /// Сетки земли и воды плитки. `None` — земли в ней нет.
+    pub fn lumps(&self, t: Tile) -> Option<Lumps> {
         if !t.cells().any(|c| self.land.contains_key(&c)) {
             return None;
         }
         let f = self.field(t);
         let m = thin(&f, MOST, 0.5 * t.level as f32);
-        let (n, k) = (f.side as i32 - 1, WIDE / (f.side - 1) as f32);
-        let mut v: Vec<[f32; 3]> = m.pts.iter().map(|p| [p.0 as f32 * k, p.1 as f32 * k, f.at(p.0, p.1) / t.level as f32]).collect();
-        let mut tris: Vec<[u16; 3]> = m.tris.iter().map(|t| t.map(|i| i as u16)).collect();
-        // Юбка: край плитки уходит вниз, чтобы между соседями не было щелей.
-        for side in 0..4 {
-            let along = |p: (i32, i32)| match side { 0 if p.1 == 0 => Some(p.0), 1 if p.0 == n => Some(p.1), 2 if p.1 == n => Some(n - p.0), 3 if p.0 == 0 => Some(n - p.1), _ => None };
-            let mut rim: Vec<(i32, u16)> = m.pts.iter().enumerate().filter_map(|(i, p)| Some((along(*p)?, i as u16))).collect();
-            rim.sort_unstable();
-            let first = v.len() as u16;
-            v.extend(rim.iter().map(|r| { let p = m.pts[r.1 as usize]; [p.0 as f32 * k, p.1 as f32 * k, f.at(p.0, p.1) / t.level as f32 - SKIRT] }));
-            for i in 0..rim.len() as u16 - 1 {
-                let (a, b) = (rim[i as usize].1, rim[i as usize + 1].1);
-                tris.extend([[a, first + i, first + i + 1], [a, first + i + 1, b]]);
+        let k = WIDE / (f.side - 1) as f32;
+        let land = Lump { v: m.pts.iter().map(|p| [p.0 as f32 * k, p.1 as f32 * k, f.at(p.0, p.1) / t.level as f32]).collect(), tris: m.tris.iter().map(|t| t.map(|i| i as u16)).collect() };
+        let water = self.pools(t).into_iter().map(|p| {
+            let mut m = Lump::default();
+            for ((x, y), h) in p {
+                let (w, n) = (WIDE / t.level as f32, m.v.len() as u16);
+                let (a, b, z) = ((x - t.x) as f32 * w, (y - t.y) as f32 * w, h / t.level as f32);
+                m.v.extend([[a, b, z], [a + w, b, z], [a, b + w, z], [a + w, b + w, z]]);
+                m.tris.extend([[n, n + 1, n + 2], [n + 1, n + 3, n + 2]]);
+            }
+            m
+        }).collect();
+        Some(Lumps { land, water })
+    }
+    /// Модель плитки. `None` — земли в ней нет.
+    pub fn model(&self, t: Tile, world: &str) -> Option<Vec<u8>> {
+        self.lumps(t).map(|l| l.model(t, world))
+    }
+    /// Вода плитки: ячейки, где она выше самого низкого места земли. Рядом каждая высота — своя форма.
+    fn pools(&self, t: Tile) -> Vec<Vec<((i32, i32), f32)>> {
+        let mut v: Vec<Vec<((i32, i32), f32)>> = vec![];
+        for c in t.cells() {
+            let Some(h) = self.water.get(&c).copied() else { continue };
+            let low = self.land.get(&c).map_or(self.bare, |l| l.heights.iter().copied().fold(f32::MAX, f32::min));
+            if low >= h {
+                continue;
+            }
+            match v.iter_mut().find(|p| t.level != 4 || p[0].1 == h) {
+                Some(p) => p.push((c, h)),
+                None => v.push(vec![(c, h)]),
             }
         }
+        v
+    }
+}
+/// Сетка одной части плитки: в единицах модели, без юбки.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Lump {
+    pub v: Vec<[f32; 3]>,
+    pub tris: Vec<[u16; 3]>,
+}
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Lumps {
+    pub land: Lump,
+    pub water: Vec<Lump>,
+}
+impl Lumps {
+    /// Земля с юбкой: край плитки уходит вниз, чтобы между соседями не было щелей.
+    fn skirted(&self) -> Lump {
+        let mut m = self.land.clone();
+        let mut used: FxHashMap<(u16, u16), u32> = FxHashMap::default();
+        for f in &m.tris { for e in 0..3 { let (a, b) = (f[e], f[(e + 1) % 3]); *used.entry((a.min(b), a.max(b))).or_default() += 1 } }
+        let mut low: FxHashMap<u16, u16> = FxHashMap::default();
+        for f in self.land.tris.iter() {
+            for e in 0..3 {
+                let (a, b) = (f[e], f[(e + 1) % 3]);
+                let (p, q) = (self.land.v[a as usize], self.land.v[b as usize]);
+                let edge = (0..2).any(|i| p[i] == q[i] && (p[i] == 0.0 || p[i] == WIDE));
+                if !edge || used[&(a.min(b), a.max(b))] != 1 { continue }
+                let mut down = |i: u16, v: &mut Vec<[f32; 3]>| *low.entry(i).or_insert_with(|| { let p = v[i as usize]; v.push([p[0], p[1], p[2] - SKIRT]); v.len() as u16 - 1 });
+                let (c, d) = (down(a, &mut m.v), down(b, &mut m.v));
+                m.tris.extend([[a, c, d], [a, d, b]]);
+            }
+        }
+        m
+    }
+    /// Модель плитки в том же виде, что у готовых плиток игры.
+    pub fn model(&self, t: Tile, world: &str) -> Vec<u8> {
+        let Lump { v, tris } = self.skirted();
         let mut o = Raw { bs: 100, marks: std::array::from_fn(|_| vec![0]), strings: ["chunk", "land", "WATER"].map(|s| s.as_bytes().to_vec()).into(), roots: vec![0], ..Default::default() };
-        let pools = self.pools(t);
-        if pools.is_empty() {
+        if self.water.is_empty() {
             o.strings.pop();
         }
-        let wet = pools.len() as i32;
+        let wet = self.water.len() as i32;
         // Узел, земля, шейдер, текстуры, узел воды, вода, границы.
         let bound = if wet > 0 { 5 + wet + 2 } else { 4 };
         o.blocks.push(("BSMultiBoundNode".into(), holder(0, &if wet > 0 { vec![1, 4] } else { vec![1] }, bound)));
@@ -369,22 +422,23 @@ impl Ground {
         if wet > 0 {
             o.blocks.push(("BSMultiBoundNode".into(), holder(2, &(5..5 + wet).collect::<Vec<_>>(), 5 + wet)));
             let mut every = vec![];
-            for p in &pools {
-                let mut v = vec![];
-                let mut tris = vec![];
+            for Lump { v, tris } in &self.water {
                 // Отрезки по ячейкам: столбец за столбцом с юга на север.
                 let mut parts = vec![(0u32, 0u32); if t.level == 4 { 16 } else { 1 }];
-                for ((x, y), h) in p {
-                    let (w, n) = (WIDE / t.level as f32, v.len() as u16);
-                    let (a, b, z) = ((x - t.x) as f32 * w, (y - t.y) as f32 * w, h / t.level as f32);
-                    v.extend([[a, b, z], [a + w, b, z], [a, b + w, z], [a + w, b + w, z]]);
-                    if t.level == 4 { parts[((x - t.x) * 4 + y - t.y) as usize] = (tris.len() as u32 * 3, 2) }
-                    tris.extend([[n, n + 1, n + 2], [n + 1, n + 3, n + 2]]);
+                let mut tris: Vec<(usize, [u16; 3])> = tris.iter().map(|f| {
+                    let part = |i: usize| ((f.iter().map(|k| v[*k as usize][i]).sum::<f32>() / 3.0 / WIDE * 4.0) as usize).min(3);
+                    (if t.level == 4 { part(0) * 4 + part(1) } else { 0 }, *f)
+                }).collect();
+                tris.sort_by_key(|x| x.0);
+                for (i, x) in tris.iter().enumerate() {
+                    let p = &mut parts[x.0];
+                    if p.1 == 0 { p.0 = i as u32 * 3 }
+                    p.1 += 1;
                 }
-                if t.level != 4 { parts[0] = (0, tris.len() as u32) }
+                let tris: Vec<[u16; 3]> = tris.into_iter().map(|x| x.1).collect();
                 let mut body = vec![];
                 v.iter().for_each(|p| floats(&mut body, &[p[0], p[1], p[2], 0.0]));
-                let mut b = shape(u32::MAX, t.level as f32, &v, -1, 0x1000_0000_0004, &body, &tris);
+                let mut b = shape(u32::MAX, t.level as f32, v, -1, 0x1000_0000_0004, &body, &tris);
                 b.extend((parts.len() as u32).to_le_bytes());
                 for (at, n) in parts {
                     b.push(0);
@@ -392,28 +446,12 @@ impl Ground {
                     b.extend(n.to_le_bytes());
                 }
                 o.blocks.push(("BSSubIndexTriShape".into(), b));
-                every.extend(big(&v));
+                every.extend(big(v));
             }
             cage(&mut o, &every);
         }
         cage(&mut o, &big(&v));
-        Some(o.write())
-    }
-    /// Вода плитки: ячейки, где она выше самого низкого места земли. Рядом каждая высота — своя форма.
-    fn pools(&self, t: Tile) -> Vec<Vec<((i32, i32), f32)>> {
-        let mut v: Vec<Vec<((i32, i32), f32)>> = vec![];
-        for c in t.cells() {
-            let Some(h) = self.water.get(&c).copied() else { continue };
-            let low = self.land.get(&c).map_or(self.bare, |l| l.heights.iter().copied().fold(f32::MAX, f32::min));
-            if low >= h {
-                continue;
-            }
-            match v.iter_mut().find(|p| t.level != 4 || p[0].1 == h) {
-                Some(p) => p.push((c, h)),
-                None => v.push(vec![(c, h)]),
-            }
-        }
-        v
+        o.write()
     }
 }
 pub(crate) fn floats(o: &mut Vec<u8>, v: &[f32]) {

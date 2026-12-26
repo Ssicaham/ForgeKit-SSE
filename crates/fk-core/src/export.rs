@@ -30,6 +30,7 @@ pub enum What {
     Ammo,
     BodyParts,
     Placed,
+    Markers,
     NonMenu,
     Voices,
     Relations,
@@ -37,7 +38,7 @@ pub enum What {
     VoiceTotals,
 }
 /// Выгрузка, её название здесь и в CK.
-pub const ALL: [(What, &str, &str); 21] = [
+pub const ALL: [(What, &str, &str); 22] = [
     (What::Dialogue, "Диалоги", "Export ▸ Dialogue"),
     (What::Scenes, "Реплики сцен", "Export Scene Scripts"),
     (What::Topics, "Темы диалогов", "Export ▸ Topics"),
@@ -57,9 +58,28 @@ pub const ALL: [(What, &str, &str); 21] = [
     (What::Ammo, "Боеприпасы", "Export ▸ Ammo"),
     (What::BodyParts, "Части тела", "Export ▸ Body Part Data"),
     (What::Cells, "Внешние ячейки и команды перехода", "Export ▸ Exterior Cell COC Data"),
+    (What::Markers, "Маркеры карты", "Output MapMarker Data"),
     (What::Placed, "Объекты открытой ячейки", "Export ▸ Ref Placements"),
     (What::Forms, "Все поля всех записей", "Export ▸ Form Component Data"),
 ];
+
+/// Маркеры карты: что написано на карте, какой значок, видно ли сразу и где стоит.
+pub fn markers(s: &Session, mine: bool) -> String {
+    let mut t = Table::new(&["FORM ID", "EDITOR ID", "NAME", "TYPE", "FLAGS", "WORLD", "CELL X", "CELL Y", "X", "Y", "Z"]);
+    let scope = if mine { crate::reports::Scope::Mine } else { crate::reports::Scope::All };
+    let mut v: Vec<_> = s.all_placed(scope).into_iter().filter(|p| p.base == Some(crate::place::builtin::MAP_MARKER)).collect();
+    v.sort_by_key(|p| p.key);
+    for p in v {
+        let Ok((n, d)) = s.decode_winner(p.key) else { continue };
+        let r = R { s, k: p.key, p: n, n: d.nodes.clone() };
+        let g = p.spot.grid();
+        let world = s.world_of(p.cell);
+        // Внутри клеток нет: там стоят маркеры-заготовки без места на карте.
+        let grid = |x: i32| if world.is_some() { x.to_string() } else { String::new() };
+        t.row(&[s.form_id(p.key), p.edid.clone(), r.at("Name"), r.at("TNAM.Type"), r.at("MapFlags"), edid(s, world.or(Some(p.cell))), grid(g.0), grid(g.1), format!("{:.0}", p.spot.pos[0]), format!("{:.0}", p.spot.pos[1]), format!("{:.0}", p.spot.pos[2])]);
+    }
+    t.0
+}
 
 /// Записать таблицу: UTF-8 с меткой, иначе табличные программы путают кириллицу.
 pub fn write(to: &Path, t: &str) -> Result<()> {
@@ -259,6 +279,7 @@ pub fn table(s: &Session, what: What, mine: bool, here: &[Key], have: &(dyn Fn(&
             t.0
         }
         What::Placed => placed(s, here),
+        What::Markers => markers(s, mine),
         What::Forms => {
             let mut t = Table::new(&["TYPE", "FORM ID", "EDITOR ID", "FIELD", "VALUE"]);
             let list: Vec<&Row> = s.rows.iter().filter(|r| r.alive && !matches!(&r.sig, b"CELL" | b"WRLD") && (!mine || s.active.records.contains_key(&r.key))).collect();

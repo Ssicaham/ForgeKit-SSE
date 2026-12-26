@@ -118,7 +118,7 @@ pub fn sow(l: &Land, water: Option<f32>, kinds: &dyn Fn(Key) -> Arc<Vec<Grass>>)
 }
 
 /// Засеянные ячейки: пересевать их при каждой правке расстановки незачем.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Field {
     kinds: FxHashMap<Key, Arc<Vec<Grass>>>,
     ready: FxHashMap<Key, (usize, u32, Arc<Sown>)>,

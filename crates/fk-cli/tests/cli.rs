@@ -47,6 +47,9 @@ fn a_mod_is_built_without_the_window() {
     assert!(ok(&["check", data, "My.esp"]).contains("ошибок 0"));
     let r = ok(&["report", data, "My.esp", "missing"]);
     assert!(r.contains("textures\\lod\\wall.dds") && r.contains("Строк: 2"), "{r}");
+    // Модель есть, а её текстур нет: сама ячейка при этом загружается без замечаний.
+    assert!(ok(&["report", data, "My.esp", "test-cells", "--interiors"]).contains("Строк: 0"));
+    for r in ["tones", "conditions"] { assert!(ok(&["report", data, "My.esp", r, "--all"]).contains("Строк: 0"), "{r}"); }
     let out = t.path().join("sizes.txt");
     ok(&["report", data, "My.esp", "sizes", "--out", out.to_str().unwrap()]);
     assert!(std::fs::read_to_string(&out).unwrap().contains("meshes\\slab.nif\t"));
@@ -83,4 +86,52 @@ fn a_mod_is_built_without_the_window() {
     s.save(&home.join("b"), false).unwrap();
     let r = run(&home, &["esl", data, "My.esp"]);
     assert!(r.0 == 2 && r.1.contains("Patch.esp"), "{r:?}");
+}
+
+/// Мир собирается без окна: карта высот из файла, навмеш, высоты, видимость, перенос ячеек, сетка дальней земли.
+#[test]
+fn a_world_is_built_without_the_window() {
+    let t = tempfile::tempdir().unwrap();
+    let (home, d) = (t.path().join("home"), t.path().join("Data"));
+    for x in [&home, &d] { std::fs::create_dir_all(x).unwrap(); }
+    let mut s = Session::load(&d, &[], ActiveSpec::New { name: "My.esp".into(), light: false, version: 1.7 }, "english").unwrap();
+    s.create_world("MyLand").unwrap();
+    s.create_cell("Room").unwrap();
+    s.save(&home.join("b"), false).unwrap();
+    let data = d.to_str().unwrap();
+    let go = |a: &[&str]| run(&home, &[&["world", data, "My.esp"], a].concat());
+    let ok = |a: &[&str]| { let r = go(a); assert_eq!(r.0, 0, "{a:?}: {}", r.1); r.1 };
+    for bad in [&["MyLand"][..], &["Nowhere", "join"], &["MyLand", "fly"], &["MyLand", "move", "--by", "1,1"], &["MyLand", "map-in", "none.raw"], &["rooms", "heights"], &["MyLand", "navmesh", "--over", "maybe"]] {
+        let r = go(bad);
+        assert_eq!(r.0, 2, "{bad:?}: {}", r.1);
+    }
+    // 65 × 65 точек: две на две ячейки, склон с запада на восток.
+    let map = t.path().join("map.raw");
+    let raw: Vec<u8> = (0..65 * 65).flat_map(|i| ((i % 65) as u16 * 200).to_le_bytes()).collect();
+    std::fs::write(&map, raw).unwrap();
+    let map = map.to_str().unwrap();
+    assert!(ok(&["MyLand", "map-in", map, "--cells", "-1,-1,0,0", "--black", "0", "--white", "8192"]).contains("ячеек 4, из них новых 4"));
+    let back = t.path().join("back.png");
+    assert!(ok(&["MyLand", "map-out", back.to_str().unwrap()]).contains("65 × 65") && back.is_file());
+    assert_eq!(go(&["MyLand", "loose"]).0, 0, "навмеша нет — связывать нечего");
+    assert!(ok(&["MyLand", "navmesh", "--covers"]).contains("в ячейках: 4. Не вышло: 0"));
+    assert!(ok(&["MyLand", "join"]).contains("Изменений нет"));
+    let r = go(&["MyLand", "navmesh", "--over", "empty"]);
+    assert!(r.0 == 2 && r.1.contains("Строить нечего"), "{}", r.1);
+    assert!(ok(&["MyLand", "heights"]).contains("изменено 4"));
+    assert!(ok(&["MyLand", "normals"]).contains("Изменений нет"));
+    assert!(ok(&["MyLand", "sight"]).contains("у ячеек: 4"));
+    assert!(ok(&["MyLand", "move", "--cells", "-1,-1,0,0", "--by", "4,0,80"]).contains("Перенесено ячеек: 4"));
+    let obj = t.path().join("tile.obj");
+    let obj = obj.to_str().unwrap();
+    ok(&["MyLand", "mesh-out", obj, "--cell", "3,0", "--level", "8"]);
+    ok(&["MyLand", "mesh-in", obj, "--cell", "3,0", "--level", "8"]);
+    let btr = d.join("meshes/terrain/myland");
+    assert_eq!(std::fs::read_dir(&btr).unwrap().count(), 1);
+    ok(&["MyLand", "stats"]);
+    for r in ["navmeshes", "rooms", "water"] { let r = run(&home, &["report", data, "My.esp", r]); assert_eq!(r.0, 0, "{}", r.1) }
+    assert!(run(&home, &["check", data, "My.esp"]).1.contains("ошибок 0"));
+    assert!(ok(&["MyLand", "no-navmesh"]).contains("Удалено навмешей: 4"));
+    assert!(ok(&["MyLand", "clear", "--cells", "3,-1,4,0", "--what", "land"]).contains("Очищено ячеек: 4"));
+    assert!(ok(&["rooms", "join"]).contains("Изменений нет"));
 }

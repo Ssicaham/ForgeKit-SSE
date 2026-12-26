@@ -13,6 +13,7 @@ fk-lang = { path = "../fk-lang" }
 anyhow = "1"
 fk-core = { path = "../fk-core" }
 fk-model = { path = "../fk-model" }
+fk-physics = { path = "../fk-physics" }
 rayon = "1.12"
 
 [dev-dependencies]

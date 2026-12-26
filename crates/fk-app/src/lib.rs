@@ -5,12 +5,13 @@ mod dialogs;
 mod editor;
 mod form;
 mod jobs;
+pub mod plates;
 pub mod preview;
 pub mod sound;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod scenery;
 mod start;
-pub mod survey;
+pub use fk_physics::survey;
 pub mod worldview;
 
 pub use editor::dock::{Dock, Pane};
@@ -23,8 +24,10 @@ pub use editor::layers;
 pub use editor::landmode as soil;
 pub use editor::lod;
 pub use editor::manager;
+pub use editor::relief;
 pub use editor::texts;
 pub use editor::voice;
+pub use editor::wide;
 pub use editor::navmode as nav;
 pub use editor::tools::Gizmo;
 pub use editor::world::Tool;

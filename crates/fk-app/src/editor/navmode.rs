@@ -258,6 +258,7 @@ impl NavMode {
             }
         }
         self.calc.draw(out);
+        self.draw_cost(out);
         self.draw_bad(c, height, out);
         // Стороны, которые тянутся за сдвинутыми точками.
         let moved: BTreeSet<Dot> = self.moved.iter().map(|m| m.0).collect();
@@ -274,6 +275,19 @@ impl NavMode {
 }
 
 impl NavMode {
+    /// Осмотренные при поиске пути треугольники, раскрашенные по цене: от синего к красному.
+    fn draw_cost(&self, out: &mut Strokes) {
+        use super::navgen::Paint;
+        let Some(p) = &self.calc.path else { return };
+        let value = |c: [f32; 2]| match self.calc.paint { Paint::Cost => Some(c[0]), Paint::Left => Some(c[1]), Paint::Sum => Some(c[0] + c[1]), _ => None };
+        let v: Vec<(Key, usize, f32)> = p.looked.iter().filter_map(|x| Some((x.0, x.1, value(x.2)?))).collect();
+        let (lo, hi) = v.iter().fold((f32::MAX, f32::MIN), |a, x| (a.0.min(x.2), a.1.max(x.2)));
+        for (k, t, c) in v {
+            let Some(n) = self.net(k).filter(|n| t < n.d.faces.len()) else { continue };
+            let x = (c - lo) / (hi - lo).max(1.0);
+            out.top_faces.push((n.d.corners(t).map(up), [(x * 2.0).min(1.0), 1.0 - (x * 2.0 - 1.0).abs(), (2.0 - x * 2.0).min(1.0) * 0.9, 0.45]));
+        }
+    }
     /// Найденные ошибки: толстая ярко-красная полоса вдоль стороны и столбик, чтобы место было видно издали.
     fn draw_bad(&self, c: &Camera, height: f32, out: &mut Strokes) {
         const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];

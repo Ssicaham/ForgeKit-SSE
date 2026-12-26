@@ -97,6 +97,7 @@ commands! {
     Sky WORLD, t!("Небо"), "Y"
     Solids WORLD, t!("Столкновения"), "F4"
     Animate WORLD, t!("Движение огня и воды"), "P"
+    Alone WORLD, t!("Только эта ячейка"), ""
     Land WORLD | LAND, t!("Правка земли"), "H"
     Nav WORLD | LAND | NAV, t!("Правка навмеша"), "Ctrl+E"
     BrushLess LAND, t!("Радиус кисти меньше"), "["
@@ -235,6 +236,14 @@ impl Keys {
         self.ready = Some((style, b.clone()));
         b
     }
+    /// Команды, у которых клавиша не обычная: подпись и что назначено.
+    pub fn changed(&mut self, style: Style) -> Vec<String> {
+        let b = self.bound(style);
+        Cmd::ALL.iter().filter(|c| self.own.contains_key(c.id())).map(|c| {
+            let t = b.of(*c).iter().map(Chord::text).collect::<Vec<_>>().join(", ");
+            format!("{} — {}", c.def().title, if t.is_empty() { t!("нет") } else { &t })
+        }).collect()
+    }
     /// Назначить клавишу; `None` — убрать. У тех, кто держал её в том же месте, она отбирается.
     pub fn set(&mut self, style: Style, cmd: Cmd, chord: Option<Chord>) -> Vec<Cmd> {
         let lost = chord.map_or(vec![], |x| self.free(style, cmd, x));
@@ -354,7 +363,7 @@ mod tests {
             let b = k.bound(style);
             for (i, a) in Cmd::ALL.iter().enumerate() {
                 let d = a.def();
-                let n = if style == Style::Modern { d.modern } else { d.ck }.split(' ').count();
+                let n = if style == Style::Modern { d.modern } else { d.ck }.split_whitespace().count();
                 assert_eq!(b.of(*a).len(), n, "{a:?}: клавиша не прочиталась");
                 for c in b.of(*a) {
                     assert_eq!(Chord::parse(&c.write(c.key.name())), Some(*c));

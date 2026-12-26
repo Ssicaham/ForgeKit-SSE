@@ -421,6 +421,41 @@ fn volumes_have_what_the_game_expects() {
     assert_eq!(r.placed(p).unwrap().volume.unwrap().kind, 3);
 }
 
+/// Портал прилегает к стенам обеих комнат, комнаты не входят одна в другую и ни одна не заперта.
+#[test]
+fn rooms_and_portals_are_checked_for_gaps() {
+    use fk_core::place::{builtin, Solid};
+    use fk_core::reports::Scope;
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let c = s.create_cell("MyRooms").unwrap();
+    let room = |s: &mut Session, x: f32| s.place_solid(Solid::Room, builtin::ROOM, Site::Cell(c), spot(x, 0.0, 0.0)).unwrap();
+    let (a, b) = (room(&mut s, 0.0), room(&mut s, 1024.0));
+    let side = |x: f32| Spot { rot: [0.0, 0.0, std::f32::consts::FRAC_PI_2], ..spot(x, 0.0, 0.0) };
+    let p = s.place_solid(Solid::Portal, builtin::PORTAL, Site::Cell(c), side(512.0)).unwrap();
+    let said = |s: &Session| -> Vec<(u64, String)> { s.room_faults(Scope::Mine).lines.iter().map(|l| (l.key.unwrap(), l.cells[2..].join(" "))).collect() };
+    let v = said(&s);
+    assert!(v.iter().any(|x| x.0 == p && x.1.contains("не соединяет")) && v.iter().filter(|x| x.1.contains("ни один портал")).count() == 2, "{v:?}");
+    s.join_rooms(p).unwrap();
+    assert!(said(&s).is_empty(), "{:?}", said(&s));
+    // Портал отъехал на 40: снаружи одной комнаты, внутри другой.
+    s.move_to(&[(p, side(552.0))]).unwrap();
+    let v = said(&s);
+    assert!(v.len() == 2 && v.iter().all(|x| x.0 == p) && v.iter().any(|x| x.1.contains("выходит за стены") && x.1.ends_with(" 40")) && v.iter().any(|x| x.1.contains("внутри комнаты")), "{v:?}");
+    s.undo().unwrap();
+    // Третья комната залезает во вторую: в игре так сплошь и рядом. Замечание — когда она внутри целиком.
+    let e = room(&mut s, 1836.0);
+    let v = said(&s);
+    assert!(v.len() == 1 && v[0].0 == e && v[0].1.contains("ни один портал"), "{v:?}");
+    s.move_to(&[(e, spot(1024.0, 0.0, 0.0))]).unwrap();
+    s.resize(e, [100.0, 100.0, 100.0]).unwrap();
+    let v = said(&s);
+    assert!(v.iter().any(|x| x.0 == e && x.1.contains("целиком внутри")) && !v.iter().any(|x| x.0 == b), "{v:?}");
+    for _ in 0..3 { s.undo().unwrap(); }
+    s.resize(a, [400.0, 512.0, 256.0]).unwrap();
+    assert!(said(&s).iter().any(|x| x.1.contains("выходит за стены") && x.1.ends_with(" 112")), "{:?}", said(&s));
+}
+
 #[test]
 fn a_new_world_gets_cells_as_it_is_filled() {
     let (_t, d) = game();
@@ -788,4 +823,37 @@ fn reports_show_locks_faults_and_spawns() {
     let _ = (guard, land);
     // Битая ссылка в чужом плагине видна в проверке всех.
     assert!(s.faults_of_all().lines.iter().all(|l| l.cells[0] != "Skyrim.esm" || !l.cells[3].is_empty()));
+}
+
+/// Одна ячейка без соседей, выгрузка маркеров карты и своя модель у объекта.
+#[test]
+fn one_cell_markers_and_own_models() {
+    use fk_core::export::{self, What};
+    use fk_core::stage::{Area, Looks};
+    let (_t, d) = game();
+    let mut s = new(&d);
+    let k = |s: &Session, n: &str| s.resolve(n).unwrap();
+    let (land, rock, room) = (k(&s, "Land"), k(&s, "Rock"), k(&s, "Room"));
+    let near = s.place(rock, Site::World(land), spot(-100.0, 100.0, 0.0)).unwrap();
+    let seen = |s: &Session, n: i32| { let st = s.stage_around(Area::Outside(land, (0, 0)), n, &mut Looks::default()); (st.around, st.cells.len(), st.thing(near).is_some()) };
+    assert_eq!((seen(&s, 0), seen(&s, 1)), ((0, 1, false), (1, 2, true)));
+
+    let sign = s.place(0x10, Site::World(land), spot(5000.0, -10.0, 7.0)).unwrap();
+    s.edit(sign, &[EOp::Set("Name".into(), EVal::Val(Val::Str("Старая башня".into())))]).unwrap();
+    let t = export::table(&s, What::Markers, true, &[], &|_, _| Default::default());
+    let row: Vec<&str> = t.lines().nth(1).unwrap().split('\t').collect();
+    assert_eq!((t.lines().count(), row[0], row[2], &row[5..]), (2, s.form_id(sign).as_str(), "Старая башня", &["Land", "1", "-1", "5000", "-10", "7"][..]), "{t}");
+
+    // Чужая статика с моделью: запись остаётся прежней, у объекта появляется своя копия.
+    let wall = s.create(*b"STAT", "Wall").unwrap();
+    s.edit(wall, &[EOp::Add("Model".into()), EOp::Set("Model".into(), EVal::Val(Val::Str("wall.nif".into())))]).unwrap();
+    let v: Vec<Key> = [0.0, 100.0, 200.0].iter().map(|x| s.place(wall, Site::Cell(room), spot(*x, 0.0, 0.0)).unwrap()).collect();
+    let bare = s.place(rock, Site::Cell(room), spot(0.0, 0.0, 50.0)).unwrap();
+    assert!(s.reshape(&[(v[0], "a.nif".into()), (bare, "b.nif".into())]).is_err() && s.reshape(&[]).is_err());
+    let new = s.reshape(&[(v[0], "seams\\a.nif".into()), (v[1], "seams\\b.nif".into())]).unwrap();
+    let path = |s: &Session, r: Key| s.look(s.placed(r).unwrap().base.unwrap()).path;
+    assert_eq!([v[0], v[1], v[2]].map(|r| path(&s, r)), ["seams\\a.nif", "seams\\b.nif", "wall.nif"]);
+    assert_eq!(s.placed(v[0]).unwrap().base, Some(new[0]));
+    s.undo();
+    assert!(path(&s, v[0]) == "wall.nif" && !s.exists(new[0]), "отмена одна на всё");
 }

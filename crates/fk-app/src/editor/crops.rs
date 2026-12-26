@@ -1,7 +1,7 @@
 //! Окно «Объекты региона»: список того, что в нём растёт, предпросмотр и расстановка.
 use super::*;
 use crate::jobs::{Job, Poll};
-use fk_core::stage::{Area, AROUND};
+use fk_core::stage::Area;
 use fk_core::strew::{flag, Crop, Plan, Seed};
 use fk_render::strokes::Strokes;
 use std::collections::BTreeMap;
@@ -90,11 +90,15 @@ impl Editor {
     fn traces(&self) -> Traces {
         std::fs::read_to_string(self.traces_file()).ok().and_then(|t| ron::from_str(&t).ok()).unwrap_or_default()
     }
+    /// Ячейки, которых касаются области региона.
+    pub(super) fn region_cells(&self, region: Key) -> Vec<(i32, i32)> {
+        self.s.region(region).map(|r| r.cells()).unwrap_or_default()
+    }
     fn crop_cells(&self, region: Key, reach: Reach) -> Vec<(i32, i32)> {
         let Some(Area::Outside(w, (x, y))) = self.world.area else { return vec![] };
         match reach {
             Reach::Middle => vec![(x, y)],
-            Reach::Open => (y - AROUND..=y + AROUND).flat_map(|j| (x - AROUND..=x + AROUND).map(move |i| (i, j))).collect(),
+            Reach::Open => { let r = self.world.reach(); (y - r..=y + r).flat_map(|j| (x - r..=x + r).map(move |i| (i, j))).collect() }
             Reach::Whole => {
                 let Some(r) = self.s.region(region) else { return vec![] };
                 let g = |v: f32| (v / fk_core::world::CELL).floor() as i32;

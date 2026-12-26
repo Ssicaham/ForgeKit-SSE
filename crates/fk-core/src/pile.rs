@@ -66,6 +66,29 @@ impl Session {
             Ok(k)
         })
     }
+    /// Почему у объекта нельзя заменить модель своей копией.
+    pub fn unshapable(&self, k: Key) -> Option<String> {
+        let Some(p) = self.placed(k) else { return Some(t!("это не размещённый объект").into()) };
+        let Some(b) = p.base.filter(|b| self.sig_of(*b) == Some(*b"STAT")) else { return Some(t!("это не статика").into()) };
+        let l = self.look(b);
+        if l.path.is_empty() { return Some(t!("у основы нет модели").into()) }
+        l.class.marker().then(|| t!("это метка редактора").into())
+    }
+    /// Дать объектам свои модели: у каждого основой становится копия прежней с этим файлом. Прежние записи не меняются.
+    pub fn reshape(&mut self, list: &[(Key, String)]) -> Result<Vec<Key>> {
+        ensure!(!list.is_empty(), t!("нечего менять"));
+        if let Some((k, why)) = list.iter().find_map(|x| Some((x.0, self.unshapable(x.0)?))) { anyhow::bail!("{}: {why}", self.describe_nested(k)) }
+        let bases: Vec<Key> = list.iter().filter_map(|x| self.placed(x.0)?.base).collect();
+        self.txn(tf!("Сгладить стык моделей ({})", list.len()), None, |s| {
+            let new = s.duplicate_in(&bases)?;
+            for ((k, model), b) in list.iter().zip(&new) {
+                s.apply_ops(*b, &[EOp::Set("Model".into(), EVal::Val(Val::Str(model.clone())))])?;
+                s.ensure_active(*k)?;
+                s.apply_ops(*k, &[EOp::Set("Base".into(), EVal::Form(Some(*b)))])?;
+            }
+            Ok(new)
+        })
+    }
     /// Разобрать сборку обратно на части. Сама статика остаётся: ею могут пользоваться в других местах.
     pub fn unpile(&mut self, k: Key, parts: &[(Key, Spot)]) -> Result<Vec<Key>> {
         ensure!(!parts.is_empty(), t!("модель не сборная: частей в ней нет"));

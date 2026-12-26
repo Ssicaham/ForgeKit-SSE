@@ -246,6 +246,11 @@ impl Draft {
         }).collect();
         Draft { verts: n.verts.clone(), faces, crc: n.crc, version: n.version, home: n.home }
     }
+    /// Тот же черновик в другой ячейке.
+    pub(crate) fn at_home(mut self, home: Home) -> Draft {
+        self.home = home;
+        self
+    }
     /// Чей это навмеш.
     pub fn home(&self) -> Home {
         self.home
@@ -353,6 +358,15 @@ impl Draft {
             d
         }).collect();
         (v, at)
+    }
+    /// Кто по другую сторону каждой стороны внутри этого навмеша. Сторона трёх и более треугольников соседей не даёт.
+    pub(crate) fn beyond(&self) -> Vec<[Option<usize>; 3]> {
+        let mut by: FxHashMap<(u16, u16), Vec<usize>> = FxHashMap::default();
+        self.faces.iter().enumerate().for_each(|(i, f)| (0..3).for_each(|e| by.entry(side(f.v[e], f.v[(e + 1) % 3])).or_default().push(i)));
+        self.faces.iter().enumerate().map(|(i, f)| std::array::from_fn(|e| {
+            let all = &by[&side(f.v[e], f.v[(e + 1) % 3])];
+            all.iter().copied().find(|j| *j != i).filter(|_| all.len() == 2 && f.out[e].is_none())
+        })).collect()
     }
     /// Треугольник под точкой: из нескольких — ближайший по высоте.
     pub fn under(&self, p: [f32; 3]) -> Option<usize> {

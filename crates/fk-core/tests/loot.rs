@@ -182,3 +182,49 @@ fn a_zone_counts_what_can_be_taken_from_its_cells() {
     assert_eq!((h.value, h.weight), (214.0, 1.0));
     assert_eq!(s.zone_loot(zone, 1).level, 5);
 }
+
+/// Состояние вещи в сундуке попадает в отчёт в процентах, обычные вещи — нет.
+#[test]
+fn conditions_of_items_are_listed() {
+    use fk_core::reports::Scope;
+    let (_t, mut s) = new();
+    let (sword, bow, chest) = (s.create(*b"WEAP", "Sword").unwrap(), s.create(*b"WEAP", "Bow").unwrap(), s.create(*b"CONT", "Chest").unwrap());
+    for (i, k) in [sword, bow].into_iter().enumerate() { s.edit(chest, &[EOp::Add("Items".into()), form(&format!("Items[{i}].Item.Item"), k), int(&format!("Items[{i}].Item.Count"), 1)]).unwrap() }
+    assert!(s.conditions(Scope::Mine).lines.is_empty());
+    s.edit(chest, &[EOp::Add("Items[1].Extra".into()), EOp::Set("Items[1].Extra.Condition".into(), EVal::Val(Val::F32(1.25)))]).unwrap();
+    let r = s.conditions(Scope::Mine);
+    assert_eq!(r.lines.len(), 1, "{r:?}");
+    assert!(r.lines[0].key == Some(chest) && r.lines[0].cells[1].contains("Bow") && r.lines[0].cells[2..] == ["125", ""], "{r:?}");
+}
+/// Тело получает цвет слоя «тон кожи» с его силой; остальные слои на него не влияют.
+#[test]
+fn body_tone_follows_the_face() {
+    use fk_core::reports::Scope;
+    use fk_core::tone::blend;
+    assert_eq!((blend([227, 127, 27, 0], 50), blend([0, 255, 10, 0], 100), blend([0, 255, 10, 0], 0)), ([177, 127, 77], [0, 255, 10], [127; 3]));
+    let (_t, mut s) = new();
+    let race = s.create(*b"RACE", "Folk").unwrap();
+    let head = "HeadData.MaleHeadData";
+    s.edit(race, &[int("DATA.Flags", 2), EOp::Add("HeadData".into()), EOp::Add(head.into())]).unwrap();
+    for (i, (index, kind)) in [(3, 1), (7, 6)].into_iter().enumerate() {
+        s.edit(race, &[EOp::Add(format!("{head}.TintMasks")), int(&format!("{head}.TintMasks[{i}].Index"), index), int(&format!("{head}.TintMasks[{i}].MaskType"), kind)]).unwrap();
+    }
+    let mut npc = |n: &str, layers: &[(i64, [u8; 4], f64)]| {
+        let k = s.create(*b"NPC_", n).unwrap();
+        s.edit(k, &[form("Race", race)]).unwrap();
+        for (i, (index, c, v)) in layers.iter().enumerate() {
+            s.edit(k, &[EOp::Add("Tints".into()), int(&format!("Tints[{i}].Index"), *index), EOp::Set(format!("Tints[{i}].Color"), EVal::Val(Val::Bytes(c.to_vec()))), EOp::Set(format!("Tints[{i}].Value"), EVal::Val(Val::Div(*v)))]).unwrap();
+        }
+        k
+    };
+    let (a, plain) = (npc("Alva", &[(3, [9, 9, 9, 0], 1.0), (7, [227, 127, 27, 0], 0.5)]), npc("Plain", &[(3, [9, 9, 9, 0], 1.0)]));
+    assert_eq!(s.tone(a).map(|t| (t.have, t.want)), Some((None, [177, 127, 77])));
+    assert!(s.tone(plain).is_none(), "слоя тона нет — трогать нечего");
+    assert_eq!(s.tones(Scope::Mine).lines.iter().map(|l| l.key).collect::<Vec<_>>(), [Some(a)]);
+    let was = s.revision;
+    assert_eq!(s.fix_tones(&[a, plain]).unwrap(), 1);
+    assert_eq!(s.tone(a).unwrap().have, Some([177, 127, 77]));
+    assert_eq!((s.fix_tones(&[a, plain]).unwrap(), s.tones(Scope::Mine).lines.len()), (0, 0));
+    s.undo();
+    assert!(s.tone(a).unwrap().have.is_none() && s.revision > was, "отмена одна");
+}

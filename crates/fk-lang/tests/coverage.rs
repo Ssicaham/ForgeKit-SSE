@@ -82,7 +82,7 @@ fn every_russian_string_goes_through_translation() {
         }
     }
     // Таблицы-константы: их строки переводит `fk_lang::tr` при показе. Новые места сюда добавляются осознанно.
-    let known = [("fk-app/src/dialogs.rs", 2), ("fk-app/src/editor.rs", 9), ("fk-app/src/editor/landmode.rs", 14), ("fk-app/src/lib.rs", 2), ("fk-core/src/export.rs", 21), ("fk-core/src/query.rs", 55)];
+    let known = [("fk-app/src/dialogs.rs", 2), ("fk-app/src/editor.rs", 9), ("fk-app/src/editor/landmode.rs", 16), ("fk-app/src/lib.rs", 2), ("fk-core/src/export.rs", 22), ("fk-core/src/query.rs", 55)];
     for (f, v) in &bare {
         let n = known.iter().find(|k| k.0 == f).map_or(0, |k| k.1);
         assert_eq!(v.len(), n, "{f}: строки без перевода\n{}", v.join("\n"));

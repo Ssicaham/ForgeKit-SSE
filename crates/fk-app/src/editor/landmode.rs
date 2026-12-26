@@ -20,9 +20,10 @@ pub enum Job {
     Paint,
     Tint,
     Hide,
+    Flow,
 }
 impl Job {
-    const ALL: [(Job, &'static str, &'static str); 7] = [
+    const ALL: [(Job, &'static str, &'static str); 8] = [
         (Job::Height, "Высота", "Нажмите и тяните вверх или вниз"),
         (Job::Level, "Выровнять", "Подвести к высоте точки, с которой начали"),
         (Job::Soften, "Сгладить", "Убрать изломы"),
@@ -30,6 +31,7 @@ impl Job {
         (Job::Paint, "Текстура", "Красить выбранной текстурой. Правая кнопка делает это в любом режиме"),
         (Job::Tint, "Цвет", "Красить вершины: цвет умножается на текстуру"),
         (Job::Hide, "Четверти", "Спрятать или показать четверть ячейки: на её месте обычно стоит модель"),
+        (Job::Flow, "Течение", "Тяните по воде в ту сторону, куда она должна течь"),
     ];
 }
 struct Stroke {
@@ -109,6 +111,10 @@ impl LandMode {
 }
 
 impl Editor {
+    /// Правится ли сейчас течение: тогда Ctrl+Z отменяет мазки.
+    pub(super) fn flowing(&self) -> bool {
+        self.world.tool == Tool::Land && self.world.soil.job == Job::Flow
+    }
     fn land_world(&self) -> Option<(Key, (i32, i32))> {
         match self.world.area? {
             Area::Outside(w, g) => Some((w, g)),
@@ -128,6 +134,7 @@ impl Editor {
         }
         let has = self.world.stage.as_ref().is_some_and(|s| s.land.iter().any(|l| l.grid == g));
         let mut make = false;
+        let allowed = if self.world.soil.job == Job::Flow { self.flow_poll(); self.flow_allowed() } else { None };
         let l = &mut self.world.soil;
         ui.horizontal_wrapped(|ui| {
             for (j, t, h) in Job::ALL.map(|x| (x.0, fk_lang::tr(x.1), fk_lang::tr(x.2))) {
@@ -151,6 +158,19 @@ impl Editor {
                 }
             }
             ui.separator();
+            if l.job == Job::Flow {
+                let f = &mut self.world.flow;
+                for (v, n, h) in [(&mut f.speed, t!("Скорость течения"), t!("0 — вода стоит")), (&mut f.ripple, t!("Размер ряби"), t!("Больше — крупнее"))] {
+                    ui.label(n);
+                    let mut p = *v * 100.0;
+                    named(ui.add(egui::DragValue::new(&mut p).range(0.0..=100.0).suffix(" %")), n).on_hover_text(h);
+                    *v = p / 100.0;
+                }
+                if f.busy() { ui.spinner(); }
+                if f.unsaved() > 0 { ui.colored_label(ACCENT, tf!("не записано ячеек: {}", f.unsaved())).on_hover_text(t!("Картинки течения запишутся вместе с плагином (Ctrl+S) в Data\\Textures\\Water")); }
+                if allowed == Some(false) { ui.colored_label(ERR, t!("Вид воды здесь не разрешает течение")).on_hover_text(t!("Включите у записи воды (WATR) флаг Enable Flowmap")); }
+                return;
+            }
             let all = &l.textures.as_ref().unwrap().1;
             let name = |k: Option<Key>| k.map_or(t!("земля по умолчанию").to_string(), |k| all.iter().find(|t| t.0 == k).map_or("?".into(), |t| t.1.clone()));
             let mut pick = l.texture;
@@ -197,6 +217,12 @@ impl Editor {
         let Some(c) = w.cam else { return };
         let under = w.soil_under(m, aspect);
         w.soil.under = under.filter(|_| r.hovered());
+        if w.soil.job == Job::Flow {
+            let at = w.water_under(m, aspect);
+            w.soil.under = at.filter(|_| r.hovered());
+            let on = !steer && r.dragged_by(B::Primary) && at.is_some();
+            return self.flow_drag(at.filter(|_| on));
+        }
         let (dt, mods) = ui.input(|i| (i.stable_dt.min(0.1), i.modifiers));
         let down = |b| ui.input(|i| i.pointer.button_down(b));
         let modern = w.handling.modern();
@@ -245,7 +271,7 @@ impl Editor {
                     Job::Rough => s.ground.roughen(&b, l.power * if mods.command { -32.0 } else { 32.0 }),
                     Job::Paint => s.ground.paint(&b, l.texture, l.most, l.power * 0.5),
                     Job::Tint => s.ground.tint(&b, l.color, l.power * 0.5),
-                    Job::Height | Job::Hide => {}
+                    Job::Height | Job::Hide | Job::Flow => {}
                 }
                 go = true;
             }

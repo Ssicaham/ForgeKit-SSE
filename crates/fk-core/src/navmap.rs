@@ -279,6 +279,10 @@ impl Session {
         if parts.len() < 2 {
             return Ok(vec![]);
         }
+        self.split_by(k, &d, &parts)
+    }
+    /// Разложить навмеш по нескольким записям: первая часть остаётся в прежней.
+    pub(crate) fn split_by(&mut self, k: Key, d: &Draft, parts: &[Vec<usize>]) -> Result<Vec<Key>> {
         let (cell, _) = self.parent(k).context(t!("у навмеша нет ячейки"))?;
         let mut keys = vec![k];
         for _ in 1..parts.len() {
@@ -290,7 +294,7 @@ impl Session {
             keys.push(n);
         }
         let near = self.nav(k)?.neighbours();
-        let (all, at) = d.divide(&parts, &keys);
+        let (all, at) = d.divide(parts, &keys);
         for m in near.into_iter().filter(|m| *m != k) {
             let Ok(mut n) = self.draft(m) else { continue };
             for l in n.faces.iter_mut().flat_map(|x| x.out.iter_mut()).flatten().filter(|l| l.mesh == Some(k)) {
@@ -324,20 +328,33 @@ impl Session {
             s.new_nav(cell, &d)
         })
     }
+    /// Записать навмеш в только что созданную запись: соседи с нею ещё не связаны.
+    pub(crate) fn write_new_nav(&mut self, k: Key, d: &Draft) -> Result<()> {
+        let n = d.finish(k).0;
+        self.write_nav(k, &n)?;
+        for x in &n.doors {
+            if let Some(r) = x.door { self.point_door(r, k, Some(x.tri))? }
+        }
+        self.map_navs(&[k])
+    }
     fn new_nav(&mut self, cell: Key, d: &Draft) -> Result<Key> {
+        let k = self.blank_navm(cell)?;
+        self.store_nav(k, d)?;
+        Ok(k)
+    }
+    pub(crate) fn blank_navm(&mut self, cell: Key) -> Result<Key> {
         let id = self.alloc_id()?;
         let k = key(self.active.idx, id);
         self.set_parent(k, Some((cell, TEMPORARY)));
         let h = RecHeader { sig: *b"NAVM", flags: F_COMPRESSED, form_id: self.local(k).unwrap(), vcs: 0, version: 44, unk: 0 };
         self.put(k, Some(Rec { h, payload: Default::default() }.with_subs(&[])));
-        self.store_nav(k, d)?;
         Ok(k)
     }
     pub fn erase_nav(&mut self, k: Key) -> Result<()> {
         self.txn(t!("Навмеш: удалить").into(), None, |s| s.drop_nav(k))
     }
     /// Свой навмеш исчезает. Чужой удалить нельзя без вреда: он помечается удалённым, как это делает CK.
-    fn drop_nav(&mut self, k: Key) -> Result<()> {
+    pub(crate) fn drop_nav(&mut self, k: Key) -> Result<()> {
         let old = self.nav(k)?;
         self.fix_neighbours(k, &old, None, &[])?;
         for d in old.doors.iter().filter_map(|d| d.door) {
@@ -381,8 +398,17 @@ impl Session {
     }
     /// Заменить все навмеши ячейки одним новым. Записи переиспользуются: на прежние ссылаются соседи, двери и карта.
     pub fn replace_navs(&mut self, cell: Key, d: &Draft) -> Result<(Key, Joined)> {
-        ensure!(!d.faces.is_empty(), t!("в навмеше нет ни одного треугольника"));
         self.txn(t!("Навмеш: построить заново").into(), None, |s| {
+            let main = s.renew_nav(cell, d)?;
+            let j = s.join_in(&[cell])?;
+            Ok((main, j))
+        })
+    }
+    /// Один навмеш вместо всех прежних; с соседями он ещё не связан.
+    pub(crate) fn renew_nav(&mut self, cell: Key, d: &Draft) -> Result<Key> {
+        ensure!(!d.faces.is_empty(), t!("в навмеше нет ни одного треугольника"));
+        let s = self;
+        {
             let mut old: Vec<(usize, Key)> = s.navs_of(cell).into_iter().filter_map(|k| Some((s.nav(k).ok()?.tris.len(), k))).collect();
             old.sort_by_key(|x| (std::cmp::Reverse(x.0), x.1));
             let mut d = d.clone();
@@ -401,9 +427,8 @@ impl Session {
                 }
                 None => s.new_nav(cell, &d)?,
             };
-            let j = s.join_in(&[cell])?;
-            Ok((main, j))
-        })
+            Ok(main)
+        }
     }
     /// Где в этой ячейке появляются те, кто вошёл через двери.
     pub fn arrivals(&self, cell: Key) -> Vec<[f32; 3]> {
@@ -430,7 +455,7 @@ impl Session {
         self.put(k, Some(new));
         Ok(())
     }
-    fn store_nav(&mut self, k: Key, d: &Draft) -> Result<()> {
+    pub(crate) fn store_nav(&mut self, k: Key, d: &Draft) -> Result<()> {
         let old = self.nav(k).ok();
         let (n, map) = d.finish(k);
         self.write_nav(k, &n)?;
@@ -509,7 +534,7 @@ impl Session {
     }
 
     /// Место, где появляется тот, кто вошёл через парную дверь, и ячейка, в которой оно находится.
-    fn door_landing(&self, door: Key) -> Option<(Key, [f32; 3])> {
+    pub(crate) fn door_landing(&self, door: Key) -> Option<(Key, [f32; 3])> {
         let p = self.placed(door)?;
         let at = self.placed(p.door?.0)?.door.filter(|d| d.0 == door)?.1;
         let cell = match self.world_of(p.cell) {
@@ -595,7 +620,43 @@ impl Session {
     pub fn join_navs(&mut self, cells: &[Key]) -> Result<Joined> {
         self.txn(t!("Навмеш: связать границы и двери").into(), None, |s| s.join_in(cells))
     }
-    fn join_in(&mut self, cells: &[Key]) -> Result<Joined> {
+    /// То же для многих ячеек: работа идёт кусками, чтобы навмеши всего мира не лежали в памяти разом. Соседи куска
+    /// участвуют в нём сами, поэтому границы между кусками связываются тоже.
+    pub(crate) fn join_wide(&mut self, cells: &[Key], tick: &mut dyn FnMut(usize) -> bool) -> Result<Joined> {
+        let mut at: Vec<(Option<Key>, Option<(i32, i32)>, Key)> = cells.iter().map(|c| (self.world_of(*c), self.cell_at(*c).and_then(|x| x.0).map(|g| (g.1.div_euclid(8) * 10_000 + g.0.div_euclid(8), g.1 * 10_000 + g.0)), *c)).collect();
+        at.sort_unstable();
+        let doors = self.door_table(cells);
+        let mut all = Joined::default();
+        for (i, part) in at.chunks(64).enumerate() {
+            if !tick(i * 64) { bail!(t!("Остановлено")) }
+            let j = self.join_with(&part.iter().map(|x| x.2).collect::<Vec<_>>(), &doors)?;
+            (all.links, all.gone, all.doors, all.lost, all.split) = (all.links + j.links, all.gone + j.gone, all.doors + j.doors, all.lost + j.lost, all.split + j.split);
+        }
+        Ok(all)
+    }
+    /// Двери с переходом по ячейкам, в которые они выходят. Постоянные объекты мира читаются один раз.
+    fn door_table(&self, cells: &[Key]) -> FxHashMap<Key, Vec<Key>> {
+        let mut homes: FxHashMap<Key, FxHashMap<(i32, i32), Vec<Key>>> = FxHashMap::default();
+        for w in cells.iter().filter_map(|c| self.world_of(*c)) {
+            homes.entry(w).or_insert_with(|| {
+                let mut m: FxHashMap<(i32, i32), Vec<Key>> = FxHashMap::default();
+                for p in self.home_cell(w).map(|h| self.placed_in(h)).unwrap_or_default() {
+                    if p.door.is_some() && !p.deleted() { m.entry(p.spot.grid()).or_default().push(p.key) }
+                }
+                m
+            });
+        }
+        cells.iter().map(|c| {
+            let mut v: Vec<Key> = self.placed_in(*c).into_iter().filter(|p| p.door.is_some() && !p.deleted()).map(|p| p.key).collect();
+            if let (Some(w), Some(g)) = (self.world_of(*c), self.cell_at(*c).and_then(|x| x.0)) { v.extend(homes[&w].get(&g).into_iter().flatten()) }
+            (*c, v)
+        }).collect()
+    }
+    pub(crate) fn join_in(&mut self, cells: &[Key]) -> Result<Joined> {
+        let doors = cells.iter().map(|c| (*c, self.doors_of(*c))).collect();
+        self.join_with(cells, &doors)
+    }
+    fn join_with(&mut self, cells: &[Key], doors: &FxHashMap<Key, Vec<Key>>) -> Result<Joined> {
         let s = self;
         let mut done = Joined::default();
         for k in cells.iter().flat_map(|c| s.navs_in(*c)).collect::<Vec<_>>() {
@@ -665,14 +726,14 @@ impl Session {
         }
         s.map_navs(&changed)?;
         for c in cells {
-            for d in s.doors_of(*c) {
+            for d in doors.get(c).into_iter().flatten().copied() {
                 if s.tie_door(d)? { done.doors += 1 } else { done.lost += 1 }
             }
         }
         Ok(done)
     }
     /// Двери с переходом, которые выходят в эту ячейку.
-    fn doors_of(&self, cell: Key) -> Vec<Key> {
+    pub(crate) fn doors_of(&self, cell: Key) -> Vec<Key> {
         let home = self.world_of(cell).and_then(|w| self.home_cell(w));
         let grid = self.cell_at(cell).and_then(|c| c.0);
         self.placed_in(cell).into_iter().chain(home.into_iter().flat_map(|h| self.placed_in(h)).filter(|p| Some(p.spot.grid()) == grid)).filter(|p| p.door.is_some() && !p.deleted()).map(|p| p.key).collect()
@@ -680,6 +741,24 @@ impl Session {
 
     /// Обновить карту навмеша: сведения об изменённых навмешах активного плагина.
     fn map_navs(&mut self, keys: &[Key]) -> Result<()> {
+        if let Some(q) = &mut self.nav_later {
+            q.extend(keys);
+            return Ok(());
+        }
+        self.map_now(keys)
+    }
+    /// Большая правка: карта одна на весь плагин, и переписывать её после каждого навмеша незачем.
+    pub(crate) fn nav_batch<T>(&mut self, f: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        if self.nav_later.is_some() { return f(self) }
+        self.nav_later = Some(Default::default());
+        let r = f(self);
+        let mut keys: Vec<Key> = self.nav_later.take().unwrap_or_default().into_iter().collect();
+        let v = r?;
+        keys.sort_unstable();
+        self.map_now(&keys)?;
+        Ok(v)
+    }
+    fn map_now(&mut self, keys: &[Key]) -> Result<()> {
         if !self.exists(NAVI) || keys.is_empty() {
             return Ok(());
         }
@@ -689,11 +768,12 @@ impl Session {
         let near: Vec<Key> = keys.iter().filter_map(|k| self.nav(*k).ok()).flat_map(|n| n.keys()).chain(keys.iter().copied()).collect();
         self.master_all(near)?;
         let mut new: Vec<(Key, Option<Vec<u8>>)> = vec![];
+        let own = self.active.records.get(&NAVI).and_then(|r| r.subs().ok()).map(|v| mains(&v, |f| self.global(self.active.idx, f))).unwrap_or_default();
         for &k in keys {
             let n = self.nav(k).ok().filter(|_| self.active.records.get(&k).is_some_and(|r| r.h.flags & F_DELETED == 0));
             let b = match n {
                 Some(n) => {
-                    let island = self.parent(k).is_some_and(|p| self.main_nav(p.0) != Some(k));
+                    let island = self.parent(k).is_some_and(|p| self.main_nav(p.0, &own) != Some(k));
                     Some(info(&n, k, island, &mut |g| self.local_or_add(g))?)
                 }
                 None => None,
@@ -702,27 +782,25 @@ impl Session {
         }
         let r = self.active.records[&NAVI].clone();
         let mut subs = r.subs()?;
-        for (k, b) in new {
-            let at = subs.iter().position(|x| x.sig == *b"NVMI" && x.data.len() >= 4 && self.global(self.active.idx, u32at(&x.data, 0)) == Some(k));
-            match (at, b) {
-                (Some(i), Some(b)) => subs[i].data = b,
-                (Some(i), None) => drop(subs.remove(i)),
-                (None, Some(b)) => {
-                    let i = subs.iter().rposition(|x| matches!(&x.sig, b"NVMI" | b"NVER" | b"EDID")).map_or(0, |i| i + 1);
-                    subs.insert(i, Sub::new(b"NVMI", b));
-                }
-                (None, None) => {}
+        let mut new: FxHashMap<Key, Option<Vec<u8>>> = new.into_iter().collect();
+        // Прежние сведения заменяются на своих местах, новые встают после них.
+        subs = subs.into_iter().filter_map(|mut x| {
+            let k = (x.sig == *b"NVMI" && x.data.len() >= 4).then(|| self.global(self.active.idx, u32at(&x.data, 0))).flatten();
+            match k.and_then(|k| new.remove(&k)) {
+                Some(b) => b.map(|b| { x.data = b; x }),
+                None => Some(x),
             }
-        }
+        }).collect();
+        let i = subs.iter().rposition(|x| matches!(&x.sig, b"NVMI" | b"NVER" | b"EDID")).map_or(0, |i| i + 1);
+        subs.splice(i..i, keys.iter().filter_map(|k| new.remove(k).flatten()).map(|b| Sub::new(b"NVMI", b)));
         self.put(NAVI, Some(r.with_subs(&subs)));
         Ok(())
     }
     /// Главный навмеш ячейки: остальные игра считает островами. Он в каждой ячейке ровно один, но формулы у выбора нет:
     /// главный остаётся главным и тогда, когда другой после правок стал больше. Поэтому выбор, уже записанный в карте,
     /// сохраняется, а самый большой берётся, только когда выбора ещё не было.
-    fn main_nav(&self, cell: Key) -> Option<Key> {
+    fn main_nav(&self, cell: Key, own: &FxHashMap<Key, bool>) -> Option<Key> {
         let all = self.navs_in(cell);
-        let own = self.active.records.get(&NAVI).and_then(|r| r.subs().ok()).map(|v| mains(&v, |f| self.global(self.active.idx, f))).unwrap_or_default();
         let base = self.base.main_navs();
         let set = all.iter().find(|k| own.get(*k) == Some(&true)).or_else(|| all.iter().find(|k| !own.contains_key(*k) && base.get(*k) == Some(&true)));
         if let Some(k) = set {

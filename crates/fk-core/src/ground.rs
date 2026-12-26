@@ -74,7 +74,7 @@ impl Brush {
 }
 
 /// Ячейки, в которых записана эта точка, и её место в каждой: на кромке их две, в углу — четыре.
-fn homes((x, y): Dot) -> Vec<((i32, i32), usize)> {
+pub(crate) fn homes((x, y): Dot) -> Vec<((i32, i32), usize)> {
     let one = |v: i32| { let (c, r) = (v.div_euclid(32), v.rem_euclid(32)); if r == 0 { vec![(c, 0), (c - 1, 32)] } else { vec![(c, r)] } };
     one(y).into_iter().flat_map(|(cy, j)| one(x).into_iter().map(move |(cx, i)| ((cx, cy), j as usize * SIDE + i as usize))).collect()
 }
@@ -136,22 +136,23 @@ impl Ground {
             }
         }
     }
-    /// Среднее нормалей треугольников вокруг точки. Диагонали квадратов чередуются, как в самой игре.
-    pub fn normal(&self, (x, y): Dot) -> Option<[i8; 3]> {
-        const RING: [(i32, i32); 8] = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
-        let h = self.height((x, y))?;
-        let used = RING.iter().filter(|r| (x + y).rem_euclid(2) == 0 || r.0 == 0 || r.1 == 0);
-        // За краем открытой земли соседей нет: считаем её продолжением той же плоскости.
-        let p: Vec<[f32; 3]> = used.map(|r| [r.0 as f32 * STEP, r.1 as f32 * STEP, self.height((x + r.0, y + r.1)).map_or_else(|| self.height((x - r.0, y - r.1)).map_or(0.0, |o| h - o), |n| n - h)]).collect();
-        let mut n = [0.0f32; 3];
-        for i in 0..p.len() {
-            let (u, v) = (p[i], p[(i + 1) % p.len()]);
-            let c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-            let l = c.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
-            (0..3).for_each(|k| n[k] += c[k] / l);
+    /// Пересчитать нормали целых ячеек. Возвращает, у скольких из них нашлись другие.
+    pub fn renew_normals(&mut self, grids: &[(i32, i32)]) -> usize {
+        let was: Vec<Option<Vec<[i8; 3]>>> = grids.iter().map(|g| self.tiles.get(g).map(|t| t.soil.normals.clone())).collect();
+        let side = SIDE as i32 - 1;
+        let all: Vec<Dot> = grids.iter().flat_map(|g| (0..=side).flat_map(move |y| (0..=side).map(move |x| (g.0 * side + x, g.1 * side + y)))).collect();
+        self.smooth_normals(&all);
+        grids.iter().zip(was).filter(|(g, w)| self.tiles.get(g).map(|t| &t.soil.normals) != w.as_ref()).count()
+    }
+    /// Высоты кромки, которые уже решены: их получают все, у кого эти точки есть.
+    pub(crate) fn trust(&mut self, edge: &[(Dot, f32)]) {
+        for (d, h) in edge {
+            if homes(*d).iter().any(|(c, i)| self.tiles.get(c).is_some_and(|t| t.soil.heights[*i] != *h)) { self.put_height(*d, *h) }
         }
-        let l = n.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
-        Some(n.map(|v| (v / l * 127.0).round() as i8))
+        self.smooth_normals(&edge.iter().map(|x| x.0).collect::<Vec<_>>());
+    }
+    pub fn normal(&self, d: Dot) -> Option<[i8; 3]> {
+        normal_at(&|d| self.height(d), d)
     }
 
     /// Поднять или опустить на `by` в середине кисти.
@@ -256,6 +257,18 @@ impl Ground {
             t.changed = true;
         }
     }
+    /// Подвести землю ячеек `now` к этим высотам на кромке: чем дальше от неё, тем слабее. Полоса тем шире, чем больше
+    /// разница, иначе склон не поместился бы в запись. Высота на самой кромке у всех соседей одна.
+    pub(crate) fn lean(&mut self, now: &FxHashSet<(i32, i32)>, edge: &FxHashMap<Dot, f32>) {
+        let own = |g: &Ground, d: Dot| homes(d).into_iter().filter(|(c, _)| now.contains(c)).find_map(|(c, i)| g.tiles.get(&c).map(|t| t.soil.heights[i]));
+        let gap: Vec<(Dot, f32)> = edge.iter().filter_map(|(d, h)| Some((*d, h - own(self, *d)?))).collect();
+        let Some(band) = band(&gap) else { return };
+        let mut new: Vec<(Dot, f32)> = pull(&gap, band).into_iter().filter(|(d, _)| !edge.contains_key(d)).filter_map(|(d, k)| Some((d, own(self, d)? + k))).collect();
+        new.sort_unstable_by_key(|x| x.0);
+        edge.iter().for_each(|(d, h)| self.put_height(*d, *h));
+        self.set_heights(&new);
+        self.smooth_normals(&edge.keys().copied().collect::<Vec<_>>());
+    }
     pub fn changed(&self) -> bool {
         self.tiles.values().any(|t| t.changed)
     }
@@ -264,6 +277,41 @@ impl Ground {
         let known = &mut self.known;
         self.tiles.iter().filter(|t| t.1.changed).map(|(g, t)| Arc::new(s.show_soil(&t.soil, t.land, *g, t.hide, known))).collect()
     }
+}
+/// Среднее нормалей треугольников вокруг точки. Диагонали квадратов чередуются, как в самой игре.
+pub(crate) fn normal_at(height: &impl Fn(Dot) -> Option<f32>, (x, y): Dot) -> Option<[i8; 3]> {
+    const RING: [(i32, i32); 8] = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
+    let h = height((x, y))?;
+    let used = RING.iter().filter(|r| (x + y).rem_euclid(2) == 0 || r.0 == 0 || r.1 == 0);
+    // За краем открытой земли соседей нет: считаем её продолжением той же плоскости.
+    let p: Vec<[f32; 3]> = used.map(|r| [r.0 as f32 * STEP, r.1 as f32 * STEP, height((x + r.0, y + r.1)).map_or_else(|| height((x - r.0, y - r.1)).map_or(0.0, |o| h - o), |n| n - h)]).collect();
+    let mut n = [0.0f32; 3];
+    for i in 0..p.len() {
+        let (u, v) = (p[i], p[(i + 1) % p.len()]);
+        let c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        let l = c.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
+        (0..3).for_each(|k| n[k] += c[k] / l);
+    }
+    let l = n.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
+    Some(n.map(|v| (v / l * 127.0).round() as i8))
+}
+/// Ширина полосы сглаживания в точках: чем больше разница высот, тем шире.
+pub(crate) fn band(gap: &[(Dot, f32)]) -> Option<i32> {
+    let most = gap.iter().map(|g| g.1.abs()).fold(0.0, f32::max);
+    (most > 0.0).then(|| ((most * 1.5 / 800.0).ceil() as i32).clamp(12, 64))
+}
+/// Насколько сдвинуть точки вокруг кромки, чтобы земля плавно к ней подошла: решает ближайшая точка кромки.
+pub(crate) fn pull(gap: &[(Dot, f32)], band: i32) -> FxHashMap<Dot, f32> {
+    let mut near: FxHashMap<Dot, (i32, f32)> = FxHashMap::default();
+    for (d, k) in gap {
+        for y in -band..=band {
+            for x in -band..=band {
+                let (p, far) = ((d.0 + x, d.1 + y), x * x + y * y);
+                if far < band * band && near.get(&p).is_none_or(|o| far < o.0 || far == o.0 && k.abs() > o.1.abs()) { near.insert(p, (far, *k)); }
+            }
+        }
+    }
+    near.into_iter().map(|(d, (far, k))| { let t = 1.0 - (far as f32).sqrt() / band as f32; (d, k * t * t * (3.0 - 2.0 * t)) }).collect()
 }
 fn toward(a: f32, b: f32, k: f32) -> f32 {
     a + (b - a) * k.clamp(0.0, 1.0)
@@ -311,7 +359,7 @@ impl Session {
     pub(crate) fn write_ground(&mut self, g: &Ground) -> Result<()> {
         g.tiles.values().filter(|t| t.changed).try_for_each(|t| self.write_soil(t.land, &t.soil))
     }
-    fn write_soil(&mut self, k: Key, l: &Soil) -> Result<()> {
+    pub(crate) fn write_soil(&mut self, k: Key, l: &Soil) -> Result<()> {
         self.grab(k)?;
         // Мастера добавляем заранее: номера записей ниже уже окончательные.
         let mut forms: FxHashMap<Key, u32> = FxHashMap::default();
@@ -364,22 +412,35 @@ impl Session {
             // Кромка нового куска встаёт вровень с соседями: щели между ячейками не будет.
             let mut near = s.open_ground(world, &[(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1)].map(|d| (grid.0 + d.0, grid.1 + d.1)));
             let h = (h / UNIT).round() * UNIT;
-            let k = key(s.active.idx, s.alloc_id()?);
-            s.set_parent(k, Some((cell, TEMPORARY)));
-            let head = RecHeader { sig: *b"LAND", flags: F_COMPRESSED, form_id: s.local(k).context(t!("нет номера"))?, vcs: 0, version: 44, unk: 0 };
-            s.put(k, Some(Rec { h: head, payload: Default::default() }.with_subs(&[])));
+            let k = s.blank_land(cell)?;
             let soil = Soil { heights: vec![h; SIDE * SIDE], normals: vec![[0, 0, 127]; SIDE * SIDE], colors: None, quads: std::array::from_fn(|_| Plot::default()) };
-            let edge: Vec<(Dot, f32)> = (0..SIDE * SIDE).filter(|i| { let (x, y) = (i % SIDE, i / SIDE); x == 0 || y == 0 || x == 32 || y == 32 }).filter_map(|i| { let d = (grid.0 * 32 + (i % SIDE) as i32, grid.1 * 32 + (i / SIDE) as i32); Some((d, near.height(d)?)) }).collect();
+            let edge: FxHashMap<Dot, f32> = (0..SIDE * SIDE).filter(|i| { let (x, y) = (i % SIDE, i / SIDE); x == 0 || y == 0 || x == 32 || y == 32 }).filter_map(|i| { let d = (grid.0 * 32 + (i % SIDE) as i32, grid.1 * 32 + (i / SIDE) as i32); Some((d, near.height(d)?)) }).collect();
             near.tiles.insert(grid, Tile { cell, land: k, soil, hide: 0, changed: true });
-            near.set_heights(&edge);
-            for (d, h) in edge {
-                near.put_height(d, h);
-            }
+            near.lean(&[grid].into_iter().collect(), &edge);
             let all: Vec<Dot> = (0..SIDE as i32).flat_map(|y| (0..SIDE as i32).map(move |x| (grid.0 * 32 + x, grid.1 * 32 + y))).collect();
             near.smooth_normals(&all);
             near.tiles.values().filter(|t| t.changed).try_for_each(|t| s.write_soil(t.land, &t.soil))?;
             Ok(k)
         })
+    }
+    /// Пустая запись земли; высоты в неё ещё предстоит записать.
+    pub(crate) fn blank_land(&mut self, cell: Key) -> Result<Key> {
+        let k = key(self.active.idx, self.alloc_id()?);
+        self.set_parent(k, Some((cell, TEMPORARY)));
+        let head = RecHeader { sig: *b"LAND", flags: F_COMPRESSED, form_id: self.local(k).context(t!("нет номера"))?, vcs: 0, version: 44, unk: 0 };
+        self.put(k, Some(Rec { h: head, payload: Default::default() }.with_subs(&[])));
+        Ok(k)
+    }
+    /// Какие четверти земли спрятаны, сразу все.
+    pub(crate) fn set_hidden(&mut self, cell: Key, hide: u8) -> Result<()> {
+        if self.hidden_quads(cell) == hide { return Ok(()) }
+        let r = self.grab(cell)?;
+        let mut subs = r.subs()?;
+        let d = &mut subs.iter_mut().find(|x| x.sig == *b"XCLC").context(t!("у ячейки нет места в мире"))?.data;
+        d.resize(d.len().max(12), 0);
+        d[8] = hide;
+        self.put(cell, Some(r.with_subs(&subs)));
+        Ok(())
     }
     /// Спрятать или показать четверть земли: на её месте обычно стоит модель.
     pub fn hide_quad(&mut self, cell: Key, quad: usize, on: bool) -> Result<()> {

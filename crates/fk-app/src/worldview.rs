@@ -2,11 +2,13 @@
 //!
 //! Окно никогда не ждёт: пока модели читаются, оно уже показывает то, что готово.
 use eframe::egui::Context;
-use fk_core::place::{angles, matrix};
+use fk_core::place::angles;
 use fk_core::session::{Key, Snapshot};
 use fk_core::sky::{Air, Climate, Weather};
+#[cfg_attr(not(windows), allow(unused_imports))]
 use fk_core::stage::{Area, CellLight, Class, Look, Looks, Stage};
 use fk_core::world::Spot;
+pub use fk_physics::survey::{stand, volume_half};
 use fk_model::nif::Transform;
 use fk_model::solid::Solids;
 use fk_physics::pick::Shape;
@@ -133,7 +135,7 @@ pub struct Ask {
 struct Inbox {
     /// Что уронить; пусто — остановить.
     drop: Option<(Vec<(Key, Spot)>, Vec<Key>)>,
-    area: Option<(u64, Area, Snapshot)>,
+    area: Option<(u64, Area, i32, Snapshot)>,
     ask: Option<Ask>,
     view: Option<View>,
     quit: bool,
@@ -162,8 +164,8 @@ impl Crew {
         self.inbox.1.notify_one();
     }
     /// Собрать сцену заново: другая ячейка или правка.
-    pub fn open(&self, id: u64, a: Area, s: Snapshot) {
-        self.put(|i| i.area = Some((id, a, s)));
+    pub fn open(&self, id: u64, a: Area, around: i32, s: Snapshot) {
+        self.put(|i| i.area = Some((id, a, around, s)));
     }
     /// Уронить эти предметы по физике; пустой список останавливает падение. `asleep` ждут, пока их не заденут.
     pub fn drop(&self, v: Vec<(Key, Spot)>, asleep: Vec<Key>) {
@@ -213,8 +215,8 @@ fn run(inbox: &(Mutex<Inbox>, Condvar), tx: &Sender<Msg>, ctx: &Context, start: 
         };
         // Сбой на одной модели не должен отключать окно мира совсем.
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> bool {
-            if let Some((id, a, s)) = area {
-                let st = Arc::new(s.stage(a, &mut looks));
+            if let Some((id, a, around, s)) = area {
+                let st = Arc::new(s.stage_around(a, around, &mut looks));
                 drop(s);
                 p.stage(&st);
                 now = Some(st.clone());
@@ -280,17 +282,9 @@ fn run(inbox: &(Mutex<Inbox>, Condvar), tx: &Sender<Msg>, ctx: &Context, start: 
 }
 
 fn survey(s: &Stage, a: &Ask, p: &mut dyn WorldPainter) -> Survey {
-    use crate::survey as sv;
+    use fk_physics::survey as sv;
     if a.only.is_empty() {
-        let mut take = |start: bool| {
-            let things = sv::solid_things(s, a.square, start);
-            let solids = p.solids(&sv::looks(&things));
-            sv::terrain(s, a.square, &things, &solids, &a.layers, a.seeds.clone(), start)
-        };
-        let mut terrain = take(a.start);
-        // Дом, который игрок ещё не построил: в начале игры у входа нет даже пола. Тогда берём всё, что не выключено само.
-        let bare = a.start && !sv::floored(&terrain, &a.seeds);
-        if bare { terrain = take(false) }
+        let (terrain, bare) = sv::whole(s, a.square, &a.layers, &a.seeds, a.start, &mut |l| p.solids(l));
         return Survey { terrain, bodies: vec![], bare };
     }
     let picked: Vec<_> = s.things.iter().filter(|t| a.only.contains(&t.at.key)).collect();
@@ -355,20 +349,6 @@ impl Sim {
     }
 }
 
-/// Место объекта для рисования. NPC стоят прямо, как бы их ни наклонили в записи.
-pub fn stand(s: &Spot, class: Class) -> Transform {
-    let r = if class == Class::Actor { [0.0, 0.0, s.rot[2]] } else { s.rot };
-    Transform { t: s.pos, r: matrix(r), s: s.scale }
-}
-/// Половины сторон объёма: у портала и плоскости записаны ширина и высота.
-pub fn volume_half(v: &fk_core::world::Volume) -> [f32; 3] {
-    match v.kind {
-        3 => [v.half[0], v.half[1].min(1.0), v.half[2]],
-        2 => [v.half[0]; 3],
-        _ => v.half,
-    }
-}
-
 /// Освещение ячейки в том виде, в каком его принимает шейдер.
 /// Предположения: рассеянный свет с шести сторон — это его середина и наклон по каждой оси; нулевой поворот светит сверху.
 fn six(s: &[[f32; 3]; 6]) -> [[f32; 4]; 3] {
@@ -408,6 +388,7 @@ mod direct {
     use super::*;
     use crate::scenery::Scenery;
     use crate::preview::{self, net, open, swap};
+    use fk_core::place::matrix;
     use fk_model::assets::Assets;
     use fk_model::play::Player;
     use fk_model::scene::{Material, Mesh, Scene};
@@ -452,7 +433,7 @@ mod direct {
         models: HashMap<u64, Option<Loaded>>,
         water: Vec<Model>,
         /// Тела моделей: читаются, когда что-то роняют.
-        bodies: FxHashMap<u64, Arc<Solids>>,
+        bodies: fk_physics::field::Store,
         /// Земля по номеру записи; указатель показывает, что она не изменилась.
         land: HashMap<Key, (usize, Option<Model>)>,
         notes: BTreeSet<String>,
@@ -562,7 +543,7 @@ mod direct {
                     self.shapes.write().unwrap_or_else(|e| e.into_inner()).retain(|k, _| used.contains(k));
                     self.water.clear();
                     self.land.clear();
-                    self.bodies.clear();
+                    self.bodies = Default::default();
                     self.shelf.keep(self.models.values().flatten().map(|m| &m.model));
                 }
             }
@@ -766,15 +747,7 @@ mod direct {
             self.notes.iter().cloned().collect()
         }
         fn solids(&mut self, looks: &[Arc<Look>]) -> FxHashMap<u64, Arc<Solids>> {
-            let need: Vec<&Arc<Look>> = looks.iter().filter(|l| !self.bodies.contains_key(&l.id)).collect();
-            let assets = &self.assets;
-            let new: Vec<(u64, Arc<Solids>)> = need.par_iter().filter_map(|l| {
-                let n = open(assets, &Assets::normal(&l.path, "meshes")).ok()?;
-                let (at, _) = fk_model::scene::walk(&n, &Default::default(), &Default::default(), &Default::default());
-                Some((l.id, Arc::new(Solids::new(&n, &at))))
-            }).collect();
-            self.bodies.extend(new);
-            looks.iter().filter_map(|l| Some((l.id, self.bodies.get(&l.id).filter(|s| !s.all.is_empty())?.clone()))).collect()
+            self.bodies.get(&self.assets, looks)
         }
     }
 

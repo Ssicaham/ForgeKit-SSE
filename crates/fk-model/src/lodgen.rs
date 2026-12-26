@@ -11,6 +11,7 @@ use crate::nif::Nif;
 use crate::scene::{Material, Mesh, Scene};
 use fk_core::land::Lands;
 use fk_core::place::matrix;
+use fk_core::sight::Quads;
 use fk_core::session::{key_plugin, Key, Session};
 use fk_core::tree::{find, Val};
 use fk_core::world::{Placed, Spot, CELL};
@@ -38,6 +39,8 @@ pub struct Plan {
     pub ground: Ground,
     /// Модели для дали: по одной на 4, 8 и 16 ячеек.
     models: Vec<[String; 3]>,
+    /// Чья это модель.
+    owners: Vec<Key>,
     things: FxHashMap<Grid, Vec<(usize, Spot)>>,
     trees: FxHashMap<Grid, Vec<(Key, Spot, u32)>>,
     /// Ячейки, которые правит активный плагин.
@@ -70,6 +73,41 @@ impl Ready {
     }
 }
 
+/// Вес одного предмета в дальней земле.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Weight {
+    pub base: Key,
+    pub refs: usize,
+    /// Треугольников в модели на 4, 8 и 16 ячеек; `None` — модель не указана.
+    pub tris: [Option<usize>; 3],
+    pub models: [String; 3],
+}
+impl Weight {
+    pub fn total(&self, level: usize) -> usize {
+        self.refs * self.tris[level].unwrap_or(0)
+    }
+}
+/// Угол и сторона дальней земли: готовый файл настроек мира или прямоугольник всех ячеек с землёй.
+pub fn frame(a: &Assets, world: &str, land: impl Iterator<Item = Grid>) -> Option<Quads> {
+    if let Ok(Some(b)) = a.read_any(&format!("lodsettings\\{}.lod", world.to_lowercase())) {
+        if b.len() >= 16 {
+            let i = |o: usize| i16::from_le_bytes([b[o], b[o + 1]]) as i32;
+            return Some(Quads { corner: (i(0), i(2)), size: i32::from_le_bytes(b[4..8].try_into().unwrap()).clamp(4, 1024) });
+        }
+    }
+    let (lo, hi) = land.fold(None, |a: Option<(Grid, Grid)>, g| Some(a.map_or((g, g), |(l, h)| ((l.0.min(g.0), l.1.min(g.1)), (h.0.max(g.0), h.1.max(g.1))))))?;
+    let corner = (lo.0.div_euclid(4) * 4, lo.1.div_euclid(4) * 4);
+    let mut size = 32;
+    while corner.0 + size <= hi.0 || corner.1 + size <= hi.1 { size *= 2 }
+    Some(Quads { corner, size })
+}
+/// Дерево плиток, которое видно из этого мира.
+pub fn quads(s: &Session, a: &Assets, world: Key) -> Option<Quads> {
+    let w = lender(s, world);
+    let land = s.lender(w, 0);
+    let grid = s.map().world(land)?.grid.clone();
+    frame(a, &s.row(w)?.edid.to_string(), grid.into_iter().filter(|(_, c)| s.land_of(*c).is_some()).map(|x| x.0))
+}
 /// Мир, у которого этот берёт дальнюю землю.
 pub fn lender(s: &Session, world: Key) -> Key {
     s.lender(world, 1)
@@ -81,7 +119,7 @@ impl Plan {
         let name = s.row(world).map(|r| r.edid.to_string()).unwrap_or_default();
         let w = s.map().world(world)?.clone();
         let cells: Vec<Grid> = w.grid.keys().copied().collect();
-        let mut p = Plan { world, name, corner: (0, 0), size: 0, ground: Ground { land: Default::default(), water: s.wet(world, &cells), bare: s.bare_height(world) }, models: vec![], things: Default::default(), trees: Default::default(), touched: Default::default(), notes: vec![] };
+        let mut p = Plan { world, name, corner: (0, 0), size: 0, ground: Ground { land: Default::default(), water: s.wet(world, &cells), bare: s.bare_height(world) }, models: vec![], owners: vec![], things: Default::default(), trees: Default::default(), touched: Default::default(), notes: vec![] };
         let mut ready = Lands::default();
         for part in cells.chunks(256) {
             if !tick() { return None }
@@ -102,6 +140,7 @@ impl Plan {
                     Some(b"TREE") => Some(Err(())),
                     Some(b"STAT") => far_models(s, base).map(|m| {
                         p.models.push(m);
+                        p.owners.push(base);
                         Ok(p.models.len() - 1)
                     }),
                     _ => None,
@@ -149,21 +188,24 @@ impl Plan {
     }
     /// Границы: готовый файл настроек мира или прямоугольник всех ячеек с землёй.
     fn frame(&mut self, a: &Assets) {
-        if let Ok(Some(b)) = a.read_any(&self.settings_path()) {
-            if b.len() >= 16 {
-                let i = |o: usize| i16::from_le_bytes([b[o], b[o + 1]]) as i32;
-                self.corner = (i(0), i(2));
-                self.size = i32::from_le_bytes(b[4..8].try_into().unwrap()).clamp(4, 1024);
-                return;
-            }
-        }
-        let g = || self.ground.land.keys();
-        let Some((x0, y0)) = g().map(|c| c.0).min().zip(g().map(|c| c.1).min()) else { return };
-        let (x1, y1) = (g().map(|c| c.0).max().unwrap(), g().map(|c| c.1).max().unwrap());
-        self.corner = (x0.div_euclid(4) * 4, y0.div_euclid(4) * 4);
-        let mut n = 32;
-        while self.corner.0 + n <= x1 || self.corner.1 + n <= y1 { n *= 2 }
-        self.size = n;
+        if let Some(q) = frame(a, &self.name, self.ground.land.keys().copied()) { (self.corner, self.size) = (q.corner, q.size) }
+    }
+    /// Плитка этого размера, в которую входит ячейка. `None` — она вне дальней земли мира.
+    pub fn tile_of(&self, level: i32, g: Grid) -> Option<Tile> {
+        let n = self.size / level.max(1);
+        let (i, j) = ((g.0 - self.corner.0).div_euclid(level), (g.1 - self.corner.1).div_euclid(level));
+        ((0..n).contains(&i) && (0..n).contains(&j)).then(|| Tile { level, x: self.corner.0 + i * level, y: self.corner.1 + j * level })
+    }
+    pub fn land_path(&self, t: Tile) -> String {
+        format!("{}{}.btr", self.folder("meshes"), t.name(&self.name).to_lowercase())
+    }
+    /// Сколько каждый предмет добавляет к дальней земле: «LOD Object Stats».
+    pub fn stats(&self, shelf: &Shelf) -> Vec<Weight> {
+        let mut refs = vec![0; self.models.len()];
+        self.things.values().flatten().for_each(|t| refs[t.0] += 1);
+        let mut v: Vec<Weight> = self.models.iter().zip(&self.owners).zip(refs).map(|((m, k), refs)| Weight { base: *k, refs, tris: std::array::from_fn(|i| (!m[i].is_empty()).then(|| shelf.get(&m[i]).iter().map(|x| x.tris.len()).sum())), models: m.clone() }).collect();
+        v.sort_by_key(|w| (std::cmp::Reverse(w.total(0)), w.base));
+        v
     }
     pub fn settings_path(&self) -> String {
         format!("lodsettings\\{}.lod", self.name.to_lowercase())

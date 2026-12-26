@@ -4,6 +4,7 @@
 //! включены ровно те слои, у которых есть текстура; времена климата записаны десятками минут.
 //! Предположения: между четырьмя временами суток цвета меняются плавно, солнце идёт с востока на запад через юг.
 use crate::plugin::{cut, u32at};
+use crate::world::CELL;
 use crate::session::{Key, Session};
 use crate::strings::decode;
 
@@ -373,9 +374,34 @@ pub struct Region {
     /// Приоритет и погоды с вероятностью.
     pub weather: Option<(u8, Vec<(Key, u32)>)>,
 }
+/// Задевает ли отрезок прямоугольник.
+fn crosses(a: [f32; 2], b: [f32; 2], lo: [f32; 2], hi: [f32; 2]) -> bool {
+    let (mut s, mut e) = (0.0f32, 1.0f32);
+    for i in 0..2 {
+        let d = b[i] - a[i];
+        if d.abs() < 1e-6 { if a[i] < lo[i] || a[i] >= hi[i] { return false } continue }
+        let (p, q) = ((lo[i] - a[i]) / d, (hi[i] - a[i]) / d);
+        (s, e) = (s.max(p.min(q)), e.min(p.max(q)));
+    }
+    s < e
+}
 impl Region {
     pub fn holds(&self, p: [f32; 2]) -> bool {
         self.areas.iter().any(|a| inside(&a.1, p))
+    }
+    /// Ячейки, которых касаются области региона, хотя бы краем.
+    pub fn cells(&self) -> Vec<(i32, i32)> {
+        let mut all = std::collections::BTreeSet::new();
+        for (_, v) in self.areas.iter().filter(|a| a.1.len() > 2) {
+            let g = |i: usize, f: fn(f32, f32) -> f32| (v.iter().map(|p| p[i]).reduce(f).unwrap() / CELL).floor() as i32;
+            for y in g(1, f32::min)..=g(1, f32::max) {
+                for x in g(0, f32::min)..=g(0, f32::max) {
+                    let (lo, hi) = ([x as f32 * CELL, y as f32 * CELL], [(x + 1) as f32 * CELL, (y + 1) as f32 * CELL]);
+                    if inside(v, lo) || (0..v.len()).any(|i| crosses(v[i], v[(i + 1) % v.len()], lo, hi)) { all.insert((x, y)); }
+                }
+            }
+        }
+        all.into_iter().collect()
     }
 }
 /// Лежит ли точка внутри многоугольника.
@@ -393,6 +419,16 @@ pub fn inside(v: &[[f32; 2]], p: [f32; 2]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn a_region_knows_its_cells() {
+        let r = |v: Vec<[f32; 2]>| Region { key: 1, name: String::new(), world: None, color: [1.0; 3], areas: vec![(0, v)], weather: None };
+        // Внутри одной ячейки; большой квадрат накрывает и те, где нет ни одной вершины; узкий треугольник — только свою полосу.
+        assert_eq!(r(vec![[100.0, 100.0], [200.0, 100.0], [100.0, 200.0]]).cells(), [(0, 0)]);
+        assert_eq!(r(vec![[-100.0, -100.0], [9000.0, -100.0], [9000.0, 9000.0], [-100.0, 9000.0]]).cells().len(), 16);
+        let thin = r(vec![[100.0, 100.0], [12_000.0, 12_000.0], [12_100.0, 12_000.0]]).cells();
+        assert!(thin.contains(&(0, 0)) && thin.contains(&(1, 1)) && thin.contains(&(2, 2)) && !thin.contains(&(0, 2)) && !thin.contains(&(2, 0)), "{thin:?}");
+        assert!(r(vec![[0.0, 0.0], [1.0, 1.0]]).cells().is_empty());
+    }
     #[test]
     fn hours_blend_into_each_other() {
         let c = Climate::default();

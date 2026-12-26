@@ -9,7 +9,7 @@ use crate::water::{self, Water};
 use crate::world::{Placed, CELL};
 use crate::{sig_str, Sig};
 use rayon::prelude::*;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
@@ -134,6 +134,19 @@ pub struct Look {
     pub bounds: [[f32; 3]; 2],
     /// Ломается от ударов: паутина, хрупкая стена.
     pub breaks: bool,
+    /// Как этот предмет входит в построение навмеша.
+    pub rule: Rule,
+}
+/// «NavMesh Generation Import Option» в записи статики, мебели, сундука и подобных: чем предмет считается для навмеша.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Rule {
+    /// Своими столкновениями.
+    #[default]
+    Shape,
+    /// Ящиком по габаритам записи.
+    Box,
+    /// Ничем: навмеш его не замечает.
+    Skip,
 }
 
 #[derive(Clone, Debug)]
@@ -162,6 +175,8 @@ pub struct CellLight {
 #[derive(Clone, Debug)]
 pub struct Stage {
     pub area: Area,
+    /// Сколько ячеек загружено в каждую сторону от средней.
+    pub around: i32,
     /// Изменение сессии, по которому сцена собрана.
     pub revision: u64,
     pub things: Vec<Thing>,
@@ -186,8 +201,24 @@ impl Stage {
     }
 }
 
-/// Готовые описания базовых объектов: они меняются намного реже, чем расстановка.
+/// Объекты многих ячеек мира, разложенные по клеткам: постоянные лежат в одной общей ячейке, и искать их каждый раз долго.
 #[derive(Default)]
+pub struct Crowd {
+    pub world: Key,
+    pub cells: FxHashMap<(i32, i32), Key>,
+    placed: FxHashMap<(i32, i32), Vec<Placed>>,
+}
+impl Crowd {
+    pub fn at(&self, g: (i32, i32)) -> &[Placed] {
+        self.placed.get(&g).map_or(&[], |v| v)
+    }
+    pub fn all(&self) -> impl Iterator<Item = &Placed> {
+        self.placed.values().flatten()
+    }
+}
+
+/// Готовые описания базовых объектов: они меняются намного реже, чем расстановка.
+#[derive(Clone, Default)]
 pub struct Looks {
     stamp: u64,
     all: FxHashMap<Key, Arc<Look>>,
@@ -216,7 +247,7 @@ impl Session {
 
     /// Как показывать этот базовый объект.
     pub fn look(&self, k: Key) -> Look {
-        let mut l = Look { id: 0, key: k, sig: *b"NONE", name: self.row(k).map(|r| r.edid.to_string()).unwrap_or_default(), path: String::new(), swaps: vec![], actor: None, water: None, bulb: None, class: Class::Static, decal: None, sign: false, bounds: [[0.0; 3]; 2], breaks: false };
+        let mut l = Look { id: 0, key: k, sig: *b"NONE", name: self.row(k).map(|r| r.edid.to_string()).unwrap_or_default(), path: String::new(), swaps: vec![], actor: None, water: None, bulb: None, class: Class::Static, decal: None, sign: false, bounds: [[0.0; 3]; 2], breaks: false, rule: Rule::Shape };
         let (mut swapped, mut bulb, mut fade, mut second, mut decal) = (false, None, 1.0, String::new(), None);
         let Some((_, h)) = self.peek(k, &mut |s, d| {
             let text = |d: &[u8]| crate::strings::decode(cut(d));
@@ -245,6 +276,9 @@ impl Session {
             l.decal = decal.zip(actor::textures(self, k)).map(|(d, t)| Arc::new(Decal { textures: t.to_vec(), ..d }));
         }
         let marker = h.flags & 1 << 23 != 0;
+        if matches!(&h.sig, b"STAT" | b"SCOL" | b"MSTT" | b"ACTI" | b"FURN" | b"CONT" | b"TREE" | b"FLOR") {
+            l.rule = if h.flags >> 26 & 1 != 0 { Rule::Skip } else if h.flags >> 27 & 1 != 0 { Rule::Box } else { Rule::Shape };
+        }
         let id = crate::session::key_id(k);
         l.class = match &h.sig {
             // Служебные объекты зашиты в движок под своими номерами.
@@ -317,6 +351,10 @@ impl Session {
 
     /// Собрать сцену. `looks` переживает сборки: заново описывается только то, что изменилось.
     pub fn stage(&self, area: Area, looks: &mut Looks) -> Stage {
+        self.stage_around(area, AROUND, looks)
+    }
+    /// То же, но снаружи берётся по `around` ячеек в каждую сторону от средней; ноль — одна она.
+    pub fn stage_around(&self, area: Area, around: i32, looks: &mut Looks) -> Stage {
         let stamp = self.base_stamp();
         if looks.stamp != stamp {
             // Текстуры земли тоже лежат в базовых записях.
@@ -330,8 +368,8 @@ impl Session {
                 placed = self.placed_in(c);
             }
             Area::Outside(w, (x, y)) => {
-                for gy in y - AROUND..=y + AROUND {
-                    for gx in x - AROUND..=x + AROUND {
+                for gy in y - around..=y + around {
+                    for gx in x - around..=x + around {
                         if let Some(c) = self.grid_cell(w, (gx, gy)) {
                             cells.push((Some((gx, gy)), c));
                             placed.extend(self.placed_in(c));
@@ -342,19 +380,52 @@ impl Session {
                 if let Some(h) = self.home_cell(w) {
                     placed.extend(self.placed_in(h).into_iter().filter(|p| {
                         let g = p.spot.grid();
-                        (g.0 - x).abs() <= AROUND && (g.1 - y).abs() <= AROUND
+                        (g.0 - x).abs() <= around && (g.1 - y).abs() <= around
                     }));
                 }
             }
         }
-        let mut need: Vec<Key> = placed.iter().filter_map(|p| p.base).filter(|b| !looks.all.contains_key(b)).collect();
+        self.assemble(area, around, cells, placed, looks, true)
+    }
+    /// Разложить объекты этих клеток и всех, что рядом с ними.
+    pub fn crowd(&self, world: Key, grids: &[(i32, i32)]) -> Crowd {
+        let mut near: Vec<(i32, i32)> = grids.iter().flat_map(|g| (-1..=1).flat_map(move |y| (-1..=1).map(move |x| (g.0 + x, g.1 + y)))).collect();
+        near.sort_unstable();
+        near.dedup();
+        let cells: FxHashMap<(i32, i32), Key> = near.par_iter().filter_map(|g| Some((*g, self.grid_cell(world, *g)?))).collect();
+        let mut placed: FxHashMap<(i32, i32), Vec<Placed>> = cells.par_iter().map(|(g, c)| (*g, self.placed_in(*c))).collect();
+        let near: FxHashSet<(i32, i32)> = near.into_iter().collect();
+        for p in self.home_cell(world).map(|h| self.placed_in(h)).unwrap_or_default() {
+            let g = p.spot.grid();
+            if near.contains(&g) { placed.entry(g).or_default().push(p) }
+        }
+        Crowd { world, cells, placed }
+    }
+    /// Описания всего, что стоит в этих клетках, — один раз на всю работу.
+    pub fn crowd_looks(&self, c: &Crowd) -> Looks {
+        let mut looks = Looks { stamp: self.base_stamp(), ..Default::default() };
+        self.learn(c.placed.values().flatten(), &mut looks);
+        looks
+    }
+    /// Сцена из уже разложенных объектов, без травы, погоды и дальней земли: для расчётов, а не для показа.
+    pub fn plain_stage(&self, c: &Crowd, at: (i32, i32), around: i32, looks: &mut Looks) -> Stage {
+        let grids: Vec<(i32, i32)> = (at.1 - around..=at.1 + around).flat_map(|y| (at.0 - around..=at.0 + around).map(move |x| (x, y))).collect();
+        let cells = grids.iter().filter_map(|g| Some((Some(*g), *c.cells.get(g)?))).collect();
+        let placed = grids.iter().flat_map(|g| c.at(*g).iter().cloned()).collect();
+        self.assemble(Area::Outside(c.world, at), around, cells, placed, looks, false)
+    }
+    fn learn<'a>(&self, placed: impl Iterator<Item = &'a Placed>, looks: &mut Looks) {
+        let mut need: Vec<Key> = placed.filter_map(|p| p.base).filter(|b| !looks.all.contains_key(b)).collect();
         need.sort_unstable();
         need.dedup();
         looks.all.extend(need.par_iter().map(|b| (*b, Arc::new(self.look(*b)))).collect::<Vec<_>>());
+    }
+    fn assemble(&self, area: Area, around: i32, cells: Vec<(Option<(i32, i32)>, Key)>, placed: Vec<Placed>, looks: &mut Looks, dress: bool) -> Stage {
+        self.learn(placed.iter(), looks);
         let none = Arc::new(Look { path: "marker_error.nif".into(), sign: true, ..self.look(u64::MAX) });
         let land = if let Area::Outside(w, (x, y)) = area {
-            let around: Vec<(i32, i32)> = (y - AROUND..=y + AROUND).flat_map(|j| (x - AROUND..=x + AROUND).map(move |i| (i, j))).collect();
-            self.lands(w, &around, &mut looks.land)
+            let near: Vec<(i32, i32)> = (y - around..=y + around).flat_map(|j| (x - around..=x + around).map(move |i| (i, j))).collect();
+            self.lands(w, &near, &mut looks.land)
         } else {
             vec![]
         };
@@ -364,7 +435,7 @@ impl Session {
         }).collect();
         let water = self.cell_water(area, &cells);
         let (mut grass, mut far, mut weather) = (vec![], None, None);
-        if let Area::Outside(w, g) = area {
+        if let (Area::Outside(w, g), true) = (area, dress) {
             grass = self.sown(&land, g, &|g| water.iter().find(|x| x.0 == Some(g)).map(|x| x.1), &mut looks.grass);
             far = self.far_name(w);
             if looks.weather.as_ref().is_none_or(|x| x.0 != area) {
@@ -373,7 +444,7 @@ impl Session {
             weather = looks.weather.as_ref().and_then(|x| x.1);
         }
         let grade = if let Area::Inside(c) = area { self.cell_grade(c) } else { None };
-        Stage { grade, area, revision: self.revision, things, land, light: cells.first().filter(|c| c.0.is_none()).and_then(|c| self.cell_light(c.1)), water, cells, grass, far, weather }
+        Stage { grade, area, around, revision: self.revision, things, land, light: cells.first().filter(|c| c.0.is_none()).and_then(|c| self.cell_light(c.1)), water, cells, grass, far, weather }
     }
 
     /// Освещение внутренней ячейки вместе с тем, что она берёт из шаблона.

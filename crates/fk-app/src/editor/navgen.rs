@@ -9,6 +9,10 @@ use fk_core::cover;
 use fk_core::grow::{grow, Grown, Recipe};
 use fk_core::nav::Draft;
 use fk_core::navpath::{Hop, Path, Stop, Walker};
+use fk_core::world::Spot;
+use fk_core::mold::{Mold, Molds};
+use fk_core::navtest::{Found, Trial};
+use fk_physics::field::probe;
 use fk_core::stage::Area;
 use fk_core::trim::{self, Hole, Slack};
 use fk_physics::pick::Shape;
@@ -19,6 +23,23 @@ enum Want {
     Grow(Key),
     Cover,
     Cut,
+    Trial,
+}
+/// Что рисовать у найденного пути: в CK это «Navmesh Test Mode».
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum Paint {
+    #[default]
+    Way,
+    Cost,
+    Left,
+    Sum,
+    Gates,
+}
+impl Paint {
+    const ALL: [Paint; 5] = [Paint::Way, Paint::Cost, Paint::Left, Paint::Sum, Paint::Gates];
+    fn title(self) -> &'static str {
+        match self { Paint::Way => t!("только путь"), Paint::Cost => t!("сколько пройдено"), Paint::Left => t!("сколько осталось"), Paint::Sum => t!("пройдено и осталось"), Paint::Gates => t!("стороны, через которые прошёл") }
+    }
 }
 enum Out {
     /// Навмеш, несовпавшие точки границы и появится ли пол только позже.
@@ -26,6 +47,7 @@ enum Out {
     /// Новые черновики и что сказать.
     Changed(&'static str, Vec<(Key, Draft)>, String),
     Path(Box<Path>),
+    Found(Box<Found>),
 }
 enum Stage {
     /// Ждём столкновений от окна мира.
@@ -49,6 +71,11 @@ pub struct Gen {
     pub to: Option<Stop>,
     pub walker: Walker,
     pub path: Option<Path>,
+    pub trial: Trial,
+    pub paint: Paint,
+    /// Расстояние поиска и бегства.
+    pub far: f32,
+    pub found: Option<Found>,
     /// Правка, для которой путь посчитан.
     path_at: u64,
 }
@@ -88,7 +115,12 @@ impl Gen {
         };
         if let Some(s) = self.from { cross(s.at, [0.3, 1.0, 0.4, 1.0]) }
         if let Some(s) = self.to { cross(s.at, [1.0, 0.4, 0.3, 1.0]) }
-        if let Some(p) = &self.path {
+        if let Some(f) = &self.found {
+            for (c, ok) in &f.faces { out.top_faces.push((c.map(up), if *ok { [0.2, 0.9, 0.3, 0.35] } else { [0.95, 0.2, 0.15, 0.35] })) }
+            for (a, b, ok) in &f.lines { out.top_lines.push(([up(*a), up(*b)], if *ok { [0.35, 1.0, 0.45, 1.0] } else { [1.0, 0.3, 0.2, 1.0] })) }
+        }
+        if let (Some(p), Paint::Gates) = (&self.path, self.paint) { out.top_lines.extend(p.gates.iter().map(|g| ([up(g.0), up(g.1)], [0.3, 0.8, 1.0, 1.0]))) }
+        if let Some(p) = self.path.as_ref().or(self.found.as_ref().and_then(|f| f.path.as_ref())) {
             let c = if p.whole { [0.35, 1.0, 0.45, 1.0] } else { [1.0, 0.65, 0.15, 1.0] };
             for l in p.legs.iter().flat_map(|l| l.windows(2)) {
                 out.top_lines.push(([up(l[0]), up(l[1])], c));
@@ -100,9 +132,26 @@ impl Gen {
     }
 }
 
-/// Луч по столкновениям сцены.
-fn probe(w: &Shape) -> impl Fn(V3, V3, f32) -> Option<f32> + Sync + '_ {
-    |o, d, far| w.ray(&Default::default(), o, d, true).map(|h| h.far).filter(|x| *x <= far)
+fn g_sees(g: &Gen) -> bool {
+    g.trial.sees()
+}
+/// Файл образцов навмеша. Испорченный не теряется: программа о нём скажет и не станет писать поверх.
+fn molds_file() -> std::path::PathBuf {
+    env::config_dir().join("navmesh-samples.ron")
+}
+pub(super) fn molds() -> anyhow::Result<Molds> {
+    match std::fs::read_to_string(molds_file()) {
+        Ok(t) => ron::from_str(&t).map_err(|e| anyhow::anyhow!(tf!("файл образцов навмеша повреждён: {e}"))),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Molds::default()),
+        Err(e) => Err(e.into()),
+    }
+}
+fn keep_molds(m: &Molds) -> anyhow::Result<()> {
+    let f = molds_file();
+    std::fs::create_dir_all(f.parent().unwrap())?;
+    let tmp = f.with_extension("tmp");
+    std::fs::write(&tmp, ron::to_string(m)?)?;
+    Ok(std::fs::rename(tmp, f)?)
 }
 /// Где предмет стоит на этом навмеше.
 fn holes(d: &Draft, bodies: &[(Vec<V3>, Vec<[u32; 3]>)], r: &Recipe) -> Vec<Hole> {
@@ -194,11 +243,27 @@ impl Editor {
         let g = &mut self.world.nav.calc;
         let s = Some(Stop { nav: k, tri: f, at });
         if start { g.from = s } else { g.to = s }
-        (g.path, g.path_open) = (None, true);
+        (g.path, g.found, g.path_open) = (None, None, true);
+        self.nav_path()
+    }
+    /// Пересчитать пробу после смены её вида или точек.
+    pub fn nav_test(&mut self, t: Trial) -> anyhow::Result<()> {
+        let g = &mut self.world.nav.calc;
+        (g.trial, g.path, g.found) = (t, None, None);
         self.nav_path()
     }
     fn nav_path(&mut self) -> anyhow::Result<()> {
+        let g = &mut self.world.nav.calc;
+        if g.far == 0.0 { g.far = 2000.0 }
         let g = &self.world.nav.calc;
+        if g.trial != Trial::Path {
+            if g.from.is_none() || g.trial.needs_end() && g.to.is_none() || g.busy() { return Ok(()) }
+            self.world.nav.calc.path_at = self.s.revision;
+            if g_sees(&self.world.nav.calc) { return self.nav_ask(Want::Trial) }
+            let j = self.nav_trial(None);
+            self.world.nav.calc.now = Some((self.s.revision, Stage::Busy(j)));
+            return Ok(());
+        }
         let (Some(a), Some(b), false) = (g.from, g.to, g.busy()) else { return Ok(()) };
         let (w, snap, rev) = (g.walker, self.s.snapshot(), self.s.revision);
         // После правки номера треугольников другие, а места прежние.
@@ -211,12 +276,26 @@ impl Editor {
         Ok(())
     }
 
+    /// Проба поведения в фоне. `ground` — столкновения сцены: без них не узнать, что закрывает обзор.
+    fn nav_trial(&mut self, ground: Option<Arc<Survey>>) -> Job<anyhow::Result<Out>> {
+        let g = &self.world.nav.calc;
+        let (a, b, w, what, far) = (g.from, g.to, g.walker, g.trial, g.far);
+        let snap = self.s.snapshot();
+        Job::spawn(&self.work.ctx, move || {
+            let fresh = |s: Stop| match snap.parent(s.nav) { Some((c, _)) => snap.stop_at(c, s.at).unwrap_or(s), None => s };
+            let a = fresh(a.ok_or_else(|| anyhow::anyhow!(t!("поставьте первую точку")))?);
+            let shape = ground.map(|g| Shape::mesh(g.terrain.verts.clone(), g.terrain.tris.clone()));
+            let ray = shape.as_ref().map(probe);
+            Ok(Out::Found(Box::new(snap.try_nav(what, a, b.map(fresh), w, far, ray.as_ref().map(|r| r as _))?)))
+        })
+    }
+
     /// Каждый кадр: запустить следующий шаг и забрать готовое.
     pub(super) fn nav_gen_tick(&mut self) {
         let Some((rev, st)) = self.world.nav.calc.now.take() else {
             // Правка могла открыть или закрыть дорогу.
             let g = &self.world.nav.calc;
-            if g.path_open && g.path.is_some() && g.path_at != self.s.revision {
+            if g.path_open && (g.path.is_some() || g.found.is_some()) && g.path_at != self.s.revision {
                 let r = self.nav_path();
                 self.done(r, |_| None);
             }
@@ -261,6 +340,7 @@ impl Editor {
                     Ok(Out::Grown(cell, Box::new(n), lone, g.bare))
                 })
             }
+            Want::Trial => self.nav_trial(Some(g)),
             Want::Cover => {
                 let nets = self.nav_own();
                 Job::spawn(&self.work.ctx, move || {
@@ -311,6 +391,10 @@ impl Editor {
             }
             Out::Path(p) => {
                 self.world.nav.calc.path = Some(*p);
+                Ok(None)
+            }
+            Out::Found(f) => {
+                self.world.nav.calc.found = Some(*f);
                 Ok(None)
             }
         }
@@ -365,10 +449,18 @@ impl Editor {
         let (mut open, mut act) = (true, None);
         let one = self.world.nav.faces.len() == 1;
         let mut w = self.world.nav.calc.walker;
-        egui::Window::new(t!("Проверка пути")).open(&mut open).collapsible(false).resizable(false).show(ctx, |ui| {
+        let (mut trial, mut paint, mut far) = { let g = &self.world.nav.calc; (g.trial, g.paint, if g.far == 0.0 { 2000.0 } else { g.far }) };
+        let was = (trial, far);
+        egui::Window::new(t!("Проверка пути")).open(&mut open).collapsible(false).resizable(false).default_width(340.0).default_pos(ctx.content_rect().right_top() + egui::vec2(-370.0, 90.0)).show(ctx, |ui| {
             let g = &self.world.nav.calc;
+            ui.horizontal(|ui| {
+                ui.label(t!("Проба"));
+                named(egui::ComboBox::from_id_salt("trial").width(200.0).selected_text(trial.title()).show_ui(ui, |ui| for t in Trial::ALL { ui.selectable_value(&mut trial, t, t.title()); }).response, t!("Проба"));
+            });
+            ui.weak(trial.about());
             let name = |s: &Option<Stop>| s.map_or(t!("не задано").to_string(), |s| format!("{} №{}", self.s.form_id(s.nav), s.tri));
-            for (t, s, start) in [(t!("Отсюда:"), &g.from, true), (t!("Сюда:"), &g.to, false)] {
+            let ends = if trial == Trial::Path || trial == Trial::Straight || trial == Trial::Sight { [t!("Отсюда:"), t!("Сюда:")] } else { [t!("NPC:"), t!("Враг:")] };
+            for (t, s, start) in [(ends[0], &g.from, true), (ends[1], &g.to, false)].into_iter().take(if trial == Trial::Near { 1 } else { 2 }) {
                 ui.horizontal(|ui| {
                     ui.label(t);
                     ui.label(name(s));
@@ -377,9 +469,28 @@ impl Editor {
             }
             ui.checkbox(&mut w.large, t!("Крупное существо"));
             ui.checkbox(&mut w.dry, t!("Не заходит в воду"));
-            ui.checkbox(&mut w.no_doors, t!("Не выходит через двери с переходом"));
-            ui.checkbox(&mut w.no_jumps, t!("Не прыгает"));
+            if trial == Trial::Path {
+                ui.checkbox(&mut w.no_doors, t!("Не выходит через двери с переходом"));
+                ui.checkbox(&mut w.no_jumps, t!("Не прыгает"));
+                ui.horizontal(|ui| {
+                    ui.label(t!("Показать"));
+                    named(egui::ComboBox::from_id_salt("paint").width(200.0).selected_text(paint.title()).show_ui(ui, |ui| for p in Paint::ALL { ui.selectable_value(&mut paint, p, p.title()); }).response, t!("Что показать у пути")).on_hover_text(t!("Цвет от синего к красному: чем краснее, тем дальше или дороже"));
+                });
+            } else if matches!(trial, Trial::Cover | Trial::Flee | Trial::Hide | Trial::Sight) {
+                ui.horizontal(|ui| {
+                    ui.label(if trial == Trial::Flee { t!("Убежать на") } else { t!("Не дальше") });
+                    named(ui.add(egui::DragValue::new(&mut far).range(200.0..=20_000.0).speed(20.0)), t!("Расстояние пробы"));
+                });
+            }
             ui.separator();
+            if trial != Trial::Path {
+                match &g.found {
+                    _ if g.busy() => { ui.spinner(); }
+                    Some(f) => { ui.colored_label(if f.good { OKC } else { ERR }, &f.said); }
+                    None => { ui.weak(t!("Выберите треугольник (T) и поставьте точки.")); }
+                }
+                return;
+            }
             match &g.path {
                 _ if g.busy() => { ui.spinner(); }
                 None => { ui.weak(t!("Конец пути можно поставить и в другой ячейке: откройте её и вернитесь сюда.")); }
@@ -395,15 +506,80 @@ impl Editor {
                 }
             }
         });
-        let changed = w != self.world.nav.calc.walker;
+        let changed = w != self.world.nav.calc.walker || far != was.1;
         let g = &mut self.world.nav.calc;
-        (g.walker, g.path_open) = (w, open);
+        (g.walker, g.path_open, g.paint, g.far) = (w, open, paint, far);
         if !open {
-            (g.from, g.to, g.path) = (None, None, None);
+            (g.from, g.to, g.path, g.found) = (None, None, None, None);
+            return;
+        }
+        if trial != was.0 {
+            let r = self.nav_test(trial);
+            self.done(r, |_| None);
             return;
         }
         let r = match act { Some(start) => self.nav_end(start), None if changed => self.nav_path(), None => Ok(()) };
         self.done(r, |_| None);
+    }
+    /// Запомнить выбранные треугольники как навмеш выбранного предмета.
+    pub fn nav_mold(&mut self) -> anyhow::Result<()> {
+        use anyhow::Context;
+        let [k] = self.world.picked[..] else { anyhow::bail!(t!("выберите один предмет в обычном режиме (Ctrl+E), потом вернитесь к навмешу и выберите треугольники вокруг него")) };
+        let p = self.s.placed(k).context(t!("это не объект мира"))?;
+        let base = p.base.context(t!("у объекта нет базовой записи"))?;
+        let faces = self.world.nav.faces.clone();
+        let one = faces.iter().next().map(|f| f.0).filter(|n| faces.iter().all(|f| f.0 == *n)).context(t!("выберите треугольники одного навмеша"))?;
+        let m = Mold::take(&self.s.draft(one)?, &faces.iter().map(|f| f.1).collect::<Vec<_>>(), &p.spot)?;
+        let (n, name) = (m.faces.len(), self.s.mold_name(base).context(t!("у объекта нет базовой записи"))?);
+        let mut all = molds()?;
+        all.0.insert(name, m);
+        keep_molds(&all)?;
+        let what = self.s.row(base).map(|r| r.edid.to_string()).unwrap_or_default();
+        self.say(tf!("Образец запомнен: {what}, треугольников {n}"), false);
+        Ok(())
+    }
+    /// Поставить образцы под выбранные предметы, а если ничего не выбрано — под все предметы ячейки, у которых они есть.
+    pub fn nav_press(&mut self, fill: bool) -> anyhow::Result<()> {
+        use anyhow::Context;
+        anyhow::ensure!(!self.world.nav.calc.busy(), t!("прошлый расчёт ещё идёт"));
+        let (cell, _) = self.nav_cell().context(t!("ячейка не открыта"))?;
+        let all = molds()?;
+        let from: Vec<Key> = if self.world.picked.is_empty() { self.s.placed_in(cell).into_iter().map(|p| p.key).collect() } else { self.world.picked.clone() };
+        let want: Vec<(Spot, Mold)> = from.into_iter().filter_map(|k| { let p = self.s.placed(k)?; Some((p.spot, all.0.get(&self.s.mold_name(p.base?)?)?.clone())) }).collect();
+        anyhow::ensure!(!want.is_empty(), t!("у этих предметов нет образцов навмеша"));
+        let nets = self.nav_own();
+        anyhow::ensure!(!nets.is_empty(), t!("в ячейке нет навмеша"));
+        let slack = self.world.nav.calc.slack;
+        let job = Job::spawn(&self.work.ctx, move || {
+            let mut nets: Vec<(Key, Draft, bool)> = nets.into_iter().map(|(k, d)| (k, d, false)).collect();
+            let (mut n, mut lost) = (0, 0);
+            for (at, m) in &want {
+                let mut hit = false;
+                for (_, d, dirty) in &mut nets {
+                    // Образец ставится в тот навмеш, которого касается; второй раз его треугольники не нужны.
+                    let mut try_it = d.clone();
+                    if m.press(&mut try_it, at, fill && !hit, &slack)? {
+                        (*d, *dirty, hit) = (try_it, true, true);
+                    }
+                }
+                if hit { n += 1 } else { lost += 1 }
+            }
+            anyhow::ensure!(n > 0, t!("образцы навмеша не касаются"));
+            let mut say = tf!("Образцы поставлены: {n}");
+            if lost > 0 { say += &tf!(". Не касаются навмеша: {lost}") }
+            Ok(Out::Changed(t!("навмеш по образцам"), nets.into_iter().filter(|x| x.2).map(|x| (x.0, x.1)).collect(), say))
+        });
+        self.world.nav.calc.now = Some((self.s.revision, Stage::Busy(job)));
+        Ok(())
+    }
+    /// Команда для навмеша открытой ячейки.
+    fn nav_here(&mut self, f: impl FnOnce(&mut Session, Key) -> anyhow::Result<String>) -> anyhow::Result<()> {
+        use anyhow::Context;
+        let (cell, _) = self.nav_cell().context(t!("ячейка не открыта"))?;
+        let t = f(&mut self.s, cell)?;
+        self.world.nav.clear();
+        self.say(t, false);
+        Ok(())
     }
     /// Кнопки построения в панели навмеша.
     pub(super) fn nav_gen_bar(&mut self, ui: &mut Ui) {
@@ -423,6 +599,30 @@ impl Editor {
                 ui.label(t!("край ±"));
                 named(ui.add(egui::DragValue::new(&mut self.world.nav.calc.slack.drift).range(0.1..=100.0).speed(0.2)), t!("Допуск по краю"));
             });
+        });
+        let faces: Vec<(Key, usize)> = self.world.nav.faces.iter().copied().collect();
+        ui.menu_button(t!("Ячейка"), |ui| {
+            let one = faces.first().map(|f| f.0).filter(|k| faces.iter().all(|f| f.0 == *k));
+            if ui.add_enabled(one.is_some(), egui::Button::new(t!("Отделить выбранное в свой навмеш"))).on_hover_text(t!("Проход между ними остаётся")).clicked() {
+                act = Some(|e| {
+                    let v: Vec<(Key, usize)> = e.world.nav.faces.iter().copied().collect();
+                    let k = v[0].0;
+                    e.s.part_nav(k, &v.iter().map(|f| f.1).collect::<Vec<_>>())?;
+                    e.world.nav.clear();
+                    Ok(())
+                });
+            }
+            if ui.button(t!("Убрать острова")).on_hover_text(t!("Куски, с которых никуда не уйти")).clicked() { act = Some(|e| e.nav_here(|s, c| s.drop_islands(&[c], false).map(|n| tf!("Убрано кусков: {}", n.1)))) }
+            if ui.button(t!("Убрать все укрытия")).clicked() { act = Some(|e| e.nav_here(|s, c| s.clear_covers(&[c], false).map(|n| tf!("Укрытия убраны у навмешей: {n}")))) }
+            if ui.button(t!("Удалить навмеш ячейки")).clicked() { act = Some(|e| e.nav_here(|s, c| s.clear_navs(&[c], false).map(|n| tf!("Удалено навмешей: {n}")))) }
+            ui.separator();
+            ui.weak(t!("Навмеш по образцу предмета"));
+            if ui.add_enabled(one.is_some() && self.world.picked.len() == 1, egui::Button::new(t!("Запомнить выбранное как образец"))).on_hover_text(t!("Выбранные треугольники запомнятся для выбранного предмета и встанут под каждый такой же")).on_disabled_hover_text(t!("Нужны один выбранный предмет и треугольники одного навмеша")).clicked() { act = Some(|e| e.nav_mold()) }
+            if ui.button(t!("Поставить по образцам")).on_hover_text(t!("Под выбранные предметы, а без выбора — под все в ячейке, у которых есть образец")).clicked() { act = Some(|e| e.nav_press(true)) }
+            if ui.button(t!("Вырезать по образцам")).on_hover_text(t!("Только убрать навмеш на месте образца")).clicked() { act = Some(|e| e.nav_press(false)) }
+            ui.separator();
+            if ui.button(t!("Пометить построенным автоматически")).on_hover_text(t!("Построение мира вправе заменить такой навмеш")).clicked() { act = Some(|e| e.nav_here(|s, c| s.mark_auto(&[c], true).map(|n| tf!("Помечено навмешей: {n}")))) }
+            if ui.button(t!("Снять пометку")).on_hover_text(t!("Навмеш считается сделанным вручную")).clicked() { act = Some(|e| e.nav_here(|s, c| s.mark_auto(&[c], false).map(|n| tf!("Пометка снята у навмешей: {n}")))) }
         });
         if ui.selectable_label(self.world.nav.calc.path_open, t!("Проверить путь")).on_hover_text(t!("Дойдёт ли NPC от одного треугольника до другого, в том числе через двери")).clicked() {
             self.world.nav.calc.path_open ^= true;

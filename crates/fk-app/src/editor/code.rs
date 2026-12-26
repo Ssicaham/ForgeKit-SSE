@@ -116,7 +116,8 @@ fn highlight(t: &str, size: f32) -> LayoutJob {
     let mut job = LayoutJob { text: t.to_string(), ..Default::default() };
     job.wrap.max_width = f32::INFINITY;
     let (plain, com, st, num, kw, ty, call) = (
-        Color32::from_gray(215), Color32::from_rgb(120, 150, 110), Color32::from_rgb(214, 157, 133), Color32::from_rgb(181, 206, 168), Color32::from_rgb(110, 165, 225), Color32::from_rgb(90, 200, 180), Color32::from_rgb(220, 215, 165),
+        // Простому тексту цвет даёт само поле: его можно сменить в настройках.
+        Color32::PLACEHOLDER, Color32::from_rgb(120, 150, 110), Color32::from_rgb(214, 157, 133), Color32::from_rgb(181, 206, 168), Color32::from_rgb(110, 165, 225), Color32::from_rgb(90, 200, 180), Color32::from_rgb(220, 215, 165),
     );
     let font = FontId::monospace(size);
     let mut push = |a: usize, e: usize, c: Color32| {
@@ -192,7 +193,8 @@ fn code_field(ui: &mut Ui, id: egui::Id, text: &mut String, cache: &mut (String,
     };
     // Пометка для Ctrl+Z: в этом поле отмена относится к тексту.
     ui.data_mut(|d| d.insert_temp(id, true));
-    let o = egui::TextEdit::multiline(text).id(id).code_editor().desired_width(f32::INFINITY).desired_rows(rows).layouter(&mut lay).show(ui);
+    let (ink, paper) = ui.data(|d| d.get_temp(egui::Id::unique("sheet"))).unwrap_or((Color32::from_gray(215), ui.visuals().text_edit_bg_color()));
+    let o = egui::TextEdit::multiline(text).id(id).code_editor().text_color(ink).background_color(paper).desired_width(f32::INFINITY).desired_rows(rows).layouter(&mut lay).show(ui);
     crate::named(o.response.response.clone(), t!("Код Papyrus"));
     o
 }
@@ -213,7 +215,7 @@ pub(super) fn write_backed(p: &std::path::Path, b: &[u8]) -> anyhow::Result<()> 
 }
 
 impl Editor {
-    pub(super) fn data(&self) -> PathBuf {
+    pub fn data(&self) -> PathBuf {
         self.s.plugin(self.s.active.idx).path.parent().map(|p| p.to_path_buf()).unwrap_or_default()
     }
     fn env(&mut self) -> &mut Env {

@@ -129,6 +129,14 @@ impl Editor {
         }
     }
     /// Пересчитать всё выделенное.
+    /// Тон тела по окраске лица: у выбранных NPC, а без выбора — у всех своих.
+    pub fn retone(&mut self) {
+        let mut keys: Vec<Key> = self.selected().into_iter().filter(|k| self.s.sig_of(*k) == Some(*b"NPC_")).collect();
+        if keys.is_empty() { keys = self.s.active.records.keys().copied().filter(|k| self.s.sig_of(*k) == Some(*b"NPC_")).collect() }
+        self.run(t!("Тон кожи"), keys.len(), move |s| s.fix_tones(&keys), |e, r| {
+            e.done(r, |n| Some(if *n == 0 { t!("Тон тела и лица уже совпадает или окраски лица нет").into() } else { tf!("Тон кожи обновлён у NPC: {n}. Отмена — Ctrl+Z") }));
+        });
+    }
     pub fn recount(&mut self) {
         let keys: Vec<Key> = self.selected();
         let n = keys.len();

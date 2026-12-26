@@ -50,11 +50,11 @@ impl Session {
         keys.dedup();
         keys.into_par_iter().filter_map(|k| self.placed(k)).filter(|p| !p.deleted()).collect()
     }
-    fn place_name(&self, p: &Placed) -> String {
+    pub(crate) fn place_name(&self, p: &Placed) -> String {
         let cell = self.describe_nested(p.cell);
         match self.world_of(p.cell) { Some(w) => { let (x, y) = p.spot.grid(); format!("{} {x},{y}", self.row(w).map_or(String::new(), |r| r.edid.to_string())) } None => cell }
     }
-    fn thing_name(&self, p: &Placed) -> String {
+    pub(crate) fn thing_name(&self, p: &Placed) -> String {
         let b = p.base.and_then(|b| self.row(b)).map_or(String::new(), |r| r.edid.to_string());
         if p.edid.is_empty() { b } else { format!("{} ({b})", p.edid) }
     }
@@ -138,6 +138,27 @@ impl Session {
         let own = ((level as f64 * part) as i64).max(low).max(1);
         let own = if high > 0 { own.min(high.max(low)) } else { own };
         (own, own)
+    }
+    /// У каких вещей в сундуках, списках и у NPC записано состояние. Сто процентов — обычная вещь, больше — улучшенная.
+    pub fn conditions(&self, scope: Scope) -> Report {
+        let mut r = Report::new(&[t!("Запись"), t!("Вещь"), t!("Состояние, %"), t!("Владелец")]);
+        r.lines = self.rows.par_iter().filter(|x| x.alive && self.in_scope(x.key, scope)).flat_map_iter(|x| {
+            let (mut v, mut item) = (vec![], None);
+            let from = self.peek(x.key, &mut |s, d| {
+                let form = |o: usize| u32::from_le_bytes([d[o], d[o + 1], d[o + 2], d[o + 3]]);
+                match &s {
+                    b"CNTO" if d.len() >= 8 => item = Some(form(0)),
+                    b"LVLO" if d.len() >= 12 => item = Some(form(4)),
+                    b"COED" if d.len() >= 12 => if let Some(i) = item.take() { v.push((i, form(0), f32::from_bits(form(8)))) },
+                    _ => {}
+                }
+                true
+            }).map_or(0, |p| p.0);
+            let name = |f: u32| self.global(from, f).map_or(String::new(), |k| self.describe(k));
+            v.into_iter().map(|(i, owner, c)| Line { key: Some(x.key), cells: vec![self.describe(x.key), name(i), format!("{:.0}", c * 100.0), if owner == 0 { String::new() } else { name(owner) }] }).collect::<Vec<_>>()
+        }).collect();
+        r.lines.sort_by(|a, b| a.cells.cmp(&b.cells));
+        r
     }
     /// Что не так в ячейках: пропавшие основы, двойники, двери в никуда, объекты не в своей клетке.
     pub fn cell_faults(&self, scope: Scope) -> Report {

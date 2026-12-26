@@ -172,12 +172,7 @@ impl Session {
     }
     /// Внешняя ячейка с этими координатами.
     pub fn grid_cell(&self, world: Key, (x, y): (i32, i32)) -> Option<Key> {
-        // Новые ячейки есть только у активного плагина, их немного.
-        for k in self.active.own_cells.iter().filter(|k| self.active.records.contains_key(k) && self.active_parent(**k).is_some_and(|p| p.0 == world)) {
-            if self.cell_at(*k).is_some_and(|(g, h)| g == Some((x, y)) && h.flags & F_PERSISTENT == 0) {
-                return Some(*k);
-            }
-        }
+        if let Some(k) = self.own_cell(world, (x, y)) { return Some(k) }
         let all = self.base.grid.get_or_init(|| {
             self.base.entries.iter().filter(|e| e.sig == *b"CELL" && e.parent != crate::session::NO_PARENT).filter_map(|e| {
                 let (h, d) = self.base.payload(e);
@@ -195,7 +190,7 @@ impl Session {
     pub fn home_cell(&self, world: Key) -> Option<Key> {
         self.children(world).into_iter().find(|k| self.sig_of(*k) == Some(*b"CELL") && self.cell_at(*k).is_some_and(|c| c.1.flags & F_PERSISTENT != 0))
     }
-    fn new_cell(&mut self, world: Key, at: Option<(i32, i32)>) -> Result<Key> {
+    pub(crate) fn new_cell(&mut self, world: Key, at: Option<(i32, i32)>) -> Result<Key> {
         self.ensure_active(world)?;
         let id = self.alloc_id()?;
         let k = key(self.active.idx, id);
@@ -232,7 +227,7 @@ impl Session {
         self.ensure_active(cell)?;
         Ok((cell, kind))
     }
-    fn put_spot(&mut self, k: Key, spot: &Spot) -> Result<()> {
+    pub(crate) fn put_spot(&mut self, k: Key, spot: &Spot) -> Result<()> {
         ensure!((0.01..=10.0).contains(&spot.scale), t!("масштаб может быть от 0,01 до 10"));
         let r = self.ensure_active(k)?;
         let mut subs = r.subs()?;
@@ -448,13 +443,13 @@ impl Session {
 
     /// Убрать внешние ячейки, которые остались пустыми: созданные ради объекта, если в них ничего не меняли, и копии
     /// чужих, ничем не отличающиеся от оригинала. CK оставляет такие в плагине.
-    fn tidy(&mut self, cells: &[Key]) -> Result<()> {
+    pub(crate) fn tidy(&mut self, cells: &[Key]) -> Result<()> {
         let mut cells: Vec<Key> = if self.rules.tidy_cells { cells.to_vec() } else { vec![] };
         cells.sort_unstable();
         cells.dedup();
         for c in cells {
             let Some(r) = self.active.records.get(&c).cloned() else { continue };
-            let used = self.active.records.keys().any(|k| self.active_parent(*k).is_some_and(|p| p.0 == c));
+            let used = !self.own_children(c).is_empty();
             if used || self.world_of(c).is_none() || r.h.flags & F_PERSISTENT != 0 {
                 continue;
             }
@@ -574,9 +569,8 @@ impl Session {
     /// Кто ссылается на эти объекты из активного плагина, кроме них самих.
     pub fn dependents(&self, keys: &[Key]) -> Vec<Key> {
         let mine: FxHashSet<Key> = keys.iter().copied().collect();
-        let mut v: Vec<Key> = keys.iter().flat_map(|k| self.active_refs(*k)).filter(|k| !mine.contains(k)).collect();
+        let mut v = self.active_refs_any(&mine);
         v.sort_unstable();
-        v.dedup();
         v
     }
     /// Удалить объекты. Свой удаляется совсем, и ссылки на него в соседних объектах убираются. С объектом другого
@@ -592,8 +586,9 @@ impl Session {
         let (own, other): (Vec<Key>, Vec<Key>) = keys.iter().partition(|k| key_plugin(**k) == me);
         let near: Vec<Key> = s.dependents(&own).into_iter().filter(|k| s.sig_of(*k).is_some_and(|s| WORLD_SIGS.contains(&&s))).collect();
         let left = s.cells_of(&own);
+        let gone: FxHashSet<Key> = own.iter().copied().collect();
         for k in near {
-            s.untie(k, &own)?;
+            s.untie(k, &gone)?;
         }
         for k in &own {
             s.forget_door(*k)?;
@@ -633,7 +628,7 @@ impl Session {
         Ok(Erased { gone: own.len(), off: other.len() })
     }
     /// Убрать из объекта ссылки на эти объекты.
-    fn untie(&mut self, k: Key, gone: &[Key]) -> Result<()> {
+    fn untie(&mut self, k: Key, gone: &FxHashSet<Key>) -> Result<()> {
         loop {
             let (_, _, d) = self.decode(k, self.active.idx)?;
             let mut hit = None;
@@ -793,7 +788,7 @@ impl Session {
 }
 
 /// Так записаны почти все внешние ячейки игры: есть вода, её высота — общая для мира.
-fn blank_cell((x, y): (i32, i32)) -> [Sub; 4] {
+pub(crate) fn blank_cell((x, y): (i32, i32)) -> [Sub; 4] {
     [Sub::new(b"DATA", vec![2, 0]), Sub::new(b"XCLC", [x.to_le_bytes(), y.to_le_bytes(), [0; 4]].concat()), Sub::new(b"LTMP", vec![0; 4]), Sub::new(b"XCLW", f32::MAX.to_le_bytes().to_vec())]
 }
 /// Правки шести чисел места в поле `path`.

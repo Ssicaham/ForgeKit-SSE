@@ -2,6 +2,7 @@
 use crate::assets::Assets;
 use crate::facegen::{pack, Shop};
 use crate::lodgen::{Means, Picture, Plan, Shelf};
+use crate::lodland::Tile;
 use crate::needs;
 use fk_core::bsa::{self, From, Written};
 use fk_core::env;
@@ -54,10 +55,12 @@ pub struct Order {
     pub land: bool,
     pub things: bool,
     pub trees: bool,
+    /// Одна плитка: размер и любая её ячейка. Галочки размеров и «только правленное» тогда не важны.
+    pub only: Option<(i32, (i32, i32))>,
 }
 impl Default for Order {
     fn default() -> Order {
-        Order { world: None, mine: true, levels: [true; 4], land: true, things: true, trees: true }
+        Order { world: None, mine: true, levels: [true; 4], land: true, things: true, trees: true, only: None }
     }
 }
 #[derive(Default, Debug, Clone)]
@@ -138,6 +141,23 @@ pub fn write_archives(data: &Path, plugin: &str, files: Vec<(String, From)>, c: 
     Ok(out)
 }
 
+/// Записать файл игры; прежний сначала копируется. `None` — такой файл уже есть, иначе — был ли прежний.
+pub fn put_file(data: &Path, spare: &Path, path: &str, body: &[u8]) -> anyhow::Result<Option<bool>> {
+    let to = path.split('\\').fold(data.to_path_buf(), |p, x| env::subdir(&p, x));
+    let mut moved = false;
+    if to.is_file() {
+        if std::fs::read(&to).is_ok_and(|b| b == body) {
+            return Ok(None);
+        }
+        let old = path.split('\\').fold(spare.to_path_buf(), |p, x| p.join(x));
+        std::fs::create_dir_all(old.parent().unwrap())?;
+        std::fs::copy(&to, &old)?;
+        moved = true;
+    }
+    std::fs::create_dir_all(to.parent().unwrap())?;
+    write_atomic(&to, body)?;
+    Ok(Some(moved))
+}
 /// Записывает файлы, а прежние перекладывает в папку копий: их мог сделать другой генератор.
 struct Writer<'a> {
     data: &'a Path,
@@ -148,18 +168,8 @@ struct Writer<'a> {
 }
 impl Writer<'_> {
     fn put(&self, path: &str, body: &[u8]) -> anyhow::Result<()> {
-        let to = path.split('\\').fold(self.data.to_path_buf(), |p, x| env::subdir(&p, x));
-        if to.is_file() {
-            if std::fs::read(&to).is_ok_and(|b| b == body) {
-                return Ok(());
-            }
-            let old = path.split('\\').fold(self.spare.clone(), |p, x| p.join(x));
-            std::fs::create_dir_all(old.parent().unwrap())?;
-            std::fs::copy(&to, &old)?;
-            self.moved.store(true, Ordering::Relaxed);
-        }
-        std::fs::create_dir_all(to.parent().unwrap())?;
-        write_atomic(&to, body)?;
+        let Some(moved) = put_file(self.data, &self.spare, path, body)? else { return Ok(()) };
+        if moved { self.moved.store(true, Ordering::Relaxed) }
         self.files.fetch_add(1, Ordering::Relaxed);
         self.bytes.fetch_add(body.len(), Ordering::Relaxed);
         Ok(())
@@ -178,7 +188,10 @@ pub fn make_lod(s: &Session, data: &Path, to: &Path, plugins: &[String], o: &Ord
     anyhow::ensure!(!plan.name.is_empty(), t!("у мира нет EditorID: по нему игра ищет файлы"));
     anyhow::ensure!(plan.size > 0, t!("в мире нет ни одной ячейки с землёй"));
     let levels: Vec<i32> = LEVELS.iter().zip(o.levels).filter(|x| x.1).map(|x| *x.0).collect();
-    let tiles = plan.tiles(&levels, o.mine);
+    let tiles = match o.only {
+        Some((l, g)) => vec![plan.tile_of(l, g).filter(|_| LEVELS.contains(&l)).ok_or_else(|| anyhow::anyhow!(tf!("ячейка {}, {} вне дальней земли этого мира", g.0, g.1)))?],
+        None => plan.tiles(&levels, o.mine),
+    };
     let time = stamp();
     let w = Writer { data: to, spare: env::config_dir().join("backups").join("LOD").join(format!("{}.{time}", plan.name)), moved: Default::default(), files: Default::default(), bytes: Default::default() };
     let mut notes = plan.notes.clone();
@@ -223,3 +236,41 @@ pub fn make_lod(s: &Session, data: &Path, to: &Path, plugins: &[String], o: &Ord
     Ok(Outcome { files: w.files.into_inner(), bytes: w.bytes.into_inner() as u64, notes, spare: w.moved.into_inner().then_some(w.spare), stopped: !go() })
 }
 
+
+/// Осмотреть мир для работы с одной его плиткой.
+fn survey(s: &Session, a: &Assets, world: Key, level: i32, cell: (i32, i32)) -> anyhow::Result<(Plan, Tile)> {
+    anyhow::ensure!(LEVELS.contains(&level), t!("уровни: 4, 8, 16, 32 через запятую"));
+    let plan = Plan::new(s, a, world, &|| true).ok_or_else(|| anyhow::anyhow!(t!("мир не выбран")))?;
+    let t = plan.tile_of(level, cell).ok_or_else(|| anyhow::anyhow!(tf!("ячейка {}, {} вне дальней земли этого мира", cell.0, cell.1)))?;
+    Ok((plan, t))
+}
+/// Сетка плитки текстом `.obj`: «Export Terrain Mesh».
+pub fn export_mesh(s: &Session, data: &Path, plugins: &[String], world: Key, level: i32, cell: (i32, i32)) -> anyhow::Result<(Tile, String)> {
+    let (plan, t) = survey(s, &Assets::open(data, plugins), world, level, cell)?;
+    let l = plan.ground.lumps(t).ok_or_else(|| anyhow::anyhow!(t!("в этой плитке нет земли")))?;
+    Ok((t, crate::obj::write(t, &plan.name, &l)))
+}
+/// Поставить свою сетку вместо посчитанной: «Re-Import Terrain Mesh». Картинки плитки остаются прежними.
+pub fn import_mesh(s: &Session, data: &Path, to: &Path, plugins: &[String], world: Key, level: i32, cell: (i32, i32), text: &str) -> anyhow::Result<Outcome> {
+    let (plan, t) = survey(s, &Assets::open(data, plugins), world, level, cell)?;
+    let l = crate::obj::read(t, text)?;
+    let mut notes = vec![];
+    // Дыра в земле видна в игре насквозь: о ней лучше сказать сразу.
+    let area: f64 = l.land.tris.iter().map(|f| { let c = f.map(|i| l.land.v[i as usize].map(|x| x as f64)); ((c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[1][1] - c[0][1]) * (c[2][0] - c[0][0])).abs() / 2.0 }).sum();
+    let part = area / (crate::lodland::WIDE as f64).powi(2);
+    if part < 0.995 { notes.push(tf!("Земля закрывает только {:.0} % плитки: сквозь остальное будет видно пустоту", part * 100.0)) }
+    if part > 1.005 { notes.push(t!("Части земли лежат одна на другой").into()) }
+    let w = Writer { data: to, spare: env::config_dir().join("backups").join("LOD").join(format!("{}.{}", plan.name, stamp())), moved: Default::default(), files: Default::default(), bytes: Default::default() };
+    w.put(&plan.land_path(t), &l.model(t, &plan.name))?;
+    Ok(Outcome { files: w.files.into_inner(), bytes: w.bytes.into_inner() as u64, notes, spare: w.moved.into_inner().then_some(w.spare), stopped: false })
+}
+/// Таблица предметов дальней земли, от самых тяжёлых.
+pub fn lod_stats(s: &Session, data: &Path, plugins: &[String], world: Key) -> anyhow::Result<fk_core::reports::Report> {
+    use fk_core::reports::{Line, Report};
+    let a = Assets::open(data, plugins);
+    let plan = Plan::new(s, &a, world, &|| true).ok_or_else(|| anyhow::anyhow!(t!("мир не выбран")))?;
+    let shelf = Shelf::new(&a);
+    let n = |x: Option<usize>| x.map_or("—".into(), |x| x.to_string());
+    let lines = plan.stats(&shelf).into_iter().map(|w| Line { key: Some(w.base), cells: vec![s.describe(w.base), w.refs.to_string(), n(w.tris[0]), n(w.tris[1]), n(w.tris[2]), w.total(0).to_string(), w.models.join(", ")] }).collect();
+    Ok(Report { head: vec![t!("Предмет"), t!("Сколько стоит"), t!("Треугольников: 4"), "8", "16", t!("Всего на уровне 4"), t!("Модели")], lines })
+}

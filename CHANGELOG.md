@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.10.0-alpha.2
+
+**Changed after comparing with the game files**
+- Max heights: all collision layers, disabled objects, mountains several cells away and the default land of the world are counted, as the Creation Kit does. 96–99.9 % of the squares are now identical in 14 of the 16 worlds compared.
+- Large references are chosen by radius, as the Creation Kit does, and listed in nearly the same cells. The list is no longer experimental.
+- A world record copied into a plugin no longer brings along the large reference lists of its master.
+- Flow pictures have the same number of levels as the game's; the brush starts with typical speed and ripple size.
+- *Rooms and portals* no longer reports rooms that overlap, which is common in the game, only a room completely inside another.
+
+## 0.10.0-alpha.1 — large world (test build, published as 0.10.0-alpha.2)
+
+**New**
+- *World → Heightmap*: the land of a whole world as one map. Brushes, noise, erosion, import and export as PNG, TIFF, 16-bit RAW (the format of the Creation Kit) and R32, with its own undo.
+- *World → World navmesh*: generate, finalize, check and remove the navmesh of many cells at once: changed cells, a rectangle, a region, a whole world or all interiors. Navmeshes made by hand are left alone unless you ask.
+- *World → Move and delete cells*: move a rectangle of exterior cells with its objects, navmesh, land and settings, or clear it.
+- *World → Heights and normals*: max height data with buildings and rocks, land normals.
+- *World → What is seen far away*: precomputed visibility of the distant land; the list of large references for master plugins.
+- *World → Cell maps*: a picture of every cell from above.
+- Distant land: build a single tile, export its mesh to `.obj` and import it back, see which objects weigh the most.
+- Navmesh tests: take cover, flee, hide, dodge, line of sight, closest point, straight line. The path test can show cost, heuristic, their sum and the edges it uses.
+- Navmesh samples: store the navmesh around one staircase or platform and place it under every object of the same kind.
+- Navmesh of the open cell: move the selection to a separate navmesh, remove islands, cover or the whole navmesh, mark as generated automatically.
+- Land mode, *Flow*: drag over the water to make it flow in that direction.
+- Three more reports: navmeshes, rooms and portals, water seams.
+- `forgekit-cli world`: the same jobs without a window, 17 actions.
+
+**Changed**
+- Land created next to existing land slopes down from its edge instead of ending in a cliff.
+- Navmesh generation follows the setting in the record of a static: *Filter* objects are ignored, *Bounding Box* objects are avoided as a box.
+
+## 0.9.0-alpha.3 (test build, published as part of 0.10.0-alpha.2)
+
+**New**
+- *Show → This cell only* in the world window: one exterior cell without its neighbours and distant land. How many cells to load around the camera can be set, from 1 × 1 to 9 × 9.
+- *Smooth the seam between models*: where the selected statics meet, normals and tangents become the same, so the lighting has no visible edge. The original models are not changed.
+- *Update skin tone*: the body gets the colour of the face tint, for the selected NPCs or for all of your own.
+- Three more reports: load every cell (or interiors only), skin tone of face and body, item condition. All of them are in `forgekit-cli report` too.
+- Map marker export, 22 exports in total.
+- Settings are divided into pages. New: zoom, pan and rotation speed, invert horizontal, gizmo size, arrow key step, cell list follows the camera, keep hidden objects hidden on reload, how often the crash recovery copy is written, script editor colours.
+- The world window remembers wireframe, wall backs, collision and animation between starts. The F1 help shows the keys you changed.
+
 ## 0.9.0-alpha.2
 
 **New**

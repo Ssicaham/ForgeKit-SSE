@@ -97,6 +97,7 @@ impl T {
         e.world.set_prefs(&Default::default());
         e.s.rules = Default::default();
         e.keymap = Default::default();
+        e.general = Default::default();
         // Папка настроек у проверок общая: слои соседней сюда попасть не должны.
         e.world.layers_of = Some("Ui.esp".into());
         // Прежние проверки — про управление как в CK; у современного свои.
@@ -109,6 +110,8 @@ impl T {
         t.ed().scope = fk_app::scope_of(*b"STAT");
         t.steps(2);
         t.h.get_by_label("Мир").click();
+        t.steps(2);
+        t.h.get_by_label_contains("Открыть окно мира").click();
         // Таблица и список ячеек готовятся в фоне, каждый в своём потоке.
         t.wait("список ячеек и таблица", |t| t.h.query_by_label("MyRoom").is_some() && !t.ed().busy());
         t.steps(1);
@@ -631,6 +634,8 @@ fn rules_are_switched_one_by_one_and_remembered() {
         t.h.get_by_label("Правка").click();
         t.steps(2);
         t.h.get_by_label_contains("Настройки…").click();
+        t.steps(2);
+        t.h.get_by_label("Правка мира").click();
         t.steps(2);
     };
     open(&mut t);
@@ -1511,4 +1516,412 @@ fn checks_run_from_the_menu_and_lead_to_the_place() {
     t.click(p, PointerButton::Primary, 1);
     t.steps(3);
     t.wait("объект выбран", |t| t.ed().world.picked == [twin]);
+}
+
+/// Две плиты сходятся под углом: у каждой появляется своя модель без шва, а прежняя запись и файл не меняются.
+#[test]
+fn a_seam_between_statics_is_smoothed() {
+    let mut t = T::opened();
+    let meshes = t._dir.path().join("meshes");
+    std::fs::create_dir_all(&meshes).unwrap();
+    std::fs::write(meshes.join("WoodenCrate.nif"), head::slab()).unwrap();
+    let v = t.crates();
+    let old = t.crate_;
+    let a = 0.6f32;
+    // Верх плиты на высоте 10; вторая повёрнута вокруг общего края.
+    let turned = Spot { pos: [40.0 - a.sin() * 10.0, 0.0, 26.0 - a.cos() * 10.0], rot: [0.0, a, 0.0], scale: 1.0 };
+    let m = fk_core::place::matrix(turned.rot);
+    let edge: [f32; 3] = std::array::from_fn(|i| turned.pos[i] + m[i][2] * 10.0);
+    let turned = if (edge[0] - 40.0).abs() < 0.01 { turned } else { Spot { pos: [40.0 + a.sin() * 10.0, 0.0, 26.0 - a.cos() * 10.0], ..turned } };
+    t.ed().s.move_to(&[(v[1], turned)]).unwrap();
+    t.sync();
+    let menu = |t: &mut T, v: &[Key]| {
+        let c = t.canvas().center() + vec2(0.0, 200.0);
+        t.ed().world.picked = v.to_vec();
+        t.click(c, PointerButton::Secondary, 1);
+        t.ed().world.picked = v.to_vec();
+        t.steps(2);
+        t.h.get_by_label_contains("Сгладить стык моделей").click();
+        t.steps(2);
+        t.wait("сглажено", |t| !t.ed().busy());
+    };
+    menu(&mut t, &v);
+    let path = |t: &mut T, k: Key| { let b = t.ed().s.placed(k).unwrap().base.unwrap(); (b, t.ed().s.look(b).path) };
+    let (x, y) = (path(&mut t, v[0]), path(&mut t, v[1]));
+    let said = t.ed().msg.as_ref().map(|m| m.0.clone()).unwrap_or_default();
+    assert_eq!((x.1.as_str(), y.1.as_str()), ("seams\\Ui.esp\\woodencrate.nif", "seams\\Ui.esp\\woodencrate_2.nif"), "{said}");
+    assert!(said.contains("общих точек 2, новых моделей 2") && x.0 != y.0 && x.0 != old, "{said}");
+    let file = |n: &str| std::fs::read(meshes.join("seams").join("Ui.esp").join(n)).unwrap();
+    assert!(file("woodencrate.nif") != file("woodencrate_2.nif") && std::fs::read(meshes.join("WoodenCrate.nif")).unwrap() == head::slab());
+    // Второй раз делать нечего, и об этом сказано; новых файлов нет.
+    t.sync();
+    menu(&mut t, &v);
+    assert!(t.ed().msg.as_ref().is_some_and(|m| m.0.contains("и так ровный")), "{:?}", t.ed().msg.as_ref().map(|m| &m.0));
+    assert_eq!(std::fs::read_dir(meshes.join("seams").join("Ui.esp")).unwrap().count(), 2);
+    t.ed().s.undo();
+    assert_eq!(path(&mut t, v[0]).0, old);
+}
+
+/// Снаружи можно оставить одну ячейку, число соседних задаётся, а обновление сцены по желанию не открывает спрятанное.
+#[test]
+fn one_cell_and_the_new_settings_work() {
+    use fk_core::stage::Area;
+    let mut t = T::new();
+    let w = t.ed().s.create_world("MyIsland").unwrap();
+    for x in -3..=3 { t.ed().s.create_land(w, (x, 0)).unwrap(); }
+    let c = t.crate_;
+    let far = t.ed().s.place(c, Site::World(w), Spot { pos: [5000.0, 100.0, 0.0], ..Default::default() }).unwrap();
+    t.ed().s.seal();
+    t.ed().world.open(Area::Outside(w, (0, 0)), None);
+    let cells = |t: &mut T, n: usize| t.wait("столько ячеек", |t| t.ed().world.stage.as_ref().is_some_and(|s| s.cells.len() == n) && t.ed().world.image.is_some());
+    cells(&mut t, 5);
+    t.ed().world.alone = true;
+    cells(&mut t, 1);
+    assert!(t.ed().world.stage.as_ref().unwrap().thing(far).is_none());
+    t.ed().world.alone = false;
+    t.ed().world.handling.near = 3;
+    cells(&mut t, 7);
+
+    t.ed().world.hidden = Arc::new([far].into_iter().collect());
+    let p = t.canvas().center();
+    t.h.event(egui::Event::PointerMoved(p));
+    t.ed().general.unhide = false;
+    t.key(Modifiers::NONE, K::F5);
+    assert!(t.ed().world.hidden.contains(&far));
+    t.ed().general.unhide = true;
+    t.key(Modifiers::NONE, K::F5);
+    assert!(t.ed().world.hidden.is_empty());
+
+    // Виды помнятся между запусками.
+    t.ed().world.alone = true;
+    let p = t.ed().world.prefs();
+    t.ed().world.alone = false;
+    t.ed().world.set_prefs(&p);
+    assert!(t.ed().world.alone);
+    t.ed().world.alone = false;
+
+    // Список ячеек идёт за камерой, если об этом просили.
+    let next = t.ed().s.grid_cell(w, (1, 0));
+    t.ed().general.follow = true;
+    t.ed().world.cam.as_mut().unwrap().target = [6000.0, 100.0, 0.0];
+    t.wait("ячейка в списке", |t| t.ed().cells_view.cell == next && t.ed().cells_view.world == Some(w));
+
+    t.ed().options = true;
+    t.steps(3);
+    for (page, names) in [("Окно мира", &["Размер ручек", "Ячеек вокруг камеры", "Список ячеек идёт за камерой"][..]), ("Программа", &["Цвет букв", "Цвет фона", "Копия на случай сбоя: раз в"]), ("Камера", &["Скорость приближения", "Скорость сдвига"])] {
+        let tab = t.h.query_all_by_label(page).last().unwrap().rect().center();
+        t.click(tab, PointerButton::Primary, 1);
+        t.steps(2);
+        for name in names { assert!(t.h.query_all_by_label(name).count() > 0, "{page}: {name}"); }
+    }
+}
+
+/// Карта высот: шум, кисть, файл туда и обратно, запись одной отменой.
+#[test]
+fn a_heightmap_is_drawn_and_written() {
+    use fk_app::relief::Hand;
+    use fk_core::relief::DOTS;
+    let mut t = T::new();
+    let w = t.ed().s.create_world("MyIsland").unwrap();
+    t.ed().s.seal();
+    // «Мир» есть и в панели ячеек: меню стоит выше.
+    let menu = t.h.query_all_by_label("Мир").map(|n| n.rect().center()).min_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
+    t.click(menu, PointerButton::Primary, 1);
+    t.steps(2);
+    t.h.get_by_label_contains("Карта высот…").click();
+    t.steps(2);
+    t.ed().relief_world(w);
+    t.wait("карта прочитана", |t| t.ed().maps.map.is_some() && !t.ed().maps.busy());
+    // У пустого мира — 16 на 16 ячеек вокруг начала.
+    assert_eq!(t.ed().maps.edge, [-8, -8, 7, 7]);
+    t.ed().maps.edge = [0, 0, 3, 2];
+    t.steps(2);
+    t.h.get_by_label("Прочитать").click();
+    t.wait("другой прямоугольник", |t| !t.ed().maps.busy() && t.ed().maps.map.as_ref().is_some_and(|m| m.wide == 129));
+    t.steps(2);
+    let bare = t.ed().s.bare_height(w);
+    // Мазок в середине карты поднимает землю под кистью, и только там.
+    t.ed().maps.radius = 1500.0;
+    let c = t.h.get_by_role_and_label(egui::Role::Image, "Карта мира").rect().center();
+    t.drag(c, c + vec2(4.0, 0.0), PointerButton::Primary, None);
+    t.steps(2);
+    let at = |t: &mut T, x: usize, y: usize| t.ed().maps.map.as_ref().unwrap().at(x, y);
+    let top = at(&mut t, 64, 48);
+    assert!(top > bare + 20.0 && at(&mut t, 20, 20) == bare, "{top}");
+    let n = t.ed().maps.changed();
+    assert!((1..=4).contains(&n), "{n}");
+    // Отмена и повтор на самой карте.
+    t.h.get_by_label("↶").click();
+    t.steps(2);
+    assert_eq!((at(&mut t, 64, 48), t.ed().maps.changed()), (bare, 0));
+    t.h.get_by_label("↷").click();
+    t.steps(2);
+    assert_eq!(at(&mut t, 64, 48), top);
+    // Ctrl+Z над картой отменяет мазок, а не правку плагина.
+    t.h.event(egui::Event::PointerMoved(c));
+    t.steps(2);
+    let steps = t.ed().s.history().count();
+    t.key(Modifiers::COMMAND, K::Z);
+    assert_eq!((at(&mut t, 64, 48), t.ed().s.history().count()), (bare, steps));
+    t.key(Modifiers::COMMAND, K::Y);
+    assert_eq!(at(&mut t, 64, 48), top);
+    // Выделенный участок ограничивает команды.
+    t.ed().maps.hand = Hand::Select;
+    t.steps(2);
+    t.drag(c - vec2(60.0, 40.0), c + vec2(60.0, 40.0), PointerButton::Primary, None);
+    let a = t.ed().maps.picked.unwrap();
+    assert!(a.x.0 > 0 && a.x.1 < 129 && a.y.0 > 0 && a.y.1 < 97, "{a:?}");
+    t.ed().maps.noise.size = 6000.0;
+    t.ed().relief_noise(true);
+    t.wait("шум", |t| !t.ed().maps.busy());
+    assert!(at(&mut t, 2, 2) == bare && at(&mut t, a.x.0 + 3, a.y.0 + 3) != bare);
+    t.ed().relief_erode();
+    t.wait("размыв", |t| !t.ed().maps.busy());
+    // Файл туда и обратно.
+    let p = t._dir.path().join("island.png");
+    t.ed().save_chart(&p);
+    assert!(p.with_file_name("island.png.txt").is_file() && t.ed().maps.said.as_ref().is_some_and(|s| !s.1));
+    let was = t.ed().maps.map.clone().unwrap();
+    t.ed().maps.picked = None;
+    t.ed().relief_noise(false);
+    t.wait("шум поверх", |t| !t.ed().maps.busy());
+    t.ed().load_chart(&p);
+    t.steps(3);
+    t.h.get_by_label("Взять эти высоты").click();
+    t.steps(1);
+    t.wait("высоты из файла", |t| !t.ed().maps.busy());
+    let now = t.ed().maps.map.clone().unwrap();
+    assert!(now.h.iter().zip(&was.h).all(|(a, b)| (a - b).abs() < 0.5));
+    // Запись в плагин — одна отмена; чего карта не меняла, то тоже создаётся: файл пришёл целиком.
+    let steps = t.ed().s.history().count();
+    t.h.get_by_label("Записать в плагин").click();
+    t.wait("записано", |t| !t.ed().busy() && t.ed().s.world_block(w).is_some());
+    t.wait("перечитано", |t| !t.ed().maps.busy());
+    assert_eq!((t.ed().s.history().count(), t.ed().s.map().world(w).unwrap().grid.len()), (steps + 1, 12));
+    assert_eq!(t.ed().maps.changed(), 0);
+    let b = t.ed().maps.block();
+    let read = t.ed().s.relief(w, &b).unwrap();
+    let k = (a.y.0 + 3) * (4 * DOTS as usize + 1) + a.x.0 + 3;
+    assert!((read.h[k] - now.h[k]).abs() <= 4.0);
+    t.ed().s.undo();
+    assert!(t.ed().s.world_block(w).is_none());
+}
+
+/// Навмеш всего мира из окна «Большой мир», проверка связей, пробы поведения и перенос ячеек.
+#[test]
+fn a_whole_world_is_navmeshed_probed_and_moved() {
+    use fk_app::wide::{Page, Span};
+    use fk_core::navtest::Trial;
+    use fk_core::relief::{Lay, Relief};
+    use fk_core::shift::Block;
+    use fk_core::stage::Area;
+    let mut t = T::new();
+    let w = t.ed().s.create_world("MyIsland").unwrap();
+    let mut m = Relief::flat(Block::new((0, 0), (1, 1)), 800.0);
+    m.h[0] = 808.0;
+    t.ed().s.lay_relief(w, &m, None, Lay { all: true, ..Default::default() }).unwrap();
+    t.ed().s.seal();
+    t.ed().open_wide(Page::Navs);
+    t.ed().wide_world(w);
+    t.steps(3);
+    assert_eq!((t.ed().wide.edge, t.ed().wide_cells().len()), ([0, 0, 1, 1], 4));
+    t.ed().wide.span = Span::World;
+    t.steps(2);
+    t.h.get_by_label("Построить навмеш").click();
+    t.steps(1);
+    let done = |t: &mut T, what: &str| t.wait(what, |t| t.ed().wide.said.is_some() && !t.ed().busy());
+    done(&mut t, "навмеш мира");
+    let said = t.ed().wide.said.clone().unwrap();
+    assert!(!said.1 && said.0.contains("в ячейках: 4"), "{said:?}");
+    let cells: Vec<Key> = t.ed().wide_cells().iter().map(|c| c.1).collect();
+    assert!(cells.iter().all(|c| !t.ed().s.navs_in(*c).is_empty() && !t.ed().s.loose(*c).any()));
+    // Второй раз строить нечего: заново строится только автоматическое, а «навмеша нет» — нигде.
+    t.ed().wide.over = fk_app::wide::Over::Empty;
+    t.ed().wide_grow();
+    done(&mut t, "строить нечего");
+    assert!(t.ed().wide.said.as_ref().unwrap().1);
+    // Таблица несвязанного открывается в окне проверок.
+    t.ed().wide_loose();
+    t.wait("таблица", |t| !t.ed().checks.busy());
+    t.steps(2);
+    assert!(t.ed().checks.got.as_ref().unwrap().lines.is_empty() && t.h.query_by_label("Замечаний нет.").is_some());
+    t.ed().checks.open = false;
+
+    // Пробы: точки ставятся на выбранные треугольники.
+    t.ed().wide.open = false;
+    t.ed().world.open(Area::Outside(w, (0, 0)), None);
+    t.wait("сцена", |t| t.ed().world.stage.as_ref().is_some_and(|s| s.cells.len() == 4) && t.ed().world.image.is_some());
+    let p = t.canvas().center();
+    t.h.event(egui::Event::PointerMoved(p));
+    t.key(Modifiers::COMMAND, K::E);
+    t.wait("навмеш в окне", |t| !t.ed().world.nav.nets.is_empty());
+    let far = |t: &mut T, x: f32, y: f32| { let s = t.ed().s.stop_at(cells[0], [x, y, 800.0]).unwrap(); (s.nav, s.tri) };
+    for (p, start) in [([300.0, 300.0], true), ([3000.0, 3000.0], false)] {
+        let f = far(&mut t, p[0], p[1]);
+        t.ed().world.nav.faces = [f].into_iter().collect();
+        t.ed().nav_end(start).unwrap();
+        t.wait("путь", |t| !t.ed().world.nav.calc.busy());
+    }
+    assert!(t.ed().world.nav.calc.path.as_ref().is_some_and(|p| p.whole && !p.looked.is_empty()));
+    t.ed().nav_test(Trial::Straight).unwrap();
+    t.wait("по прямой", |t| t.ed().world.nav.calc.found.is_some());
+    t.steps(2);
+    assert!(t.ed().world.nav.calc.found.as_ref().unwrap().good && t.h.query_by_label_contains("Пройдёт по прямой").is_some());
+    t.ed().nav_test(Trial::Flee).unwrap();
+    t.wait("бегство", |t| t.ed().world.nav.calc.found.as_ref().is_some_and(|f| f.path.is_some()));
+    // Что видно, решают столкновения сцены: их читает поток окна мира.
+    t.ed().nav_test(Trial::Sight).unwrap();
+    t.wait("видимость", |t| t.ed().world.nav.calc.found.as_ref().is_some_and(|f| !f.faces.is_empty()));
+    assert!(t.ed().world.nav.calc.found.as_ref().unwrap().faces.iter().all(|f| f.1), "на ровной земле видно всё");
+
+    // Перенос всего мира на две ячейки к северу и наибольшие высоты.
+    t.ed().open_wide(Page::Cells);
+    t.ed().wide.by = [0, 2];
+    t.steps(3);
+    t.h.get_by_label("Перенести ячейки").click();
+    t.steps(1);
+    done(&mut t, "перенос");
+    assert!(t.ed().wide.said.as_ref().unwrap().0.contains("Перенесено ячеек: 4"), "{:?}", t.ed().wide.said);
+    assert_eq!(t.ed().s.world_block(w), Some(Block::new((0, 2), (1, 3))));
+    t.ed().wide.span = Span::Mine;
+    t.ed().wide_tops(false);
+    done(&mut t, "высоты");
+    let c = t.ed().s.grid_cell(w, (0, 2)).unwrap();
+    assert!(t.ed().s.tops_field(c).is_some() && t.ed().s.tops_sheet(w).is_some());
+    // Видимость: на ровной земле закрытых плиток нет.
+    t.ed().open_wide(Page::Far);
+    t.steps(3);
+    t.h.get_by_label("Посчитать видимость").click();
+    t.steps(1);
+    done(&mut t, "видимость");
+    let said = t.ed().wide.said.clone().unwrap();
+    assert!(!said.1 && said.0.contains("у ячеек: 4") && t.ed().s.sight(c).is_some(), "{said:?}");
+    // Карты ячеек: по картинке на каждую, камера прямо над ячейкой, служебных объектов нет.
+    let seen: Arc<Mutex<Vec<View>>> = Default::default();
+    let v = seen.clone();
+    t.ed().wide.painter = Some(Box::new(move |shapes| Ok(Box::new(Fake { shapes, stage: None, seen: v }))));
+    let dir = t.ed().data().join("maps");
+    (t.ed().wide.page, t.ed().wide.side) = (Page::Plates, 64);
+    t.ed().wide_shoot(dir.clone());
+    t.wait("карты", |t| t.ed().wide.shots.is_none() && t.ed().wide.said.is_some());
+    assert!(t.ed().wide.said.as_ref().unwrap().0.contains("картинок 4"), "{:?}", t.ed().wide.said);
+    let mut files: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|f| f.unwrap().file_name().to_string_lossy().to_string()).collect();
+    files.sort();
+    assert_eq!(files, ["MyIsland.0.2.png", "MyIsland.0.3.png", "MyIsland.1.2.png", "MyIsland.1.3.png"]);
+    let v = seen.lock().unwrap();
+    assert!(v.iter().all(|v| v.size == (64, 64) && v.even && !v.sight.sky && v.classes >> fk_core::stage::Class::Trigger as u32 & 1 == 0) && v[0].cam.target[..2] == [2048.0, 2.5 * 4096.0], "{:?}", v[0].cam);
+}
+
+/// Навмеш вокруг одного предмета запоминается и встаёт под другой такой же.
+#[test]
+fn a_navmesh_sample_goes_under_every_such_object() {
+    use fk_core::nav::{flag, Draft, Home};
+    use fk_core::place::Site;
+    use fk_core::stage::Area;
+    use fk_core::world::Spot;
+    let mut t = T::new();
+    let (cell, nav, one, two) = {
+        let s = &mut t.ed().s;
+        let stat = s.create(*b"STAT", "MyRamp").unwrap();
+        let cell = s.create_cell("RampRoom").unwrap();
+        let mut d = Draft::new(Home::Cell(None));
+        for y in 0..=8 { for x in 0..=8 { d.add_vertex([x as f32 * 128.0, y as f32 * 128.0, 0.0]).unwrap(); } }
+        for y in 0..8u16 { for x in 0..8u16 { let v = |x: u16, y: u16| y * 9 + x; d.add_face([v(x, y), v(x + 1, y), v(x + 1, y + 1)]).unwrap(); d.add_face([v(x, y), v(x + 1, y + 1), v(x, y + 1)]).unwrap(); } }
+        let at = |x: f32, y: f32| Spot { pos: [x, y, 0.0], ..Default::default() };
+        let one = s.place(stat, Site::Cell(cell), at(256.0, 256.0)).unwrap();
+        let two = s.place(stat, Site::Cell(cell), at(768.0, 700.0)).unwrap();
+        // Образец — квадрат 128×128 к северо-востоку от предмета.
+        let nav = s.create_nav(Site::Cell(cell), &d).unwrap();
+        (cell, nav, one, two)
+    };
+    t.ed().world.open(Area::Inside(cell), None);
+    t.wait("сцена", |t| t.ed().world.stage.is_some());
+    let p = t.canvas().center();
+    t.h.event(egui::Event::PointerMoved(p));
+    t.key(Modifiers::COMMAND, K::E);
+    t.wait("навмеш в окне", |t| !t.ed().world.nav.nets.is_empty());
+    assert!(t.ed().nav_mold().is_err(), "предмет не выбран");
+    let faces: Vec<usize> = { let d = t.ed().s.draft(nav).unwrap(); (0..d.faces.len()).filter(|f| { let m = d.middle(*f); (256.0..384.0).contains(&m[0]) && (256.0..384.0).contains(&m[1]) }).collect() };
+    assert_eq!(faces.len(), 2);
+    t.ed().s.edit_navs(&[nav], "флаг", |_, d| { d.set_flag(&faces, flag::PREFERRED, true); Ok(()) }).unwrap();
+    t.ed().world.picked = vec![one];
+    t.steps(2);
+    t.ed().world.nav.faces = faces.iter().map(|f| (nav, *f)).collect();
+    t.ed().nav_mold().unwrap();
+    let liked = |t: &mut T| -> f32 { let d = t.ed().s.draft(nav).unwrap(); (0..d.faces.len()).filter(|f| d.faces[*f].flags & flag::PREFERRED != 0).map(|f| { let c = d.corners(f); fk_core::nav::turn(c[0], c[1], c[2]) / 2.0 }).sum() };
+    let was = liked(&mut t);
+    t.ed().world.picked = vec![two];
+    t.ed().nav_press(true).unwrap();
+    t.wait("образец поставлен", |t| !t.ed().world.nav.calc.busy());
+    assert!((liked(&mut t) - was * 2.0).abs() < 4.0, "{} и {was}", liked(&mut t));
+    let c = t.ed().s.draft(nav).unwrap().under([800.0, 740.0, 0.0]).unwrap();
+    assert!(t.ed().s.draft(nav).unwrap().faces[c].flags & flag::PREFERRED != 0);
+    // Без выбора — под всеми такими предметами; вырезание убирает навмеш у обоих.
+    t.ed().world.picked.clear();
+    t.ed().nav_press(false).unwrap();
+    t.wait("вырезано", |t| !t.ed().world.nav.calc.busy());
+    let d = t.ed().s.draft(nav).unwrap();
+    assert!(d.under([800.0, 740.0, 0.0]).is_none() && d.under([300.0, 340.0, 0.0]).is_none() && d.under([600.0, 200.0, 0.0]).is_some());
+    t.ed().s.undo().unwrap();
+    assert!(t.ed().s.draft(nav).unwrap().under([800.0, 740.0, 0.0]).is_some(), "одна отмена возвращает оба места");
+}
+
+/// Кисть течения: мазок по воде поворачивает её, отмена возвращает, Ctrl+S записывает картинку, а прежняя уходит в копии.
+#[test]
+fn water_flow_is_painted_undone_and_saved() {
+    use fk_app::Tool;
+    use fk_core::relief::{Lay, Relief};
+    use fk_core::shift::Block;
+    use fk_core::stage::Area;
+    use fk_model::flow::{path, Flow};
+    let mut t = T::new();
+    let w = t.ed().s.create_world("RiverLand").unwrap();
+    let m = Relief::flat(Block::new((0, 0), (1, 0)), -200.0);
+    t.ed().s.lay_relief(w, &m, None, Lay { create: true, all: true, ..Default::default() }).unwrap();
+    // Готовая картинка соседней ячейки: течёт на север.
+    let data = t.ed().data();
+    let owner = t.ed().s.active_name().to_string();
+    let file = |g: (i32, i32)| path(&owner, g).split('\\').fold(data.clone(), |p, x| p.join(x));
+    std::fs::create_dir_all(file((1, 0)).parent().unwrap()).unwrap();
+    std::fs::write(file((1, 0)), Flow(vec![[128, 255, 100, 200]; 64 * 64]).write()).unwrap();
+    t.ed().world.open(Area::Outside(w, (0, 0)), None);
+    t.wait("сцена", |t| t.ed().world.stage.as_ref().is_some_and(|s| s.cells.len() == 2) && t.ed().world.image.is_some());
+    t.ed().world.tool = Tool::Land;
+    t.steps(2);
+    t.h.get_by_label("Течение").click();
+    t.steps(3);
+    t.wait("картинки", |t| !t.ed().world.flow.busy() && t.ed().world.flow.all.len() == 1);
+    assert!(t.h.query_all_by_label("Скорость течения").count() == 2);
+    assert_eq!(t.ed().world.flow.all[&(1, 0)].at(100.0, 100.0).0[1].round(), 1.0);
+    // Мазок на восток через границу ячеек.
+    for x in [3000.0, 3400.0, 3800.0, 4200.0, 4600.0] { t.ed().flow_drag(Some([x, 2000.0, 0.0])); }
+    t.ed().flow_drag(None);
+    let d = |t: &mut T, g: (i32, i32), x: f32| t.ed().world.flow.all.get(&g).map(|f| f.at(x, 2000.0));
+    let (a, b) = (d(&mut t, (0, 0), 3500.0).unwrap(), d(&mut t, (1, 0), 200.0).unwrap());
+    assert!(a.0[0] > 0.95 && a.1 > 0.2, "{a:?}");
+    assert!(b.0[0] > 0.5 && b.0[1] < 0.9, "повернула прежнее течение: {b:?}");
+    assert_eq!(t.ed().world.flow.dirty.len(), 2);
+    t.steps(2);
+    // Одна отмена на весь мазок, потом повтор.
+    t.key(Modifiers::COMMAND, K::Z);
+    assert!(d(&mut t, (0, 0), 3500.0).is_none() && d(&mut t, (1, 0), 200.0).unwrap().0[1] > 0.95);
+    t.key(Modifiers::COMMAND, K::Y);
+    assert!(d(&mut t, (0, 0), 3500.0).unwrap().1 > 0.2);
+    // Другой мир с той же ячейкой: незаписанное первого мира ждёт сохранения и во второй не попадает.
+    let other = t.ed().s.create_world("OtherLand").unwrap();
+    t.ed().s.lay_relief(other, &m, None, Lay { create: true, all: true, ..Default::default() }).unwrap();
+    t.ed().world.open(Area::Outside(other, (0, 0)), None);
+    t.wait("другой мир", |t| t.ed().world.stage.as_ref().is_some_and(|s| s.area == Area::Outside(other, (0, 0))));
+    t.steps(3);
+    assert!(d(&mut t, (0, 0), 3500.0).is_none_or(|f| f.1 == 0.0) && t.ed().world.flow.dirty.is_empty() && t.ed().world.flow.unsaved() == 2);
+    t.ed().world.open(Area::Outside(w, (0, 0)), None);
+    t.steps(3);
+    assert!(t.ed().world.flow.dirty.len() == 2 && d(&mut t, (0, 0), 3500.0).unwrap().1 > 0.2);
+    t.ed().save(false);
+    t.wait("записано", |t| t.ed().world.flow.unsaved() == 0);
+    let back = Flow::read(&std::fs::read(file((0, 0))).unwrap()).unwrap();
+    assert!(back.at(3500.0, 2000.0).0[0] > 0.95);
+    let spare = fk_core::env::config_dir().join("backups").join("Flow");
+    fn count(d: &std::path::Path) -> usize { std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| if e.path().is_dir() { count(&e.path()) } else { 1 }).sum() }
+    assert_eq!(count(&spare), 1, "прежняя картинка соседа — в копиях");
 }
