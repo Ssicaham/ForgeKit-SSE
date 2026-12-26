@@ -174,6 +174,20 @@ impl Editor {
                 let r = self.s.edit(k, &[EOp::Add(l.clone()), EOp::Set(format!("{l}[{i}]{tail}"), EVal::Form(Some(f)))]);
                 self.done(r, |_| None);
             }
+            Target::GroupField(k, paths) => {
+                let ops: Vec<EOp> = paths.into_iter().map(|p| EOp::Set(p, EVal::Form(Some(f)))).collect();
+                let r = self.s.edit(k, &ops);
+                self.done(r, |_| None);
+            }
+            Target::GroupList(k, items) => {
+                let mut ops = vec![];
+                for (l, i, tail) in items {
+                    ops.push(EOp::Add(l.clone()));
+                    ops.push(EOp::Set(format!("{l}[{i}]{tail}"), EVal::Form(Some(f))));
+                }
+                let r = self.s.edit(k, &ops);
+                self.done(r, |_| None);
+            }
             Target::Quest => {
                 self.qw = quest::QuestWin { key: Some(f), tab: self.qw.tab, ..Default::default() };
             }

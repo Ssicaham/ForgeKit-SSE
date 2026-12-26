@@ -3413,3 +3413,41 @@ CSMD (служебное)	CSMD (internal)
 @Размер	Size
 @Замок	Lock Data
 Сила (Power)	Power
+у квеста нет алиаса с номером {id}	the quest has no alias with number {id}
+у квеста нет алиаса с номером {template}	the quest has no alias with number {template}
+блок алиаса повреждён	the alias block is corrupted
+слишком много скриптов алиасов	too many alias scripts
+свойство алиаса в скриптах не распознано	alias property in scripts not recognized
+группа не может быть пустой	the group cannot be empty
+у квеста нет алиаса с номером {a}	the quest has no alias with number {a}
+Новая группа алиасов	New alias group
+Базовое имя:	Base name:
+Базовое имя	Base name
+Количество:	Count:
+Вид:	Kind:
+Подхвачены по имени: {}	Picked up by name: {}
+Добавить ещё существующие:	Add more existing:
+если отметить, они будут переименованы в эту группу	if checked, they will be renamed into this group
+Добавить в группу {}	Add to group {}
+Группа {}	Group {}
+Отмеченные алиасы будут переименованы в эту группу с сохранением полей и скриптов.	Selected aliases will be renamed into this group keeping their fields and scripts.
+Добавить в группу	Add to group
++ Группа	+ Group
++ В группу…	+ To group…
+Упорядочить	Renumber
+Номера: 00…{:02}; правки полей применяются ко всем участникам.	Numbers: 00…{:02}; field edits apply to all members.
+имя {n} уже занято другим алиасом	name {n} is already used by another alias
+имя {n} повторяется в группе	name {n} is repeated in the group
+Имя базы не должно быть пустым и заканчиваться цифрой	Base name must not be empty or end with a digit
+Количество должно быть не меньше 1	Count must be at least 1
+Выбрано алиасов больше, чем количество ({})	More aliases selected than the count ({})
+{}: группа алиасов	{}: alias group
+{}: удалить группу алиасов	{}: delete alias group
+Количество должно быть числом от 1	Count must be a number from 1
+Несколько алиасов с общей базой и номером: Slot00, Slot01…	Several aliases sharing a base and a number: Slot00, Slot01…
+Свернуть или развернуть	Collapse or expand
+Перенумеровать участников подряд с 00, не меняя их номера AliasID	Renumber members consecutively from 00 without changing their AliasID
+Переименовать выбранные существующие алиасы в эту группу	Rename selected existing aliases into this group
++ Скрипты алиаса остальным участникам	+ Alias scripts for the remaining members
+Скрипты алиасов	Alias scripts
+Нумерация не 00…NN-1 подряд: нажмите «Упорядочить» или измените количество. Правки полей применяются ко всем участникам.	Numbering is not consecutive 00…NN-1: press Renumber or change the count. Field edits apply to all members.

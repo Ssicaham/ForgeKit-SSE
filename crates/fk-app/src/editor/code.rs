@@ -640,7 +640,13 @@ impl Editor {
         };
         let (t, f) = fragments::add(&self.code.docs[i].text, sig)?;
         self.s.set_fragment(k, slot, &name, Some(&f))?;
-        let t = if sig == *b"QUST" { fragments::sync_aliases(&t, &self.s.aliases(k).into_iter().map(|a| (a.1, a.2)).collect::<Vec<_>>()) } else { t };
+        let t = if sig == *b"QUST" {
+            let props = self.s.alias_prop_names(k);
+            let list: Vec<(String, bool, Option<String>)> = self.s.aliases(k).into_iter().map(|(id, n, loc)| (n, loc, props.iter().find(|(a, _)| *a == id).map(|(_, p)| p.clone()))).collect();
+            fragments::sync_aliases(&t, &list)
+        } else {
+            t
+        };
         let d = &mut self.code.docs[i];
         let without = std::mem::replace(&mut d.text, unix(t));
         d.changed = Instant::now();

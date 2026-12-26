@@ -1464,11 +1464,13 @@ impl Editor {
                 None => self.script = Some(d),
                 Some(ScriptAct::Close) => {}
                 Some(ScriptAct::Script(n)) => {
-                    let r = self.s.edit(k, &[EOp::AddScript(d.path.clone(), n)]);
+                    let ops: Vec<EOp> = d.paths.iter().map(|p| EOp::AddScript(p.clone(), n.clone())).collect();
+                    let r = self.s.edit(k, &ops);
                     self.done(r, |_| Some(t!("Скрипт добавлен").into()));
                 }
                 Some(ScriptAct::Prop(n, t)) => {
-                    let r = self.s.edit(k, &[EOp::AddProp(d.path.clone(), n, t)]);
+                    let ops: Vec<EOp> = d.paths.iter().map(|p| EOp::AddProp(p.clone(), n.clone(), t)).collect();
+                    let r = self.s.edit(k, &ops);
                     self.done(r, |_| Some(t!("Свойство добавлено").into()));
                 }
             }

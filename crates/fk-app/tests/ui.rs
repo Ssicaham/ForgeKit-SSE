@@ -312,6 +312,24 @@ fn script_editor_shows_errors_and_builds() {
     assert!(t.path().join("Scripts/UiScript.pex").is_file());
 }
 
+#[test]
+fn alias_group_panel_renders_and_renumbers() {
+    let (_t, mut h) = harness();
+    steps(&mut h, 3);
+    let q = ed(&mut h).s.create(*b"QUST", "AliasQuest").unwrap();
+    ed(&mut h).s.new_alias_group(q, "group".into(), false, &["Slot01".into(), "Slot02".into()]).unwrap();
+    ed(&mut h).open_quest(q);
+    steps(&mut h, 3);
+    click(&mut h, "Алиасы");
+    click(&mut h, "Slot (2)");
+    assert!(h.query_all_by_label_contains("Базовое имя").count() >= 1);
+    click(&mut h, "Упорядочить");
+    let names: Vec<String> = ed(&mut h).s.aliases(q).into_iter().map(|a| a.1).collect();
+    assert_eq!(names, ["Slot00", "Slot01"]);
+    // Участники группы видны в списке, когда она развёрнута.
+    assert!(h.query_all_by_label_contains("Slot00").count() >= 1);
+}
+
 fn set_damage(e: &mut Editor, n: &str, v: i64) {
     let k = e.s.resolve(n).unwrap();
     e.s.edit(k, &[EOp::Set("Game.Damage".into(), EVal::Val(Val::Int(v)))]).unwrap();

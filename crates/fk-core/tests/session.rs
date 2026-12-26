@@ -1551,3 +1551,75 @@ fn a_perk_gets_activation_choices_with_their_own_code() {
     let r = reopen(&d);
     assert_eq!((r.choices(k), r.fragments(k).unwrap()), (s.choices(k), s.fragments(k).unwrap()));
 }
+
+#[test]
+fn alias_groups_copy_rename_and_keep_script_props() {
+    use fk_core::fragments::Slot;
+    let (_t, d) = world();
+    let mut s = open_new(&d, false);
+    let q = s.create(*b"QUST", "Slots").unwrap();
+    let steps = s.history().count();
+    let ids = s.new_alias_group(q, "group".into(), false, &["Slot00".into(), "Slot01".into(), "Slot02".into()]).unwrap();
+    assert_eq!(ids.len(), 3);
+    assert_eq!(s.history().count(), steps + 1);
+    assert_eq!(s.aliases(q).iter().map(|a| a.1.as_str()).collect::<Vec<_>>(), ["Slot00", "Slot01", "Slot02"]);
+    // Поля и скрипты алиаса копируются новому участнику.
+    s.edit(q, &[EOp::Add("ReferenceAlias[0].Keywords".into()), EOp::Set("ReferenceAlias[0].Keywords[0]".into(), EVal::Form(Some(s.resolve("LibKeyword").unwrap())))]).unwrap();
+    s.add_alias_scripts(q, ids[0]).unwrap();
+    s.edit(q, &[EOp::AddScript("Scripts.AliasScripts[1].Scripts".into(), "MyAlias".into())]).unwrap();
+    let more = s.alias_group_edit(q, "more".into(), &[], &[], &[(ids[0], "Slot03".into())]).unwrap();
+    assert_eq!(s.aliases(q).len(), 4);
+    assert_eq!(get(&s, q, "ReferenceAlias[3].AliasName"), "Slot03");
+    assert_eq!(get(&s, q, "ReferenceAlias[3].Keywords[0]"), "LibKeyword [KYWD:01000801]");
+    let (_pl, dec) = s.decode_winner(q).unwrap();
+    let vm = find(&dec.nodes, "Scripts").unwrap();
+    let n = vm.children.iter().filter(|c| c.key == "AliasScripts" && matches!(c.children[1].val(), Some(Val::Int(i)) if *i == more[0])).count();
+    assert_eq!(n, 1);
+    assert!(vm.children.iter().any(|c| c.key == "AliasScripts" && matches!(c.children[1].val(), Some(Val::Int(i)) if *i == more[0]) && c.children.iter().any(|s| s.key == "Scripts" && s.children.iter().any(|x| x.key == "Script" && x.label == "MyAlias"))));
+    // Переименование группы не меняет AliasID и сохраняет старое свойство Alias_ в VMAD.
+    s.set_fragment(q, Slot::Stage(10, 0), "QF_Slots", Some("Fragment_0")).unwrap_or_else(|e| panic!("{e:#}"));
+    s.edit(q, &[EOp::Add("ReferenceAlias[1].Keywords".into()), EOp::Set("ReferenceAlias[1].Keywords[0]".into(), EVal::Form(Some(s.resolve("LibKeyword").unwrap())))]).unwrap();
+    let names: Vec<(i64, String)> = s.aliases(q).into_iter().enumerate().map(|(i, (id, _, _))| (id, format!("Seat{i:02}"))).collect();
+    let old_ids: Vec<i64> = s.aliases(q).iter().map(|a| a.0).collect();
+    s.alias_group_edit(q, "rename".into(), &names, &[], &[]).unwrap();
+    assert_eq!(s.aliases(q).iter().map(|a| (a.0, a.1.clone())).collect::<Vec<_>>(), old_ids.iter().copied().zip(names.iter().map(|x| x.1.clone())).collect::<Vec<_>>());
+    let props = s.alias_prop_names(q);
+    assert!(props.iter().any(|(_, n)| n == "Alias_Slot00"), "{props:?}");
+    assert!(!props.iter().any(|(_, n)| n == "Alias_Seat00"), "{props:?}");
+    // Добавление ещё одного фрагмента после переименования не создаёт свойств под новыми именами.
+    s.set_fragment(q, Slot::Stage(20, 0), "QF_Slots", Some("Fragment_1")).unwrap();
+    let props = s.alias_prop_names(q);
+    assert!(!props.iter().any(|(_, n)| n.starts_with("Alias_Seat")), "{props:?}");
+    assert_eq!(props.iter().filter(|(_, n)| n.starts_with("Alias_Slot")).count(), 4);
+    // Удаление последнего алиаса группы не трогает остальные номера.
+    let ids: Vec<i64> = s.aliases(q).iter().map(|a| a.0).collect();
+    s.alias_group_edit(q, "cut".into(), &[], &[ids[3]], &[]).unwrap();
+    assert_eq!(s.aliases(q).iter().map(|a| a.0).collect::<Vec<_>>(), ids[..3].to_vec());
+}
+
+#[test]
+fn alias_scripts_copy_reads_counter_before_any_alias_block() {
+    let (_t, d) = world();
+    let mut s = open_new(&d, false);
+    let q = s.create(*b"QUST", "Slots").unwrap();
+    // Алиас вне группы со скриптами идёт в VMAD раньше шаблона группы.
+    s.edit(q, &[EOp::Add("ReferenceAlias".into()), EOp::Set("ReferenceAlias[0].AliasName".into(), EVal::Val(Val::Str("Other00".into())))]).unwrap();
+    s.new_alias_group(q, "group".into(), false, &["Slot00".into(), "Slot01".into()]).unwrap();
+    let aliases = s.aliases(q);
+    let (other, slot0) = (aliases.iter().find(|a| a.1 == "Other00").unwrap().0, aliases.iter().find(|a| a.1 == "Slot00").unwrap().0);
+    s.add_alias_scripts_many(q, &[other, slot0]).unwrap();
+    s.edit(q, &[EOp::AddScript("Scripts.AliasScripts[1].Scripts".into(), "OtherScript".into()), EOp::AddScript("Scripts.AliasScripts[2].Scripts".into(), "MyAlias".into())]).unwrap();
+    assert!(!s.decode_winner(q).unwrap().1.opaque);
+    let added = s.alias_group_edit(q, "more".into(), &[], &[], &[(slot0, "Slot02".into())]).unwrap();
+    assert_eq!(added.len(), 1);
+    let (_pl, dec) = s.decode_winner(q).unwrap();
+    assert!(!dec.opaque, "VMAD после копирования алиаса не должен становиться нераспознанным");
+    let vm = find(&dec.nodes, "Scripts").unwrap();
+    let blocks: Vec<_> = vm.children.iter().filter(|c| c.key == "AliasScripts").collect();
+    assert_eq!(blocks.len(), 3, "{blocks:?}");
+    let script_on = |id: i64, name: &str| blocks.iter().any(|c| matches!(c.children[1].val(), Some(Val::Int(i)) if *i == id) && c.children.iter().any(|s| s.key == "Scripts" && s.children.iter().any(|x| x.key == "Script" && x.label == name)));
+    assert!(script_on(other, "OtherScript"));
+    assert!(script_on(slot0, "MyAlias"));
+    assert!(script_on(added[0], "MyAlias"));
+    assert!(s.fragments(q).is_ok());
+}

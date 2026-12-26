@@ -350,35 +350,58 @@ pub fn remove(src: &str, func: &str) -> String {
 }
 
 /// Объявления алиасов квеста в скрипте фрагментов: `Alias_Имя`.
-pub fn sync_aliases(src: &str, aliases: &[(String, bool)]) -> String {
+/// `aliases` — текущее имя, это локация и уже существующее свойство из VMAD (если есть):
+/// переименованный алиас сохраняет старое имя свойства, чтобы не ломать код фрагментов.
+pub fn sync_aliases(src: &str, aliases: &[(String, bool, Option<String>)]) -> String {
     let mut s = src.to_string();
-    // Убираем прежние блоки целиком и пишем заново: так исчезают удалённые и переименованные алиасы.
-    loop {
-        let low = s.to_lowercase();
-        let Some(a) = low.find(";begin alias property") else { break };
+    let wanted: Vec<(String, bool, String)> = aliases
+        .iter()
+        .filter_map(|(n, loc, old)| {
+            let prop = match old {
+                Some(p) if !p.is_empty() => p.clone(),
+                _ => format!("Alias_{}", n.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '_').collect::<String>()),
+            };
+            (prop != "Alias_").then(|| {
+                let comment = prop.strip_prefix("Alias_").unwrap_or(&prop).to_string();
+                (prop, *loc, comment)
+            })
+        })
+        .collect();
+    // Убираем блоки свойств, которых больше нет (удалённые алиасы); остальные не трогаем.
+    let low = s.to_ascii_lowercase();
+    let mut remove = vec![];
+    let mut pos = 0;
+    while let Some(a) = low[pos..].find(";begin alias property") {
+        let a = pos + a;
         let Some(e) = low[a..].find(";end alias property") else { break };
         let e = a + e;
         let e = e + s[e..].find('\n').map_or(s.len() - e, |n| n + 1);
         let e = if s[e..].starts_with("\r\n") { e + 2 } else if s[e..].starts_with('\n') { e + 1 } else { e };
+        let block = s[a..e].to_lowercase();
+        if !wanted.iter().any(|(p, ..)| block.contains(&format!("property {} ", p.to_lowercase()))) {
+            remove.push((a, e));
+        }
+        pos = e;
+    }
+    for (a, e) in remove.into_iter().rev() {
         s.replace_range(a..e, "");
     }
-    let low = s.to_lowercase();
-    let Some(h) = low.find("scriptname ") else { return s };
-    let mut at = h + s[h..].find('\n').map_or(s.len() - h, |n| n + 1);
-    if s[at..].starts_with("\r\n") {
-        at += 2;
-    } else if s[at..].starts_with('\n') {
-        at += 1;
+    for (prop, loc, comment) in &wanted {
+        if s.to_lowercase().contains(&format!("property {} ", prop.to_lowercase())) {
+            continue;
+        }
+        let low = s.to_ascii_lowercase();
+        let Some(h) = low.find("scriptname ") else { return s };
+        let mut at = h + s[h..].find('\n').map_or(s.len() - h, |n| n + 1);
+        if s[at..].starts_with("\r\n") {
+            at += 2;
+        } else if s[at..].starts_with('\n') {
+            at += 1;
+        }
+        let t = if *loc { "LocationAlias" } else { "ReferenceAlias" };
+        let block = format!(";BEGIN ALIAS PROPERTY {comment}\r\n;ALIAS PROPERTY TYPE {t}\r\n{t} Property {prop} Auto\r\n;END ALIAS PROPERTY\r\n\r\n");
+        s.insert_str(at, &block);
     }
-    let blocks: String = aliases
-        .iter()
-        .filter(|(n, _)| !n.is_empty() && !low.contains(&format!("property alias_{} ", n.to_lowercase())))
-        .map(|(n, loc)| {
-            let t = if *loc { "LocationAlias" } else { "ReferenceAlias" };
-            format!(";BEGIN ALIAS PROPERTY {n}\r\n;ALIAS PROPERTY TYPE {t}\r\n{t} Property Alias_{n} Auto\r\n;END ALIAS PROPERTY\r\n\r\n")
-        })
-        .collect();
-    s.insert_str(at, &blocks);
     s
 }
 
@@ -419,10 +442,15 @@ mod tests {
     #[test]
     fn alias_blocks_follow_quest() {
         let s = new_source(*b"QUST", "QF_My_01000800");
-        let a = sync_aliases(&s, &[("Player".into(), false), ("Town".into(), true)]);
-        assert_eq!(sync_aliases(&s.replace("\r\n", "\n"), &[("Player".into(), false), ("Town".into(), true)]).replace("\r\n", "\n"), a.replace("\r\n", "\n"));
+        let a = sync_aliases(&s, &[("Player".into(), false, None), ("Town".into(), true, None)]);
+        assert_eq!(sync_aliases(&s.replace("\r\n", "\n"), &[("Player".into(), false, None), ("Town".into(), true, None)]).replace("\r\n", "\n"), a.replace("\r\n", "\n"));
         assert!(a.contains("LocationAlias Property Alias_Town Auto") && crate::papyrus_ast::parse(&a).1.is_empty());
-        assert_eq!(sync_aliases(&a, &[("Player".into(), false), ("Town".into(), true)]), a);
+        assert_eq!(sync_aliases(&a, &[("Player".into(), false, None), ("Town".into(), true, None)]), a);
         assert_eq!(sync_aliases(&a, &[]), s);
+        // Переименованный алиас сохраняет прежнее имя свойства из VMAD, новый получает своё.
+        let b = sync_aliases(&a, &[("Hero".into(), false, Some("Alias_Player".into())), ("Town".into(), true, None), ("Shop".into(), false, None)]);
+        assert!(b.contains("ReferenceAlias Property Alias_Player Auto"), "{b}");
+        assert!(b.contains("ReferenceAlias Property Alias_Shop Auto"), "{b}");
+        assert!(!b.contains("Alias_Hero") && crate::papyrus_ast::parse(&b).1.is_empty());
     }
 }

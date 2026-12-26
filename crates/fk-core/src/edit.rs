@@ -146,7 +146,7 @@ pub fn new_record(def: &'static RecordDef, edid: &str, cx: &Cx) -> Result<Vec<Su
 }
 
 /// Номер нового алиаса берётся из счётчика квеста: он не должен повторяться даже после удалений.
-fn number_alias(subs: &mut [Sub], from: usize) {
+pub(crate) fn number_alias(subs: &mut [Sub], from: usize) {
     let used = subs.iter().enumerate().filter(|(i, s)| *i != from && matches!(&s.sig, b"ALST" | b"ALLS") && s.data.len() == 4).map(|(_, s)| u32at(&s.data, 0) + 1).max().unwrap_or(0);
     // Счётчик ANAM стоит перед первым алиасом; ANAM внутри стадий не бывает.
     let next = subs.iter().position(|s| s.sig == *b"ANAM" && s.data.len() == 4);

@@ -1,4 +1,5 @@
 //! Квесты, диалоги, сцены, пакеты и менеджер сюжетов: связи между записями и составные правки.
+use crate::edit::number_alias;
 use crate::fragments::{self, Entry, Slot};
 use crate::plugin::*;
 use crate::session::*;
@@ -480,7 +481,17 @@ impl Session {
 
     /// Завести алиасу место для скриптов. Сами скрипты добавляются как у любой записи.
     pub fn add_alias_scripts(&mut self, q: Key, alias: i64) -> Result<()> {
-        ensure!(self.aliases(q).iter().any(|a| a.0 == alias), tf!("у квеста нет алиаса с номером {alias}"));
+        self.add_alias_scripts_many(q, &[alias])
+    }
+    /// То же сразу для нескольких алиасов: один шаг отмены на всех.
+    pub fn add_alias_scripts_many(&mut self, q: Key, aliases: &[i64]) -> Result<()> {
+        let have = self.aliases(q);
+        for a in aliases {
+            ensure!(have.iter().any(|x| x.0 == *a), tf!("у квеста нет алиаса с номером {a}"));
+        }
+        if aliases.is_empty() {
+            return Ok(());
+        }
         self.txn(tf!("{}: скрипты алиаса", self.describe(q)), None, |s| {
             s.ensure_active(q)?;
             let r = s.active.records[&q].clone();
@@ -490,7 +501,9 @@ impl Session {
                 subs.insert(at, Sub::new(b"VMAD", vec![5, 0, 2, 0, 0, 0]));
             }
             let mut t = fragments::read(*b"QUST", &subs)?;
-            t.add_alias(alias as i16, r.h.form_id)?;
+            for alias in aliases {
+                t.add_alias(*alias as i16, r.h.form_id)?;
+            }
             fragments::write(*b"QUST", &mut subs, &t)?;
             s.put(q, Some(r.with_subs(&subs)));
             Ok(())
@@ -512,9 +525,31 @@ impl Session {
         v.sort();
         v
     }
+    /// Имена свойств-алиасов, уже записанных в VMAD квеста: номер алиаса → имя свойства.
+    pub fn alias_prop_names(&self, q: Key) -> Vec<(i64, String)> {
+        let Ok((p, d)) = self.decode_winner(q) else { return vec![] };
+        let Some(sc) = d.nodes.iter().find(|n| n.key == "Scripts") else { return vec![] };
+        let mut out: Vec<(i64, String)> = vec![];
+        for s in sc.children.iter().filter(|c| c.key == "Script") {
+            for prop in s.children.iter().filter(|c| c.key == "Property") {
+                let get = |k: &str| prop.children.iter().find(|c| c.key == k).and_then(|c| c.val());
+                if let (Some(Val::Form(f)), Some(Val::Int(a))) = (get("Form"), get("Alias")) {
+                    if *a >= 0 && self.global(p, *f) == Some(q) && !out.iter().any(|(id, _)| *id == *a) {
+                        out.push((*a, prop.label.to_string()));
+                    }
+                }
+            }
+        }
+        out
+    }
     /// Свойства `Alias_…` скрипта фрагментов указывают на алиасы квеста.
     fn sync_alias_props(&mut self, q: Key, script: &str) -> Result<()> {
+        let existing = self.alias_prop_names(q);
         for (id, name, _) in self.aliases(q) {
+            // У переименованного алиаса свойство уже есть под старым именем: второе не нужно.
+            if existing.iter().any(|(a, _)| *a == id) {
+                continue;
+            }
             let (_, d) = self.decode_winner(q)?;
             let all = &d.nodes.iter().find(|n| n.key == "Scripts").context(t!("нет блока скриптов"))?.children;
             let si = all.iter().position(|c| c.key == "Script" && c.label.eq_ignore_ascii_case(script)).context(t!("скрипт не добавлен"))?;
@@ -527,6 +562,46 @@ impl Session {
             self.apply_ops(q, &[EOp::AddProp(path, prop, 1), EOp::Set(format!("{at}.Form"), EVal::Form(Some(q))), EOp::Set(format!("{at}.Alias"), EVal::Val(Val::Int(id)))])?;
         }
         Ok(())
+    }
+    /// Изменения сразу у нескольких алиасов: переименования, удаления, новые копии шаблона.
+    /// Возвращает номера добавленных алиасов. Всё — один шаг отмены.
+    pub fn alias_group_edit(&mut self, q: Key, what: String, renames: &[(i64, String)], removes: &[i64], adds: &[(i64, String)]) -> Result<Vec<i64>> {
+        self.txn(what, None, |s| {
+            s.ensure_active(q)?;
+            for (id, name) in renames {
+                let (_, _, d) = s.decode(q, s.active.idx)?;
+                let path = alias_path(&d, *id).with_context(|| tf!("у квеста нет алиаса с номером {id}"))?;
+                s.apply_ops(q, &[EOp::Set(format!("{path}.AliasName"), EVal::Val(Val::Str(name.clone())))])?;
+            }
+            for id in removes {
+                let (_, _, d) = s.decode(q, s.active.idx)?;
+                let path = alias_path(&d, *id).with_context(|| tf!("у квеста нет алиаса с номером {id}"))?;
+                s.apply_ops(q, &[EOp::Remove(path)])?;
+            }
+            let mut out = Vec::with_capacity(adds.len());
+            for (template, name) in adds {
+                out.push(clone_alias(s, q, *template, name)?);
+            }
+            Ok(out)
+        })
+    }
+    /// Новая группа с нуля: первый алиас создаётся обычным образом, остальные — его копии.
+    pub fn new_alias_group(&mut self, q: Key, what: String, loc: bool, names: &[String]) -> Result<Vec<i64>> {
+        ensure!(!names.is_empty(), t!("группа не может быть пустой"));
+        self.txn(what, None, |s| {
+            s.ensure_active(q)?;
+            let list = if loc { "LocationAlias" } else { "ReferenceAlias" };
+            let (_, _, d) = s.decode(q, s.active.idx)?;
+            let n = tree::find(&d.nodes, list).map_or(0, |x| x.children.len());
+            s.apply_ops(q, &[EOp::Add(list.into()), EOp::Set(format!("{list}[{n}].AliasName"), EVal::Val(Val::Str(names[0].clone())))])?;
+            let (_, _, d) = s.decode(q, s.active.idx)?;
+            let first = tree::find(&d.nodes, list).and_then(|x| x.children.get(n)).and_then(|c| node_int(c, "AliasID")).context(t!("блок алиаса повреждён"))?;
+            let mut out = vec![first];
+            for name in &names[1..] {
+                out.push(clone_alias(s, q, first, name)?);
+            }
+            Ok(out)
+        })
     }
 
     // ───── пакеты ИИ ─────
@@ -651,6 +726,75 @@ pub(crate) fn text(v: &Val) -> Option<String> {
         Val::LStr(_, t) => t.clone(),
         _ => None,
     }
+}
+
+fn node_int(n: &tree::Node, key: &str) -> Option<i64> {
+    match n.children.iter().find(|c| c.key == key).and_then(|c| c.val()) {
+        Some(Val::Int(i)) => Some(*i),
+        _ => None,
+    }
+}
+
+/// Путь алиаса в записи квеста: `ReferenceAlias[2]` или `LocationAlias[0]`.
+fn alias_path(d: &Decoded, id: i64) -> Option<String> {
+    for list in ["ReferenceAlias", "LocationAlias"] {
+        let Some(n) = tree::find(&d.nodes, list) else { continue };
+        if let Some(i) = n.children.iter().position(|c| node_int(c, "AliasID") == Some(id)) {
+            return Some(format!("{list}[{i}]"));
+        }
+    }
+    None
+}
+
+/// Скопировать алиас квеста с новым именем и номером, включая скрипты алиаса из VMAD.
+fn clone_alias(s: &mut Session, q: Key, template: i64, name: &str) -> Result<i64> {
+    let (_, _, d) = s.decode(q, s.active.idx)?;
+    let mut info = None;
+    for (list, loc) in [("ReferenceAlias", false), ("LocationAlias", true)] {
+        let Some(ln) = tree::find(&d.nodes, list) else { continue };
+        if let Some(c) = ln.children.iter().find(|c| node_int(c, "AliasID") == Some(template)) {
+            info = Some((loc, ln.loc.sub_end, c.loc.sub, c.loc.sub_end));
+            break;
+        }
+    }
+    let (_, insert_at, from, to) = info.with_context(|| tf!("у квеста нет алиаса с номером {template}"))?;
+    let r = s.active.records[&q].clone();
+    let mut subs = r.subs()?;
+    let mut copy = subs[from..to].to_vec();
+    let alid = copy.iter_mut().find(|x| x.sig == *b"ALID").context(t!("блок алиаса повреждён"))?;
+    let mut raw = name.as_bytes().to_vec();
+    raw.push(0);
+    alid.data = raw;
+    subs.splice(insert_at..insert_at, copy);
+    number_alias(&mut subs, insert_at);
+    let new_id = u32at(&subs[insert_at].data, 0) as i64;
+    ensure!(new_id <= i16::MAX as i64, t!("слишком много алиасов"));
+    // Скрипты алиаса привязаны к его номеру — копируем и их.
+    let scripts = d.nodes.iter().find(|n| n.key == "Scripts");
+    let entries: Vec<&tree::Node> = scripts.map(|sc| {
+        sc.children.iter().filter(|c| c.key == "AliasScripts" && node_int(c, "Alias") == Some(template)).collect()
+    }).unwrap_or_default();
+    if !entries.is_empty() {
+        let vm = subs.iter().position(|x| x.sig == *b"VMAD").context(t!("блок алиасов повреждён"))?;
+        let data = &mut subs[vm].data;
+        // Счётчик блоков AliasScripts стоит перед первым блоком любого алиаса, а не только шаблона.
+        let first = scripts.and_then(|sc| sc.children.iter().filter(|c| c.key == "AliasScripts").map(|n| n.loc.off).min()).context(t!("блок алиасов повреждён"))?;
+        ensure!(first >= 2 && first <= data.len(), t!("блок алиасов повреждён"));
+        let count = u16at(data, first - 2);
+        let next = count.checked_add(entries.len() as u16).context(t!("слишком много скриптов алиасов"))?;
+        let mut extra = Vec::new();
+        for n in &entries {
+            let a = n.children.iter().find(|c| c.key == "Alias").context(t!("свойство алиаса в скриптах не распознано"))?;
+            let rel = a.loc.off.checked_sub(n.loc.off).filter(|_| a.loc.len == 2 && n.loc.off + n.loc.len <= data.len()).context(t!("свойство алиаса в скриптах не распознано"))?;
+            let mut b = data[n.loc.off..n.loc.off + n.loc.len].to_vec();
+            b[rel..rel + 2].copy_from_slice(&(new_id as i16).to_le_bytes());
+            extra.extend(b);
+        }
+        data[first - 2..first].copy_from_slice(&next.to_le_bytes());
+        data.extend(extra);
+    }
+    s.put(q, Some(r.with_subs(&subs)));
+    Ok(new_id)
 }
 
 /// Входные данные пакета: подзаписи каждого значения с его номером и следующий свободный номер.
