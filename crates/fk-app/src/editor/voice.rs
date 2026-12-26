@@ -1,7 +1,7 @@
 //! Панель «Озвучка»: все реплики с отбором, голоса и файлы каждой, запись, губы, `.fuz`.
 //! Заменяет три окна CK: Filtered Dialogue, Player Dialogue и Edit Response.
 use super::*;
-use crate::jobs::{Job, Poll};
+use crate::jobs::{Course, Job, Poll};
 use crate::sound::{self, Audio, Tools, TONGUES};
 use fk_core::log;
 use fk_core::voice::{Cast, Line, Voices, EMOTIONS};
@@ -10,7 +10,7 @@ use fk_model::sound as files;
 use fk_model::sound::Pcm;
 use rustc_hash::FxHashMap;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::OnceLock;
 
 const FUZ: u8 = 1;
@@ -70,11 +70,6 @@ impl Choice {
     fn load() -> Choice {
         std::fs::read_to_string(Choice::file()).ok().and_then(|t| ron::from_str(&t).ok()).unwrap_or_default()
     }
-}
-#[derive(Default)]
-struct Course {
-    done: AtomicUsize,
-    stop: AtomicBool,
 }
 type Key4 = (String, Where, bool, bool, bool, Option<Key>, Option<Key>, Option<Key>);
 pub struct VoiceWin {
@@ -288,6 +283,11 @@ impl Editor {
             })
         }
     }
+    /// Люди и голоса сборки, если они уже собраны; иначе начинает собирать.
+    pub(super) fn people(&mut self) -> Option<Arc<Book>> {
+        self.poll_voice();
+        self.voice.book.as_ref().filter(|b| b.0 == self.s.revision).map(|b| b.1.clone())
+    }
     pub fn open_voice(&mut self, info: Option<Key>) {
         if let Some(k) = info {
             self.voice.sel = Some((k, self.s.lines(k).first().map_or(1, |l| l.number)));
@@ -439,7 +439,7 @@ impl Editor {
             let view = std::mem::take(&mut self.voice.view.1);
             let mut open = None;
             let mut t = TableBuilder::new(ui).id_salt("prompts").striped(true).sense(egui::Sense::click()).resizable(true).auto_shrink(false);
-            for w in [150.0, 190.0] { t = t.column(Column::initial(w).clip(true)) }
+            for w in [150.0, 190.0] { t = t.column(Column::initial(w).at_least(40.0).clip(true)) }
             t.column(Column::remainder().clip(true)).header(20.0, |mut h| for n in [t!("Квест"), t!("Тема"), t!("Фраза игрока")] { h.col(|ui| drop(ui.strong(n))); }).body(|t| t.rows(row, view.len(), |mut r| {
                 let p = &b.prompts[view[r.index()] as usize];
                 r.set_selected(self.current == Some(p.key));
@@ -456,7 +456,23 @@ impl Editor {
         self.voice_totals(ui, &b);
         let picked = self.voice.sel.and_then(|(k, n)| b.rows.iter().position(|r| (r.line.info, r.line.number) == (k, n)));
         if let Some(i) = picked {
-            egui::Panel::bottom("реплика").resizable(true).default_size(230.0).show(ui, |ui| self.voice_line(ui, &b, i));
+            egui::Panel::bottom("реплика").resizable(true).default_size(230.0).min_size(24.0).max_size(side(ui.available_height(), 130.0)).show(ui, |ui| egui::ScrollArea::vertical().id_salt("вся реплика").auto_shrink(false).min_scrolled_height(24.0).show(ui, |ui| self.voice_line(ui, &b, i)));
+        } else if n > 0 {
+            ui.weak(t!("Щёлкните реплику: внизу появятся её голоса и кнопки «● Записать» и «Из файла…»."));
+        }
+        // Пустая таблица сама ничего не объясняет.
+        if n == 0 {
+            ui.add_space(12.0);
+            let w = &self.voice;
+            let narrow = !w.q.is_empty() || w.missing || w.neutral || w.npc.is_some() || w.voice.is_some();
+            ui.label(match w.place {
+                _ if narrow => t!("Под эти условия отбора не подходит ни одна реплика."),
+                Where::Mine => t!("В вашем плагине пока нет реплик. Создайте их в панели «Квест», вкладка «Диалоги», или нажмите «Все», чтобы увидеть реплики игры."),
+                Where::Quest => t!("В открытом квесте нет реплик, или квест не выбран в панели «Квест»."),
+                Where::All => t!("В загруженных плагинах нет реплик."),
+            });
+            if !narrow && w.place != Where::All && ui.button(t!("Показать все реплики")).clicked() { self.voice.place = Where::All }
+            return;
         }
         self.voice_table(ui, &b, picked);
     }
@@ -530,8 +546,8 @@ impl Editor {
             if k(K::Space) { if let Some(i) = picked { self.voice_play(b, i, None) } }
         }
         let row = ui.spacing().interact_size.y;
-        let mut t = TableBuilder::new(ui).id_salt("lines").striped(true).sense(egui::Sense::click()).resizable(true).auto_shrink(false);
-        for w in [120.0, 130.0, 150.0, 330.0, 76.0, 120.0] { t = t.column(Column::initial(w).clip(true)) }
+        let mut t = TableBuilder::new(ui).id_salt("lines").min_scrolled_height(0.0).striped(true).sense(egui::Sense::click()).resizable(true).auto_shrink(false);
+        for w in [120.0, 130.0, 150.0, 330.0, 76.0, 120.0] { t = t.column(Column::initial(w).at_least(40.0).clip(true)) }
         if let (true, Some(a)) = (std::mem::take(&mut self.voice.scroll), at) { t = t.scroll_to_row(a, Some(egui::Align::Center)) }
         t.column(Column::remainder().at_least(60.0).clip(true)).header(20.0, |mut h| for n in [t!("Квест"), t!("Тема"), t!("Фраза игрока"), t!("Ответ"), t!("Эмоция"), t!("Голоса"), t!("Озвучено")] { h.col(|ui| drop(ui.strong(n))); }).body(|t| t.rows(row, view.len(), |mut r| {
             let x = &b.rows[view[r.index()] as usize];
@@ -598,11 +614,17 @@ impl Editor {
             ui.colored_label(ACCENT, t!("Creation Kit не найден рядом с игрой: губ и .fuz не будет, запись сохранится как .wav"));
         }
         if let Some(e) = &now.error { ui.colored_label(ERR, e); }
+        // Файл ложится в папку плагина, где реплика создана: у чужой он заменит прежнюю озвучку.
+        let home = &*self.s.plugin(key_plugin(l.info)).name;
+        if home != self.s.active_name() { ui.colored_label(ACCENT, tf!("Реплика из {home}: новая запись заменит её озвучку в игре")); }
         if !r.voices.known { ui.weak(t!("Условия не называют говорящего, поэтому голос не определён. Подойдут GetIsID, GetIsVoiceType, GetIsAliasRef или говорящий в самой реплике.")); }
         if let Some(d) = self.s.form_of(l.info, "SharedInfo") { ui.weak(tf!("Звук берётся у общей реплики {}", self.s.describe(d))); }
         let mut act = None;
         let height = ui.spacing().interact_size.y;
-        egui::ScrollArea::vertical().id_salt("голоса реплики").auto_shrink(false).show_rows(ui, height, r.voices.list.len(), |ui, range| for &v in &r.voices.list[range] {
+        for &v in &r.voices.list {
+            // Голосов бывает больше сотни: невидимые строки только занимают место.
+            let row = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), height));
+            if r.voices.list.len() > 30 && !ui.is_rect_visible(row) { ui.allocate_space(row.size()); continue }
             let name = self.s.row(v).map_or("", |r| &r.edid).to_string();
             let m = b.state(&self.s, l, v);
             let heard = m & (FUZ | WAV | XWM) != 0;
@@ -625,7 +647,7 @@ impl Editor {
                     if playing { ui.add(egui::ProgressBar::new(if now.len > 0.0 { now.at / now.len } else { 0.0 }).desired_width(120.0).text(tf!("{:.1} / {:.1} с", now.at, now.len))); }
                 }
             });
-        });
+        }
         if c != was {
             self.voice.choice = Some(c.clone());
             let r = std::fs::create_dir_all(env::config_dir()).and_then(|_| std::fs::write(Choice::file(), ron::to_string(&c).unwrap()));

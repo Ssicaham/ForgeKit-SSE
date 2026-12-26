@@ -584,51 +584,53 @@ impl Session {
     /// удалённым, как делает CK.
     pub fn erase(&mut self, keys: &[Key]) -> Result<Erased> {
         ensure!(keys.iter().all(|k| self.placed(*k).is_some()), t!("удалять так можно только размещённые объекты"));
-        let me = self.active.idx;
+        self.txn(self.place_label(t!("Удалить"), keys), None, |s| s.erase_in(keys))
+    }
+    pub(crate) fn erase_in(&mut self, keys: &[Key]) -> Result<Erased> {
+        let s = self;
+        let me = s.active.idx;
         let (own, other): (Vec<Key>, Vec<Key>) = keys.iter().partition(|k| key_plugin(**k) == me);
-        let near: Vec<Key> = self.dependents(&own).into_iter().filter(|k| self.sig_of(*k).is_some_and(|s| WORLD_SIGS.contains(&&s))).collect();
-        let left = self.cells_of(&own);
-        self.txn(self.place_label(t!("Удалить"), keys), None, |s| {
-            for k in near {
-                s.untie(k, &own)?;
-            }
-            for k in &own {
-                s.forget_door(*k)?;
-            }
-            for k in &own {
-                s.put(*k, None);
-                s.set_parent(*k, None);
-            }
-            for k in &other {
-                let mut r = (*s.ensure_active(*k)?).clone();
-                if !s.rules.bury {
-                    // Так записаны удалённые объекты в файлах самой игры: пометка и базовый объект, места уже нет.
-                    let base: Vec<Sub> = r.subs()?.into_iter().filter(|x| x.sig == *b"NAME").collect();
-                    r = r.with_subs(&base);
-                    r.h.flags |= F_DELETED;
-                    s.put(*k, Some(r));
-                    continue;
-                }
-                // Помеченный раньше лежит в плагине без места: берём его заново из исходного файла.
-                if let (true, Some(src)) = (r.h.flags & F_DELETED != 0, s.base.versions(*k).last().map(|e| e.plugin)) {
-                    r = s.import(*k, src)?;
-                }
-                r.h.flags = r.h.flags & !F_DELETED | F_DISABLED;
+        let near: Vec<Key> = s.dependents(&own).into_iter().filter(|k| s.sig_of(*k).is_some_and(|s| WORLD_SIGS.contains(&&s))).collect();
+        let left = s.cells_of(&own);
+        for k in near {
+            s.untie(k, &own)?;
+        }
+        for k in &own {
+            s.forget_door(*k)?;
+        }
+        for k in &own {
+            s.put(*k, None);
+            s.set_parent(*k, None);
+        }
+        for k in &other {
+            let mut r = (*s.ensure_active(*k)?).clone();
+            if !s.rules.bury {
+                // Так записаны удалённые объекты в файлах самой игры: пометка и базовый объект, места уже нет.
+                let base: Vec<Sub> = r.subs()?.into_iter().filter(|x| x.sig == *b"NAME").collect();
+                r = r.with_subs(&base);
+                r.h.flags |= F_DELETED;
                 s.put(*k, Some(r));
-                let mut p = s.placed(*k).unwrap().spot;
-                p.pos[2] = -30_000.0;
-                p.scale = p.scale.clamp(0.01, 10.0);
-                s.put_spot(*k, &p)?;
-                if s.exists(key(0, PLAYER_REF)) {
-                    if s.placed(*k).unwrap().enable.is_none() {
-                        s.apply_ops(*k, &[EOp::Add("EnableParent".into())])?;
-                    }
-                    s.apply_ops(*k, &[EOp::Set("EnableParent.Reference".into(), EVal::Form(Some(key(0, PLAYER_REF)))), EOp::Set("EnableParent.Flags".into(), EVal::Val(Val::Int(1)))])?;
-                }
+                continue;
             }
-            s.tidy(&left)?;
-            Ok(Erased { gone: own.len(), off: other.len() })
-        })
+            // Помеченный раньше лежит в плагине без места: берём его заново из исходного файла.
+            if let (true, Some(src)) = (r.h.flags & F_DELETED != 0, s.base.versions(*k).last().map(|e| e.plugin)) {
+                r = s.import(*k, src)?;
+            }
+            r.h.flags = r.h.flags & !F_DELETED | F_DISABLED;
+            s.put(*k, Some(r));
+            let mut p = s.placed(*k).unwrap().spot;
+            p.pos[2] = -30_000.0;
+            p.scale = p.scale.clamp(0.01, 10.0);
+            s.put_spot(*k, &p)?;
+            if s.exists(key(0, PLAYER_REF)) {
+                if s.placed(*k).unwrap().enable.is_none() {
+                    s.apply_ops(*k, &[EOp::Add("EnableParent".into())])?;
+                }
+                s.apply_ops(*k, &[EOp::Set("EnableParent.Reference".into(), EVal::Form(Some(key(0, PLAYER_REF)))), EOp::Set("EnableParent.Flags".into(), EVal::Val(Val::Int(1)))])?;
+            }
+        }
+        s.tidy(&left)?;
+        Ok(Erased { gone: own.len(), off: other.len() })
     }
     /// Убрать из объекта ссылки на эти объекты.
     fn untie(&mut self, k: Key, gone: &[Key]) -> Result<()> {

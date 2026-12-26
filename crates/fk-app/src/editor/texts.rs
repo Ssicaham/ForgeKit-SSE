@@ -193,7 +193,7 @@ impl Editor {
                     });
                     let row = ui.spacing().interact_size.y;
                     let s = &self.s;
-                    TableBuilder::new(ui).id_salt("тексты").striped(true).sense(egui::Sense::click()).resizable(true).auto_shrink(false).column(Column::exact(24.0)).column(Column::initial(200.0).clip(true)).column(Column::initial(120.0).clip(true)).column(Column::remainder().clip(true)).header(20.0, |mut h| for n in ["", t!("Запись"), t!("Поле"), t!("Текст")] { h.col(|ui| drop(ui.strong(n))); }).body(|b| b.rows(row, t.hits.len(), |mut r| {
+                    TableBuilder::new(ui).id_salt("тексты").striped(true).sense(egui::Sense::click()).resizable(true).auto_shrink(false).column(Column::exact(24.0)).column(Column::initial(200.0).at_least(90.0).clip(true)).column(Column::initial(120.0).at_least(60.0).clip(true)).column(Column::remainder().clip(true)).header(20.0, |mut h| for n in ["", t!("Запись"), t!("Поле"), t!("Текст")] { h.col(|ui| drop(ui.strong(n))); }).body(|b| b.rows(row, t.hits.len(), |mut r| {
                         let i = r.index();
                         let h = &mut t.hits[i];
                         let id = s.row(h.text.key).map_or_else(|| s.form_id(h.text.key), |r| if r.edid.is_empty() { format!("{} {}", sig_str(r.sig), s.form_id(r.key)) } else { r.edid.to_string() });

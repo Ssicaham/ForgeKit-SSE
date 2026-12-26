@@ -87,9 +87,9 @@ impl Editor {
         // В узкой панели объекты стоят под ячейками, в широкой — рядом с ними.
         let room = ui.available_size();
         if room.x < 620.0 {
-            egui::Panel::top("cells above").resizable(true).default_size(room.y * 0.5).show(ui, |ui| self.cell_list(ui));
+            egui::Panel::top("cells above").resizable(true).default_size(room.y * 0.5).max_size(side(room.y, 110.0)).show(ui, |ui| self.cell_list(ui));
         } else {
-            egui::Panel::left("cell list").resizable(true).default_size(330.0).show(ui, |ui| self.cell_list(ui));
+            egui::Panel::left("cell list").resizable(true).default_size(330.0).max_size(side(room.x, 200.0)).show(ui, |ui| self.cell_list(ui));
         }
         self.ref_list(ui);
     }

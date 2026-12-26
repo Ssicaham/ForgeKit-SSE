@@ -1,47 +1,15 @@
 //! Окно «Дальняя земля (LOD)»: плитки земли, предметов и деревьев для дальнего вида.
 use super::*;
 use crate::jobs::{Job, Poll};
-use fk_core::{log, plugin::write_atomic};
+use fk_core::log;
 use fk_model::assets::Assets;
-use fk_model::lodgen::{lender, Means, Picture, Plan, Shelf};
-use rayon::prelude::*;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use fk_model::lodgen::{lender, Picture};
+use fk_model::making::LEVELS;
+pub use fk_model::making::{Course, Order, Outcome};
+use std::path::Path;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
-const LEVELS: [i32; 4] = [4, 8, 16, 32];
-
-#[derive(Clone, PartialEq, Debug)]
-pub struct Order {
-    pub world: Option<Key>,
-    /// Только плитки, где активный плагин что-то менял.
-    pub mine: bool,
-    pub levels: [bool; 4],
-    pub land: bool,
-    pub things: bool,
-    pub trees: bool,
-}
-impl Default for Order {
-    fn default() -> Order {
-        Order { world: None, mine: true, levels: [true; 4], land: true, things: true, trees: true }
-    }
-}
-#[derive(Default)]
-pub struct Course {
-    stop: AtomicBool,
-    done: AtomicUsize,
-    all: AtomicUsize,
-    what: Mutex<String>,
-}
-#[derive(Default, Debug, Clone)]
-pub struct Outcome {
-    pub files: usize,
-    pub bytes: u64,
-    pub notes: Vec<String>,
-    /// Куда убраны прежние файлы.
-    pub spare: Option<PathBuf>,
-    pub stopped: bool,
-}
 #[derive(Default)]
 pub struct Lod {
     pub open: bool,
@@ -95,90 +63,12 @@ pub fn painter<'a>(_: &'a Assets, _: &Path, _: &[String], _: &'a Session) -> imp
     |_| None
 }
 
-/// Записывает файлы, а прежние перекладывает в папку копий: их мог сделать другой генератор.
-struct Writer<'a> {
-    data: &'a Path,
-    spare: PathBuf,
-    moved: AtomicBool,
-    files: AtomicUsize,
-    bytes: AtomicUsize,
-}
-impl Writer<'_> {
-    fn put(&self, path: &str, body: &[u8]) -> anyhow::Result<()> {
-        let to = path.split('\\').fold(self.data.to_path_buf(), |p, x| env::subdir(&p, x));
-        if to.is_file() {
-            if std::fs::read(&to).is_ok_and(|b| b == body) {
-                return Ok(());
-            }
-            let old = path.split('\\').fold(self.spare.clone(), |p, x| p.join(x));
-            std::fs::create_dir_all(old.parent().unwrap())?;
-            std::fs::copy(&to, &old)?;
-            self.moved.store(true, Ordering::Relaxed);
-        }
-        std::fs::create_dir_all(to.parent().unwrap())?;
-        write_atomic(&to, body)?;
-        self.files.fetch_add(1, Ordering::Relaxed);
-        self.bytes.fetch_add(body.len(), Ordering::Relaxed);
-        Ok(())
-    }
-}
-
-/// `data` только читается, файлы пишутся в `to`: в окне это одна и та же папка.
+/// То же, что [`fk_model::making::make_lod`], а картинки деревьев делает видеокарта.
 pub fn make(s: &Session, data: &Path, to: &Path, plugins: &[String], o: &Order, c: &Course) -> anyhow::Result<Outcome> {
-    let world = o.world.ok_or_else(|| anyhow::anyhow!(t!("мир не выбран")))?;
-    let say = |t: &str| *c.what.lock().unwrap() = t.into();
-    let go = || !c.stop.load(Ordering::Relaxed);
-    say(t!("Читаю мир…"));
     let a = Assets::open(data, plugins);
-    let stopped = Outcome { stopped: true, ..Default::default() };
-    let Some(plan) = Plan::new(s, &a, world, &go) else { return Ok(stopped) };
-    anyhow::ensure!(!plan.name.is_empty(), t!("у мира нет EditorID: по нему игра ищет файлы"));
-    anyhow::ensure!(plan.size > 0, t!("в мире нет ни одной ячейки с землёй"));
-    let levels: Vec<i32> = LEVELS.iter().zip(o.levels).filter(|x| x.1).map(|x| *x.0).collect();
-    let tiles = plan.tiles(&levels, o.mine);
-    let time = env::utc_stamp(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()));
-    let w = Writer { data: to, spare: env::config_dir().join("backups").join("LOD").join(format!("{}.{time}", plan.name)), moved: Default::default(), files: Default::default(), bytes: Default::default() };
-    let mut notes = plan.notes.clone();
-    if tiles.is_empty() {
-        notes.push(t!("Активный плагин этот мир не менял: создавать нечего").into());
-    }
-    let mut index = Default::default();
-    if o.trees && !tiles.is_empty() && !plan.tree_kinds().is_empty() {
-        say(t!("Собираю картинки деревьев…"));
-        let mut paint = painter(&a, data, plugins, s);
-        let (list, lost) = plan.tree_pictures(s, &a, &mut paint);
-        if !lost.is_empty() {
-            notes.push(tf!("Нет картинки для дали у деревьев: {}", lost.iter().take(8).map(|k| s.describe(*k)).collect::<Vec<_>>().join(", ")));
-        }
-        if !list.is_empty() {
-            let (files, at) = plan.tree_sheet(&list);
-            for (p, b) in &files { w.put(p, b)? }
-            index = at;
-        }
-    }
-    say(t!("Плиток"));
-    c.all.store(tiles.len(), Ordering::Relaxed);
-    let (means, shelf) = (Means::new(&a), Shelf::new(&a));
-    let mean = |p: &str| means.get(p);
-    tiles.par_iter().filter(|_| go()).try_for_each(|t| -> anyhow::Result<()> {
-        if o.land {
-            for (p, b) in plan.land_files(*t, &mean) { w.put(&p, &b)? }
-        }
-        if o.things {
-            if let Some((p, b)) = plan.object_file(*t, &shelf) { w.put(&p, &b)? }
-        }
-        if let Some((p, b)) = plan.tree_file(*t, &index) { w.put(&p, &b)? }
-        c.done.fetch_add(1, Ordering::Relaxed);
-        Ok(())
-    })?;
-    if !tiles.is_empty() && a.read_any(&plan.settings_path())?.is_none() {
-        w.put(&plan.settings_path(), &plan.settings())?;
-    }
-    let lost = shelf.lost.lock().unwrap();
-    if !lost.is_empty() {
-        notes.push(tf!("Нет моделей для дали ({}): {}", lost.len(), lost.iter().take(8).cloned().collect::<Vec<_>>().join(", ")));
-    }
-    Ok(Outcome { files: w.files.into_inner(), bytes: w.bytes.into_inner() as u64, notes, spare: w.moved.into_inner().then_some(w.spare), stopped: !go() })
+    // Видеокарта понадобится, только если нужны деревья.
+    let mut paint = o.trees.then(|| painter(&a, data, plugins, s));
+    fk_model::making::make_lod(s, data, to, plugins, o, c, &mut |k| paint.as_mut()?(k))
 }
 
 impl Editor {

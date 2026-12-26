@@ -201,6 +201,8 @@ pub struct Schema {
     pub cond_funcs: Vec<CondFunc>,
     pub cond_fn_enum: EnumDef,
     header_flags: FxHashMap<Sig, EnumDef>,
+    /// Флаги REFR по виду базового объекта.
+    ref_flags: FxHashMap<Sig, &'static EnumDef>,
 }
 
 /// Геометрия: читается и перенумеровывается, но полями не правится.
@@ -222,6 +224,10 @@ impl Schema {
     }
     pub fn header_flags(&self, sig: Sig) -> Option<&EnumDef> {
         self.header_flags.get(&sig)
+    }
+    /// Флаги записи; у размещённого объекта они зависят от вида базового.
+    pub fn flags_of(&self, sig: Sig, base: Option<Sig>) -> Option<&EnumDef> {
+        base.filter(|_| sig == *b"REFR").and_then(|b| self.ref_flags.get(&b).copied()).or_else(|| self.header_flags(sig))
     }
     pub fn func(&'static self, id: u16) -> Option<&'static CondFunc> {
         self.cond_funcs.binary_search_by_key(&id, |f| f.id).ok().map(|i| &self.cond_funcs[i])
@@ -637,7 +643,7 @@ fn parse(src: &str, conds: &str) -> R<Schema> {
     let mut p = P::new(src);
     let mut c = Ctx { enums: FxHashMap::default(), mixins: FxHashMap::default() };
     let mut records = vec![];
-    let mut header_flags = FxHashMap::default();
+    let (mut header_flags, mut ref_flags) = (FxHashMap::default(), FxHashMap::default());
     while p.pos < p.toks.len() {
         match p.next().as_str() {
             "enum" | "flags" => {
@@ -659,6 +665,19 @@ fn parse(src: &str, conds: &str) -> R<Schema> {
                     items.push((k, p.string()?.to_string()));
                 }
                 header_flags.insert(sig, EnumDef { items });
+            }
+            "refflags" => {
+                let mut sigs = vec![];
+                while !p.eat("{") {
+                    sigs.push(p.sig()?);
+                }
+                let mut items = vec![];
+                while !p.eat("}") {
+                    let k = p.num()? as i64;
+                    items.push((k, p.string()?.to_string()));
+                }
+                let e: &'static EnumDef = Box::leak(Box::new(EnumDef { items }));
+                ref_flags.extend(sigs.into_iter().map(|s| (s, e)));
             }
             "mixin" => {
                 let name = p.next();
@@ -708,7 +727,7 @@ fn parse(src: &str, conds: &str) -> R<Schema> {
     let mut fe: Vec<(i64, String)> = cond_funcs.iter().map(|f| (f.id as i64, f.name.to_string())).collect();
     fe.sort_by(|a, b| a.1.cmp(&b.1));
     let by_sig = records.iter().enumerate().map(|(i, r)| (r.sig, i)).collect();
-    Ok(Schema { records, by_sig, enums: c.enums, cond_funcs, cond_fn_enum: EnumDef { items: fe }, header_flags })
+    Ok(Schema { records, by_sig, enums: c.enums, cond_funcs, cond_fn_enum: EnumDef { items: fe }, header_flags, ref_flags })
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
-//! Проверка без изменения файлов: `forgekit-cli verify <папка Data или плагин>…`, `forgekit-cli navmesh <Data> <плагин>…`
+//! ForgeKit без окна: проверки, отчёты и сборка мода. Список команд печатает `forgekit-cli` без доводов.
 #[macro_use]
 extern crate fk_lang;
+mod work;
 use anyhow::{bail, Result};
 use fk_core::plugin::*;
 use fk_core::schema::schema;
@@ -122,9 +123,19 @@ fn main() -> Result<()> {
         for p in &a[2..] { bad += navmesh(Path::new(&a[1]), p)? }
         std::process::exit((bad > 0) as i32);
     }
+    if let Some(name) = a.first().cloned() {
+        match work::Args::new(&a[1..]).map(|x| work::run(&name, &x)) {
+            Ok(Some(Ok(good))) => std::process::exit(!good as i32),
+            // Код 2 — команда не выполнена, 1 — выполнена и нашла ошибки.
+            Ok(Some(Err(e))) => { eprintln!("{e:#}"); std::process::exit(2) }
+            Ok(None) => {}
+            Err(e) if name != "verify" => { eprintln!("{e:#}"); std::process::exit(2) }
+            Err(_) => {}
+        }
+    }
     if a.len() < 2 || a[0] != "verify" {
-        println!("{}", tf!("Проверка чтения плагинов, файлы не изменяются.\n\n  forgekit-cli verify \"C:\\...\\Skyrim Special Edition\\Data\"\n  forgekit-cli verify Мод.esp\n\nСамопроверка навмешей: битые номера, оборванные связи, щели, границы ячеек.\n\n  forgekit-cli navmesh \"C:\\...\\Data\" Мод.esp"));
-        return Ok(());
+        println!("{}", tf!("ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.", work::REPORTS.join(", ")));
+        std::process::exit(if a.is_empty() { 0 } else { 2 });
     }
     let mut files: Vec<PathBuf> = vec![];
     for p in &a[1..] {

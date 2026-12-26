@@ -220,7 +220,7 @@ impl Editor {
         if r.clicked() {
             let d = hit(w, m);
             w.region.dot = d;
-        } else if r.secondary_clicked() {
+        } else if w.right_click(r) {
             let Some(p) = ground(w, m) else { return };
             if let Some(v) = &mut w.region.fresh {
                 v.push(p);
@@ -238,19 +238,20 @@ impl Editor {
     }
     pub(super) fn region_keys(&mut self, ui: &mut Ui) {
         let hit = |m: Modifiers, k: K| ui.input_mut(|i| i.consume_key(m, k));
-        let n = Modifiers::NONE;
-        if hit(n, K::Escape) {
+        let keys = self.bound();
+        let ctx = ui.ctx().clone();
+        if hit(Modifiers::NONE, K::Escape) {
             if self.world.region.fresh.take().is_none() { self.world.tool = Tool::Objects }
             return;
         }
-        if hit(n, K::Delete) {
+        if keys.hit(&ctx, Cmd::RegionDelete) {
             if let (Some((a, i)), Some(k)) = (self.world.region.dot.take(), self.world.region.current) {
                 let mut v = self.world.region.areas();
                 v[a].1.remove(i);
                 self.region_save(k, &v);
             }
         }
-        if let (true, Some(c)) = (hit(n, K::T), &mut self.world.cam) { (c.yaw, c.pitch) = (0.0, 1.55) }
+        if let (true, Some(c)) = (keys.hit(&ctx, Cmd::Top), &mut self.world.cam) { (c.yaw, c.pitch) = (0.0, 1.55) }
     }
 }
 

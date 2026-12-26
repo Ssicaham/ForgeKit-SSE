@@ -128,6 +128,11 @@ impl Assets {
         }
         v
     }
+    /// Размер файла без чтения.
+    pub fn size(&self, path: &str) -> Option<u64> {
+        if let Some(p) = self.loose(path) { return std::fs::metadata(p).ok().map(|m| m.len()) }
+        self.index.get(path).map(|&(a, i)| self.archives[a as usize].1.size_at(i as usize))
+    }
     pub fn read(&self, path: &str) -> Result<Option<Vec<u8>>> {
         if let Some(p) = self.loose(path) {
             return Ok(Some(std::fs::read(p)?));

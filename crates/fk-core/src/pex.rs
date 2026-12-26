@@ -52,6 +52,9 @@ pub struct Library {
     /// имя в нижнем регистре → (как пишется, откуда)
     index: FxHashMap<String, (String, Source)>,
     archives: Vec<Bsa>,
+    /// Имена архивов и то, в каких из них лежит скрипт, даже если его перекрыл отдельный файл.
+    titles: Vec<String>,
+    packed: FxHashMap<String, Vec<u16>>,
     cache: Mutex<FxHashMap<String, Option<Script>>>,
 }
 enum Source {
@@ -70,7 +73,8 @@ impl Library {
                 }
             }
         }
-        let mut archives = vec![];
+        let (mut archives, mut titles) = (vec![], vec![]);
+        let mut packed: FxHashMap<String, Vec<u16>> = FxHashMap::default();
         let mut bsas: Vec<PathBuf> = std::fs::read_dir(data)
             .into_iter()
             .flatten()
@@ -89,20 +93,28 @@ impl Library {
             for f in b.names() {
                 if let Some(n) = f.strip_prefix("scripts\\").and_then(|n| n.strip_suffix(".pex")) {
                     index.entry(n.to_string()).or_insert((n.to_string(), Source::Archive(i, f.to_string())));
+                    packed.entry(n.to_string()).or_default().push(i as u16);
                     any = true;
                 }
             }
             if any {
+                titles.push(p.file_name().unwrap_or_default().to_string_lossy().to_lowercase());
                 archives.push(b);
             }
         }
-        Library { index, archives, cache: Mutex::default() }
+        Library { index, archives, titles, packed, cache: Mutex::default() }
     }
     pub fn len(&self) -> usize {
         self.index.len()
     }
     pub fn is_empty(&self) -> bool {
         self.index.is_empty()
+    }
+    /// Лежит ли скрипт в чужом архиве: игры или другого мода. `me` — имя своего плагина, его архив чужим не считается.
+    pub fn foreign(&self, low: &str, me: &str) -> bool {
+        let me = me.to_lowercase();
+        let own = format!("{}.bsa", me.rsplit_once('.').map_or(me.as_str(), |x| x.0));
+        self.packed.get(low).is_some_and(|v| v.iter().any(|i| self.titles[*i as usize] != own))
     }
     /// Как пишется это имя.
     pub fn cased(&self, low: &str) -> Option<String> {

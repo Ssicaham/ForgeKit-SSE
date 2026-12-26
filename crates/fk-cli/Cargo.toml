@@ -12,4 +12,8 @@ path = "src/main.rs"
 fk-lang = { path = "../fk-lang" }
 anyhow = "1"
 fk-core = { path = "../fk-core" }
+fk-model = { path = "../fk-model" }
 rayon = "1.12"
+
+[dev-dependencies]
+tempfile = "3"

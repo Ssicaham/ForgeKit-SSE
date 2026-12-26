@@ -104,7 +104,7 @@ fn nothing_russian_is_left_in_the_english_window() {
         ed(&mut h).open(k);
         clean(&mut h, "запись квеста");
     }
-    for p in [Pane::Scripts, Pane::Story, Pane::Issues, Pane::Preview, Pane::Cells, Pane::World, Pane::Table] {
+    for p in [Pane::Scripts, Pane::Story, Pane::Issues, Pane::Preview, Pane::Cells, Pane::World, Pane::Voice, Pane::Table] {
         ed(&mut h).show_pane(p);
         clean(&mut h, p.title());
     }
@@ -122,12 +122,14 @@ fn nothing_russian_is_left_in_the_english_window() {
     clean(&mut h, "итог проверки");
     assert!(ed(&mut h).issues.as_ref().is_some_and(|v| !v.is_empty()));
     // Окна меню «Файл», правка и отмена.
-    for (m, i) in [("File", "Plugin properties…"), ("File", "Distant terrain (LOD)…"), ("File", "Backups…"), ("Edit", "Settings…"), ("Record", "NPC faces (FaceGen)…"), ("Record", "Create…"), ("Edit", "Batch edit…")] {
+    for (m, i) in [("File", "Plugin properties…"), ("File", "Distant terrain (LOD)…"), ("File", "Text and exports…"), ("Record", "Mod scripts…"), ("File", "Backups…"), ("Edit", "Settings…"), ("Record", "NPC faces (FaceGen)…"), ("Record", "Create…"), ("Edit", "Batch edit…")] {
         click(&mut h, m);
         // Подпись пункта включает его клавишу, поэтому ищем по части.
         h.query_all_by_label_contains(i).next().unwrap_or_else(|| panic!("нет «{m} → {i}»")).click();
         h.run_steps(3);
         clean(&mut h, i);
+        // Вкладки внутри окон; той же подписи в других окнах нет.
+        for x in ["Exports", "Translation", "Used by", "Rename"] { if i.contains("exports") || i.contains("scripts") { if let Some(b) = h.query_all_by_label(x).last() { b.click(); h.run_steps(3); clean(&mut h, x) } } }
         h.key_press(eframe::egui::Key::Escape);
         h.run_steps(3);
         // Открытое окно закрыло бы собой меню.

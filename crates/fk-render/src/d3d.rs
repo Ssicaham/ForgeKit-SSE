@@ -672,7 +672,8 @@ impl Renderer {
                 let layer = used.get(i).map(|k| &quad.layers[*k]);
                 g[i] = Some(layer.and_then(|l| tex(&l.textures[0])).unwrap_or_else(|| self.black.clone()));
                 g[7 + i] = Some(layer.and_then(|l| tex(&l.textures[1])).unwrap_or_else(|| self.flat.clone()));
-                gloss[i] = layer.map_or(30.0, |l| l.gloss);
+                // У земли из модов PBR маска блика залита целиком, а силы блика у слоёв общая: такой слой остаётся без блика.
+                gloss[i] = layer.map_or(30.0, |l| if l.textures[0].to_lowercase().contains("pbr\\") { 1e6 } else { l.gloss });
             }
             let (x0, y0) = ((q % 2) * 16, (q / 2) * 16);
             let soft = |v: [f32; 3], w: f32| [v[0] * 0.5 + 0.5, v[1] * 0.5 + 0.5, v[2] * 0.5 + 0.5, w * 0.5 + 0.5];

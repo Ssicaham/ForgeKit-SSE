@@ -17,6 +17,8 @@ pub enum Act {
     Prop(String, String, Vec<String>),
     /// Открыть исходник скрипта.
     Source(String),
+    /// Заполнить незаданные свойства скриптов по именам.
+    Fill,
     /// Прослушать файл или первый звук записи.
     Listen(String),
     Hear(Key),
@@ -314,6 +316,9 @@ impl Form<'_> {
                     if ui.small_button(t!("+ Скрипт")).clicked() {
                         self.acts.push(Act::Script(path.into()));
                     }
+                    if ui.small_button(t!("Заполнить свойства")).on_hover_text(t!("Незаданным свойствам — запись с таким же EditorID и подходящим типом, алиасам — алиас с таким именем. Заданное не меняется")).clicked() {
+                        self.acts.push(Act::Fill);
+                    }
                 }
                 Vm::Script => {
                     if ui.small_button(t!("Исходник")).on_hover_text(t!("Открыть в редакторе скриптов")).clicked() {
@@ -515,7 +520,7 @@ impl Form<'_> {
                         if ui.small_button("→").on_hover_text(t!("Перейти к записи")).clicked() {
                             me.acts.push(Act::Go(k));
                         }
-                        if crate::NEXT && me.s.sig_of(k).is_some_and(|s| matches!(&s, b"SNDR" | b"SOUN" | b"MUST" | b"MUSC")) && named(ui.small_button("▶"), t!("Прослушать звук")).on_hover_text(t!("Прослушать")).clicked() {
+                        if me.s.sig_of(k).is_some_and(|s| matches!(&s, b"SNDR" | b"SOUN" | b"MUST" | b"MUSC")) && named(ui.small_button("▶"), t!("Прослушать звук")).on_hover_text(t!("Прослушать")).clicked() {
                             me.acts.push(Act::Hear(k));
                         }
                         if !removable && !n.optional && ui.small_button("⊘").on_hover_text(t!("Очистить")).clicked() {
@@ -529,7 +534,7 @@ impl Form<'_> {
                         Val::LStr(_, t) => t.clone().unwrap_or_default(),
                         _ => unreachable!(),
                     };
-                    let sound = crate::NEXT && matches!(ty, Ty::ZStr) && [".wav", ".xwm", ".fuz"].iter().any(|e| cur.to_lowercase().ends_with(e));
+                    let sound = matches!(ty, Ty::ZStr) && [".wav", ".xwm", ".fuz"].iter().any(|e| cur.to_lowercase().ends_with(e));
                     if sound && named(ui.small_button("▶"), t!("Прослушать файл")).on_hover_text(t!("Прослушать")).clicked() {
                         me.acts.push(Act::Listen(cur.clone()));
                     }

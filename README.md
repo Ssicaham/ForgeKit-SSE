@@ -18,7 +18,7 @@ An open-source plugin and world editor for **Skyrim Special Edition / Anniversar
 
 1. Unpack the archive anywhere **outside** the game folder and start `ForgeKit.exe`. There is no installer.
 2. Point it at the `Data` folder, check the plugins to load, choose the active plugin (new or existing) and press **Load**.
-3. Press **F1** for all keys. The world window (Ctrl+5) uses the keys of the Creation Kit.
+3. Press **F1** for all keys; almost any of them can be changed in *Edit → Keys*. In the world window (Ctrl+5) choose the camera you like: modern (hold the right button and fly with WASD) or the one of the Creation Kit.
 
 **Mod Organizer 2:** add `ForgeKit.exe` to the list of programs and start it from there, otherwise it will not see your mods.
 
@@ -28,21 +28,26 @@ To check that your files are read correctly, without changing anything:
 
     forgekit-cli.exe verify "C:\...\Skyrim Special Edition\Data" > report.txt
 
+The same program builds a mod from a script: faces, distant land, `Seq`, BSA archive, exports, light plugin, reports. Run it without arguments for the list of commands.
+
 ## What works
 
 ![Where the alpha stands: what works now and what is not there yet](docs/images/status.png)
 
 - **Records:** 132 types, 110 of them can be created. Search by any field (`damage>=10 weight<5`, `kw:silver`, `is:conflict`), batch edit, comparison across plugins, “used by”, broken reference check, FormID change and compaction for ESL, localized plugins.
 - **Quests and dialogue:** stages, objectives, aliases, a dialogue graph, scenes on a timeline, AI packages with a procedure tree, story manager. `Seq` files are kept up to date.
-- **Papyrus:** editor with errors as you type, completion, its own compiler; fragments are edited next to the stage, info, scene or package they belong to.
-- **World:** cells and worldspaces, placing, moving, snapping, gizmos, physics drop, copy and paste, doors, linked references, triggers, rooms and portals, object palette, find and replace.
+- **Voice and text:** all lines with the voice files they need, recording, lip sync and `.fuz` packing (with the tools of the Creation Kit), find and replace in all texts, 21 exports, translation tables.
+- **Papyrus:** editor with errors as you type, completion, its own compiler, also for many scripts at once; auto-fill of properties, where a script is used, renaming; fragments are edited next to the stage, info, scene or package they belong to.
+- **World:** cells and worldspaces, placing, moving, snapping, gizmos, physics drop, copy and paste, doors, linked references, triggers, rooms and portals, object palette, layers, batch actions on many objects, find and replace across the whole game, merging statics into one model.
+- **Balance:** exact chances of what drops from any list, chest or NPC, loot of an encounter zone, costs and NPC stats calculated as the Creation Kit does.
+- **Checks:** missing files, errors in cells, all loaded plugins, stale bounds, model sizes, cell load, unused files in an archive, locks, actors by zone.
 - **Landscape and navmesh:** heights, textures, vertex colors; navmesh editing, generation from collision, cover, finalizing, path test and a self-check; regions with object generation.
 - **Preview:** models, effects, animations and whole NPCs, drawn with the game's own shaders.
 - **Release:** NPC faces (FaceGen), distant terrain, object and tree LOD, BSA packing with a list of missing files.
 
 ## What does not work yet
 
-Voice recording and lip sync, heightmap import, rain and snow, camera paths, the graphical perk tree editor, most of the Creation Kit's reports and exports, uploading to Creations. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+Heightmap import, rain and snow, camera paths, the graphical perk tree editor, some of the Creation Kit's reports, uploading to Creations. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## How your files are protected
 

@@ -801,7 +801,7 @@ record IPDS "Набор эффектов попадания" "Эффекты и 
 }
 record ECZN "Зона столкновений" "Мир" {
   EDID EditorID "EditorID" zstr
-  DATA DATA "Данные" vunion(34) { 0: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) } 1: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) Rank "Ранг" i8 MinLevel "Мин. уровень" i8 Flags "Флаги" flags(u8,X54) MaxLevel "Макс. уровень" i8 } }
+  DATA! DATA "Данные" vunion(34) { 0: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) } 1: struct { Owner "Владелец" form(NPC_,FACT) Location "Локация" form(LCTN) Rank "Ранг" i8 MinLevel "Мин. уровень" i8 Flags "Флаги" flags(u8,X54) MaxLevel "Макс. уровень" i8 } }
 }
 record LCTN "Локация" "Мир" {
   EDID EditorID "EditorID" zstr

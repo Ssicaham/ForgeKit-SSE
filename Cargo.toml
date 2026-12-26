@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fk-lang", "crates/fk-lang/macros", "crates/fk-core", "crates/fk-model", "crates/fk-render", "crates/fk-physics", "crates/fk-cli", "crates/fk-app"]
 
 [workspace.package]
-version = "0.7.0-alpha.6"
+version = "0.9.0-alpha.2"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Ssicaham/ForgeKit-SSE"

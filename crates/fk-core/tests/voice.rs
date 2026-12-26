@@ -140,3 +140,28 @@ fn texts_are_replaced_and_translated_in_one_step() {
     let (_, l) = x.s.texts_in("PLUGIN\tFORM ID\tFIELD\tORIGINAL\tTEXT\r\nДругой.esp\t800\tName\ta\tb\r\nTalk.esp\tzz\tName\ta\tb\r\nTalk.esp\tFFFFFF\tName\ta\tb\r\n".as_bytes()).unwrap();
     assert_eq!((l.changed, l.odd.len()), (0, 3));
 }
+
+#[test]
+fn a_quest_stage_silences_lines() {
+    let mut x = set();
+    let (early, late, done, either, other) = (info(&mut x.s, x.topic, "Начало"), info(&mut x.s, x.topic, "Конец"), info(&mut x.s, x.topic, "Готово"), info(&mut x.s, x.topic, "Или"), info(&mut x.s, x.topic, "Чужой"));
+    let op = |s: &mut Session, k: Key, i: usize, v: i64| s.edit(k, &[int(&format!("Conditions[{i}].Condition.Op"), v)]).unwrap();
+    // GetStage < 20, GetStage ≥ 50, GetStageDone 30.
+    condition(&mut x.s, early, 0, 58, x.quest, 20.0, false);
+    op(&mut x.s, early, 0, 4 << 5);
+    condition(&mut x.s, late, 0, 58, x.quest, 50.0, false);
+    op(&mut x.s, late, 0, 3 << 5);
+    condition(&mut x.s, done, 0, 59, x.quest, 1.0, false);
+    x.s.edit(done, &[int("Conditions[0].Condition.Param2", 30)]).unwrap();
+    // «Стадия 10 или это Анна»: про Анну по стадии сказать нечего.
+    condition(&mut x.s, either, 0, 58, x.quest, 10.0, true);
+    condition(&mut x.s, either, 1, 72, x.anna, 1.0, false);
+    let q2 = x.s.create(*b"QUST", "Another").unwrap();
+    condition(&mut x.s, other, 0, 58, q2, 10.0, false);
+    let at = |k: Key, n: i64| x.s.blocked_at(k, x.quest, n);
+    assert_eq!((at(early, 10), at(early, 20).as_deref()), (None, Some("GetStage < 20")));
+    assert_eq!((at(late, 50), at(late, 49).as_deref()), (None, Some("GetStage ≥ 50")));
+    // Пройдена ли стадия 30 на сороковой, неизвестно: её могли пропустить.
+    assert_eq!((at(done, 20).as_deref(), at(done, 30), at(done, 40)), (Some("GetStageDone 30 = 1"), None, None));
+    assert_eq!((at(either, 99), at(other, 99)), (None, None));
+}
