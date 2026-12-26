@@ -269,6 +269,10 @@ pub fn apply(def: &'static RecordDef, mut subs: Vec<Sub>, op: &Op, cx: &Cx) -> R
         }
         Op::Remove(path) => {
             let n = node(path)?;
+            // Необязательного поля может не быть у части участников группы: удаление для них — не ошибка.
+            if n.optional && matches!(n.kind, Kind::Missing(_)) {
+                return Ok(subs);
+            }
             if let Some((a, b)) = n.extent.or_else(|| (n.key == "Element").then_some((n.loc.off, n.loc.off + n.loc.len))) {
                 // Элемент блока скриптов: вырезаем вместе с именем и уменьшаем счётчик владельца.
                 let up = path.rsplit_once('.').map_or("", |x| x.0);

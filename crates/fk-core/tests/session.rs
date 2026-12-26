@@ -1598,6 +1598,23 @@ fn alias_groups_copy_rename_and_keep_script_props() {
 }
 
 #[test]
+fn alias_group_removes_optional_field_missing_on_a_member() {
+    let (_t, d) = world();
+    let mut s = open_new(&d, false);
+    let q = s.create(*b"QUST", "Slots").unwrap();
+    s.new_alias_group(q, "group".into(), false, &["Slot00".into(), "Slot01".into()]).unwrap();
+    // Поле «Типы голосов» (VTCK) есть только у первого участника: правка группы не должна падать на втором.
+    s.edit(q, &[EOp::Add("ReferenceAlias[0].VoiceTypes".into())]).unwrap();
+    let steps = s.history().count();
+    let ops = [EOp::Remove("ReferenceAlias[0].VoiceTypes".into()), EOp::Remove("ReferenceAlias[1].VoiceTypes".into())];
+    s.edit(q, &ops).unwrap();
+    assert_eq!(s.history().count(), steps + 1);
+    assert!(matches!(find(&s.decode_winner(q).unwrap().1.nodes, "ReferenceAlias[0].VoiceTypes").map(|n| &n.kind), Some(fk_core::tree::Kind::Missing(_))));
+    // Повторное удаление уже отсутствующего необязательного поля — не ошибка.
+    s.edit(q, &ops).unwrap();
+}
+
+#[test]
 fn alias_scripts_copy_reads_counter_before_any_alias_block() {
     let (_t, d) = world();
     let mut s = open_new(&d, false);
