@@ -49,9 +49,9 @@ fn sort(s: &fk_core::session::Snapshot, a: &Assets, keys: &[Key]) -> Sorted {
     out
 }
 /// Свободное имя файла: чужая или прежняя модель не затирается.
-fn free_path(data: &Path, plugin: &str, name: &str) -> (PathBuf, String) {
-    let dir = ["meshes", "scol", plugin].iter().fold(data.to_path_buf(), |p, x| env::subdir(&p, x));
-    (1..).map(|i| if i == 1 { format!("{name}.nif") } else { format!("{name}_{i}.nif") }).map(|f| (dir.join(&f), format!("scol\\{plugin}\\{f}"))).find(|x| !x.0.exists()).unwrap()
+fn free_path(data: &Path, folder: &str, plugin: &str, name: &str) -> (PathBuf, String) {
+    let dir = ["meshes", folder, plugin].iter().fold(data.to_path_buf(), |p, x| env::subdir(&p, x));
+    (1..).map(|i| if i == 1 { format!("{name}.nif") } else { format!("{name}_{i}.nif") }).map(|f| (dir.join(&f), format!("{folder}\\{plugin}\\{f}"))).find(|x| !x.0.exists()).unwrap()
 }
 /// Границы модели по её формам.
 fn bounds(b: &[u8]) -> anyhow::Result<[[f32; 3]; 2]> {
@@ -125,13 +125,57 @@ impl Editor {
             }).collect();
             let nif = join(&name, &parts)?.write();
             let b = bounds(&nif)?;
-            let (file, model) = free_path(&data, &plugin, &name);
+            let (file, model) = free_path(&data, "scol", &plugin, &name);
             std::fs::create_dir_all(file.parent().unwrap())?;
             write_atomic(&file, &nif)?;
             let keys: Vec<Key> = good.iter().map(|g| g.0).collect();
             s.pile(&keys, &name, &model, b, Spot { pos: home, ..Default::default() }).inspect_err(|_| drop(std::fs::remove_file(&file))).map(|k| (k, model))
         }, |e, r| {
             if let Some((k, _)) = e.done(r, |(_, m)| Some(tf!("Собрано в одну модель: {m}. Ctrl+Z вернёт объекты"))) { e.pick_new(vec![k]) }
+        });
+    }
+    /// Там, где модели выбранных статик сходятся, сделать нормали и касательные общими: шов в освещении пропадает.
+    pub(super) fn smooth_seams(&mut self) {
+        let (keys, data, plugin) = (self.world.picked.clone(), self.data(), self.s.active_name().to_string());
+        let names: Vec<String> = self.s.base.plugins.iter().map(|p| p.name.clone()).collect();
+        self.run(t!("Сглаживание стыка"), usize::MAX, move |s| {
+            let a = Assets::open(&data, &names);
+            let (mut good, mut bad) = (vec![], vec![]);
+            for k in keys {
+                let model = || -> anyhow::Result<(Raw, String, Spot)> {
+                    if let Some(why) = s.unshapable(k) { anyhow::bail!(why) }
+                    let p = s.placed(k).unwrap();
+                    let path = Assets::normal(&s.look(p.base.unwrap()).path, "meshes");
+                    let r = Raw::read(&a.read(&path)?.ok_or_else(|| anyhow::anyhow!(tf!("нет файла модели {path}")))?)?;
+                    anyhow::ensure!(r.bs == 100, t!("модель старого Skyrim: у неё другая запись вершин"));
+                    let name = path.rsplit('\\').next().unwrap_or(&path).trim_end_matches(".nif").to_string();
+                    Ok((r, name, p.spot))
+                };
+                match model() { Ok(m) => good.push((k, m)), Err(e) => bad.push(format!("{}: {e:#}", s.describe_nested(k))) }
+            }
+            anyhow::ensure!(good.len() > 1, tf!("нужны хотя бы две статики с моделями. {}", bad.join("; ")));
+            // Считать от первого объекта: далеко от начала мира у чисел не хватает точности.
+            let home = good[0].1.2.pos;
+            let sides: Vec<(&Raw, Transform)> = good.iter().map(|(_, (r, _, p))| (r, Transform { t: std::array::from_fn(|i| p.pos[i] - home[i]), r: matrix(p.rot), s: p.scale })).collect();
+            let w = fk_model::nif::seam::weld(&sides)?;
+            anyhow::ensure!(w.points > 0 || w.even == 0, tf!("стык и так ровный: общих точек {}, направления в них одинаковы", w.even));
+            anyhow::ensure!(w.points > 0, t!("у выбранных моделей нет общих точек: они не сходятся вплотную"));
+            let mut made = vec![];
+            let mut list = vec![];
+            let r = (|| {
+                for ((k, (_, name, _)), m) in good.iter().zip(&w.models) {
+                    let Some(m) = m else { continue };
+                    let (file, model) = free_path(&data, "seams", &plugin, name);
+                    std::fs::create_dir_all(file.parent().unwrap())?;
+                    write_atomic(&file, &m.write())?;
+                    made.push(file);
+                    list.push((*k, model));
+                }
+                s.reshape(&list)
+            })();
+            r.inspect_err(|_| made.iter().for_each(|f| drop(std::fs::remove_file(f)))).map(|v| (v.len(), w.points, bad))
+        }, |e, r| {
+            e.done(r, |(n, p, bad)| Some(tf!("Стык сглажен: общих точек {p}, новых моделей {n}. Ctrl+Z вернёт прежние{}", if bad.is_empty() { String::new() } else { tf!(". Пропущено: {}", bad.join("; ")) })));
         });
     }
     /// Разобрать сборную статику: части встают туда, где стояли.

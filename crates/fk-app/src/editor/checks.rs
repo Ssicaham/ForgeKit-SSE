@@ -5,7 +5,9 @@ use fk_core::reports::{Report, Scope};
 use fk_core::stage::Area;
 use fk_model::assets::Assets;
 use fk_model::census::{self, Stale};
+use fk_model::making::Course;
 use std::path::PathBuf;
+use std::sync::atomic::Ordering::Relaxed;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Check {
@@ -19,9 +21,19 @@ pub enum Check {
     Spare,
     Locks,
     Spawns,
+    Whole,
+    Tones,
+    Conditions,
+    Navs,
+    Rooms,
+    Water,
+    /// Несвязанные навмеши ячеек, выбранных в окне «Большой мир».
+    Loose,
+    /// Предметы дальней земли мира, выбранного в её окне.
+    Far,
 }
 impl Check {
-    pub const ALL: [Check; 9] = [Check::Missing, Check::Cells, Check::All, Check::Stale, Check::Sizes, Check::Load, Check::Spare, Check::Locks, Check::Spawns];
+    pub const ALL: [Check; 15] = [Check::Missing, Check::Cells, Check::Whole, Check::Navs, Check::Rooms, Check::Water, Check::All, Check::Stale, Check::Sizes, Check::Load, Check::Spare, Check::Tones, Check::Locks, Check::Spawns, Check::Conditions];
     pub fn title(self) -> &'static str {
         match self {
             Check::Missing => t!("Пропавшие модели, значки и текстуры"),
@@ -33,6 +45,14 @@ impl Check {
             Check::Spare => t!("Лишнее в архиве мода"),
             Check::Locks => t!("Все замки"),
             Check::Spawns => t!("Кто появится в зонах"),
+            Check::Whole => t!("Загрузить каждую ячейку"),
+            Check::Tones => t!("Тон кожи лица и тела"),
+            Check::Conditions => t!("Состояние вещей"),
+            Check::Navs => t!("Навмеши"),
+            Check::Rooms => t!("Комнаты и порталы"),
+            Check::Water => t!("Стыки воды"),
+            Check::Loose => t!("Навмеши, которые не связаны"),
+            Check::Far => t!("Предметы дальней земли"),
         }
     }
     fn about(self) -> &'static str {
@@ -46,18 +66,38 @@ impl Check {
             Check::Spare => t!("Файлы, которые не нужны ни записям мода, ни его моделям, ни скриптам"),
             Check::Locks => t!("Двери и сундуки с замками, их сложность и ключи"),
             Check::Spawns => t!("NPC по зонам столкновений и их уровни для игрока этого уровня"),
+            Check::Whole => t!("Прочитать модели, навмеш и объекты всех ячеек по очереди"),
+            Check::Tones => t!("NPC, у которых тело другого цвета, чем лицо"),
+            Check::Rooms => t!("Прилегают ли порталы к стенам комнат, не входят ли комнаты одна в другую и во все ли ведёт портал"),
+            Check::Water => t!("Ступени и обрывы воды на границах ячеек, наклонённая и мерцающая вода"),
+            Check::Navs => t!("Все навмеши: размер, куски, соседи, двери, укрытия и ошибки"),
+            Check::Far => t!("Сколько треугольников добавляет каждый предмет дальней земле. Мир выбран в окне «Дальняя земля (LOD)»"),
+            Check::Loose => t!("Стороны на границах ячеек и двери, которые нужно связать. Ячейки выбраны в окне «Большой мир»"),
+            Check::Conditions => t!("У каких вещей в сундуках, списках и у NPC записано состояние в процентах"),
         }
     }
     /// Есть ли разница, чьи записи смотреть.
     fn scoped(self) -> bool {
-        matches!(self, Check::Missing | Check::Cells | Check::Stale | Check::Sizes | Check::Locks)
+        matches!(self, Check::Missing | Check::Cells | Check::Stale | Check::Sizes | Check::Locks | Check::Whole | Check::Tones | Check::Conditions | Check::Navs | Check::Rooms | Check::Water)
     }
     pub(super) fn fits(self, e: &Editor) -> bool {
         self != Check::Load || e.world.stage.is_some()
     }
 }
-/// Итог: таблица и то, что можно обновить одной кнопкой.
-type Out = anyhow::Result<(Report, Vec<Stale>)>;
+/// Что можно исправить одной кнопкой.
+#[derive(Default)]
+enum Fix {
+    #[default]
+    None,
+    Stale(Vec<Stale>),
+    Tones(Vec<Key>),
+}
+impl Fix {
+    fn len(&self) -> usize {
+        match self { Fix::None => 0, Fix::Stale(v) => v.len(), Fix::Tones(v) => v.len() }
+    }
+}
+type Out = anyhow::Result<(Report, Fix)>;
 #[derive(Default)]
 pub struct Checks {
     pub open: bool,
@@ -66,7 +106,12 @@ pub struct Checks {
     level: i64,
     job: Option<Job<Out>>,
     pub got: Option<Report>,
-    stale: Vec<Stale>,
+    fix: Fix,
+    /// Загружать только помещения.
+    inside: bool,
+    course: Arc<Course>,
+    /// Ячейки последней проверки связей.
+    cells: Vec<Key>,
     /// Какой правке соответствует таблица.
     seen: u64,
     find: String,
@@ -96,13 +141,22 @@ impl Checks {
 }
 
 impl Editor {
+    pub(super) fn start_loose(&mut self, cells: Vec<Key>) {
+        self.checks.cells = cells;
+        self.start_check(Check::Loose);
+    }
     pub fn start_check(&mut self, what: Check) {
         let c = &mut self.checks;
         if c.level == 0 { c.level = 20 }
         (c.open, c.what, c.got, c.view, c.sort) = (true, what, None, None, None);
-        c.stale.clear();
+        c.fix = Fix::None;
+        // Прежняя проверка, если она ещё идёт, больше не нужна.
+        c.course.stop.store(true, Relaxed);
+        c.course = Default::default();
         c.seen = self.s.revision;
-        let (scope, level) = (c.scope, c.level);
+        let chosen = c.cells.clone();
+        let far = self.lod.order.world;
+        let (scope, level, inside, course) = (c.scope, c.level, c.inside, c.course.clone());
         let cells: Vec<Key> = match (&self.world.stage, self.world.area) {
             (Some(s), Some(Area::Outside(..))) => s.cells.iter().map(|c| c.1).collect(),
             (_, Some(Area::Inside(c))) => vec![c],
@@ -119,15 +173,27 @@ impl Editor {
                 Check::Stale => {
                     let keys: Vec<Key> = s.rows.iter().filter(|r| r.alive && s.in_scope(r.key, scope)).map(|r| r.key).collect();
                     let v = census::stale(&s, &a(), &keys);
-                    return Ok((census::stale_report(&s, &v), v));
+                    return Ok((census::stale_report(&s, &v), Fix::Stale(v)));
                 }
                 Check::Sizes => census::sizes(&s, &a(), scope),
                 Check::Load => census::load(&s, &a(), &cells),
                 Check::Spare => census::spare(&s, &data, &names)?,
                 Check::Locks => s.locks(scope),
                 Check::Spawns => s.spawns(level),
+                Check::Whole => census::cells(&s, &a(), scope, inside, &course),
+                Check::Conditions => s.conditions(scope),
+                Check::Navs => s.nav_audit(scope),
+                Check::Rooms => s.room_faults(scope),
+                Check::Water => s.water_faults(scope),
+                Check::Loose => s.loose_report(&chosen),
+                Check::Far => match far { Some(w) => fk_model::making::lod_stats(&s, &data, &names, w)?, None => anyhow::bail!(t!("мир не выбран")) },
+                Check::Tones => {
+                    let r = s.tones(scope);
+                    let v = r.lines.iter().filter_map(|l| l.key).collect();
+                    return Ok((r, Fix::Tones(v)));
+                }
             };
-            Ok((r, vec![]))
+            Ok((r, Fix::None))
         }));
     }
     pub(super) fn checks_window(&mut self, ctx: &egui::Context) {
@@ -137,11 +203,12 @@ impl Editor {
                 Poll::Wait => self.checks.job = Some(j),
                 Poll::Dead => self.say(t!("Проверка прервалась, подробности в crash.log"), true),
                 Poll::Ready(Err(e)) => self.say(format!("{e:#}"), true),
-                Poll::Ready(Ok((r, v))) => (self.checks.got, self.checks.stale) = (Some(r), v),
+                Poll::Ready(Ok((r, v))) => (self.checks.got, self.checks.fix) = (Some(r), v),
             }
         }
         self.checks.arrange();
-        let fits: Vec<Check> = Check::ALL.into_iter().filter(|c| c.fits(self)).collect();
+        let mut fits: Vec<Check> = Check::ALL.into_iter().filter(|c| c.fits(self)).collect();
+        if matches!(self.checks.what, Check::Loose | Check::Far) { fits.push(self.checks.what) }
         let (mut open, mut again, mut go, mut fix) = (true, None, None, false);
         let (rev, c) = (self.s.revision, &mut self.checks);
         egui::Window::new(t!("Проверки")).id(egui::Id::unique("checks")).open(&mut open).collapsible(true).default_size([900.0, 560.0]).default_pos(ctx.content_rect().center() - egui::vec2(450.0, 300.0)).show(ctx, |ui| {
@@ -155,6 +222,7 @@ impl Editor {
                     ui.radio_value(&mut c.scope, Scope::All, t!("всё загруженное"));
                     if c.scope != was { again = Some(what) }
                 }
+                if what == Check::Whole && ui.checkbox(&mut c.inside, t!("только помещения")).changed() { again = Some(what) }
                 if what == Check::Spawns {
                     ui.label(t!("Уровень игрока"));
                     named(ui.add(egui::DragValue::new(&mut c.level).range(1..=255)), t!("Уровень игрока"));
@@ -163,7 +231,7 @@ impl Editor {
             });
             ui.weak(c.what.about());
             let Some(r) = &c.got else {
-                if c.job.is_some() { ui.horizontal(|ui| { ui.spinner(); ui.label(t!("Идёт проверка…")); }); }
+                if c.job.is_some() { ui.horizontal(|ui| { ui.spinner(); ui.label(t!("Идёт проверка…")); let n = c.course.all.load(Relaxed); if n > 0 { ui.label(tf!("ячеек {} из {n}", c.course.done.load(Relaxed))); } }); }
                 return;
             };
             let view = c.view.as_ref().map_or(&[][..], |v| &v.1);
@@ -171,12 +239,12 @@ impl Editor {
                 named(ui.add(egui::TextEdit::singleline(&mut c.find).hint_text(t!("Найти в таблице")).desired_width(200.0)), t!("Найти в таблице"));
                 ui.label(tf!("Строк: {}", view.len()));
                 if ui.add_enabled(!r.lines.is_empty(), egui::Button::new(t!("Копировать таблицу"))).on_hover_text(t!("С табуляцией: вставляется в Excel")).clicked() { ui.ctx().copy_text(r.text()) }
-                if !c.stale.is_empty() { fix = ui.add_enabled(rev == c.seen, egui::Button::new(tf!("Обновить записи ({})", c.stale.len()))).on_hover_text(t!("Записать верные значения в активный плагин. Отмена — одним шагом")).clicked() }
+                if c.fix.len() > 0 { fix = ui.add_enabled(rev == c.seen, egui::Button::new(tf!("Обновить записи ({})", c.fix.len()))).on_hover_text(t!("Записать верные значения в активный плагин. Отмена — одним шагом")).clicked() }
                 if rev != c.seen { ui.colored_label(ACCENT, t!("Плагин с тех пор изменился")); }
             });
             if r.lines.is_empty() {
                 // Справочный отчёт пустым бывает не потому, что всё хорошо.
-                if matches!(c.what, Check::Sizes | Check::Load | Check::Locks | Check::Spawns) { ui.weak(t!("Ничего не найдено")); } else { ui.colored_label(OKC, t!("Замечаний нет.")); }
+                if matches!(c.what, Check::Sizes | Check::Load | Check::Locks | Check::Spawns | Check::Conditions) { ui.weak(t!("Ничего не найдено")); } else { ui.colored_label(OKC, t!("Замечаний нет.")); }
                 return;
             }
             ui.separator();
@@ -200,9 +268,9 @@ impl Editor {
             match self.s.placed(k) { Some(p) => self.show_found(fk_core::hunt::Found { cell: p.cell, key: k, base: p.base }), None => self.open(k) }
         }
         if fix {
-            let v = std::mem::take(&mut self.checks.stale);
-            self.run(t!("Обновление записей"), v.len(), move |s| census::refresh(s, &v), |e, r| {
-                if e.done(r, |n| Some(tf!("Обновлено записей: {n}. Отмена — Ctrl+Z"))).is_some() { e.start_check(Check::Stale) }
+            let (v, what) = (std::mem::take(&mut self.checks.fix), self.checks.what);
+            self.run(t!("Обновление записей"), v.len(), move |s| match &v { Fix::Stale(v) => census::refresh(s, v), Fix::Tones(v) => s.fix_tones(v), Fix::None => Ok(0) }, move |e, r| {
+                if e.done(r, |n| Some(tf!("Обновлено записей: {n}. Отмена — Ctrl+Z"))).is_some() { e.start_check(what) }
             });
         }
         if let Some(w) = again { self.start_check(w) }

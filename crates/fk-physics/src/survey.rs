@@ -1,17 +1,42 @@
 //! Из чего строится навмеш: столкновения сцены, земля и вода — готовыми треугольниками.
-use crate::worldview::{stand, volume_half};
 use fk_core::grow::Terrain;
 use fk_core::land::SIDE;
 use fk_core::rivals::{self, Fate};
 use fk_core::session::Key;
-use fk_core::stage::{Class, Look, Stage, Thing};
-use fk_core::world::CELL;
+use fk_core::stage::{Class, Look, Rule, Stage, Thing};
+use fk_core::place::matrix;
+use fk_core::world::{Spot, CELL};
 use fk_model::nif::Transform;
 use fk_model::solid::{Solid, Solids};
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::sync::Arc;
 
 type V3 = [f32; 3];
+
+/// Место объекта в мире. NPC стоят прямо, как бы их ни наклонили в записи.
+pub fn stand(s: &Spot, class: Class) -> Transform {
+    let r = if class == Class::Actor { [0.0, 0.0, s.rot[2]] } else { s.rot };
+    Transform { t: s.pos, r: matrix(r), s: s.scale }
+}
+/// Половины сторон объёма: у портала и плоскости записаны ширина и высота.
+pub fn volume_half(v: &fk_core::world::Volume) -> [f32; 3] {
+    match v.kind {
+        3 => [v.half[0], v.half[1].min(1.0), v.half[2]],
+        2 => [v.half[0]; 3],
+        _ => v.half,
+    }
+}
+/// Всё, из чего строится навмеш сцены, и нашёлся ли пол у входов. `solids` читает столкновения моделей.
+pub fn whole(s: &Stage, square: Option<(i32, i32)>, layers: &FxHashSet<u32>, seeds: &[V3], start: bool, solids: &mut dyn FnMut(&[Arc<Look>]) -> FxHashMap<u64, Arc<Solids>>) -> (Terrain, bool) {
+    let mut take = |start: bool| {
+        let things = solid_things(s, square, start);
+        let known = solids(&looks(&things));
+        terrain(s, square, &things, &known, layers, seeds.to_vec(), start)
+    };
+    let t = take(start);
+    // Дом, который игрок ещё не построил: в начале игры у входа нет даже пола. Тогда берём всё, что не выключено само.
+    if start && !floored(&t, seeds) { (take(false), true) } else { (t, false) }
+}
 
 /// Предмет, его место и тот, вместе с кем он включается.
 pub type Stand = (Arc<Look>, Transform, Option<Key>);
@@ -49,7 +74,7 @@ fn parts(s: &Solids, at: &Transform, layers: &FxHashSet<u32>, want: impl Fn(&Sol
     let (mut v, mut t) = (vec![], vec![]);
     for x in s.all.iter().filter(|x| layers.contains(&(x.rigid.layer as u32)) && want(x)) {
         let place = at.then(&x.home);
-        let (p, k) = fk_physics::wire(x);
+        let (p, k) = crate::wire(x);
         let n = v.len() as u32;
         v.extend(p.iter().map(|p| place.point(*p)));
         t.extend(k.iter().map(|k| k.map(|i| i + n)));
@@ -60,7 +85,7 @@ fn parts(s: &Solids, at: &Transform, layers: &FxHashSet<u32>, want: impl Fn(&Sol
 /// останутся под ногами, а дверь, решётка и поворотный круг откроются, что бы ни показывала модель сейчас. Смотрим на
 /// всю часть сразу: каждый прут решётки по отдельности тоже «лежит».
 fn lies(all: &[&Solid], at: &Transform) -> bool {
-    let p: Vec<V3> = all.iter().flat_map(|x| fk_physics::wire(x).0.into_iter().map(|p| x.home.point(p))).collect();
+    let p: Vec<V3> = all.iter().flat_map(|x| crate::wire(x).0.into_iter().map(|p| x.home.point(p))).collect();
     let size: V3 = std::array::from_fn(|i| p.iter().map(|v| v[i]).fold(f32::MIN, f32::max) - p.iter().map(|v| v[i]).fold(f32::MAX, f32::min));
     let thin = (0..3).min_by(|a, b| size[*a].total_cmp(&size[*b])).unwrap();
     !p.is_empty() && at.r[2][thin].abs() > 0.7
@@ -88,6 +113,15 @@ pub fn terrain(s: &Stage, square: Option<(i32, i32)>, things: &[Stand], solids: 
             let moves = |x: &Solid| l.class == Class::Door || l.class == Class::Activator && x.rigid.layer as u32 == MOVING;
             let stays = lies(&b.all.iter().filter(|x| moves(x)).collect::<Vec<_>>(), at);
             let (v, k) = parts(b, at, layers, |x| !x.rigid.free() && (stays || !moves(x)));
+            // Правило из записи предмета: вместо сложной мебели навмеш обходит простой ящик.
+            let (v, k) = match l.rule {
+                Rule::Skip => continue,
+                Rule::Box if !k.is_empty() && (0..3).all(|i| l.bounds[1][i] > l.bounds[0][i]) => {
+                    let mid = Transform { t: std::array::from_fn(|i| (l.bounds[0][i] + l.bounds[1][i]) / 2.0), ..Default::default() };
+                    block(&at.then(&mid), std::array::from_fn(|i| (l.bounds[1][i] - l.bounds[0][i]) / 2.0))
+                }
+                _ => (v, k),
+            };
             match parent {
                 p if !start && (p.is_some() || l.class == Class::Static && shared.contains(&place(at))) => led.push((*p, at.t, v, k)),
                 // Доски поперёк прохода стоят в начале игры, а потом исчезнут. Навмеш в игре уже не перестроить, поэтому он
@@ -140,21 +174,21 @@ pub fn terrain(s: &Stage, square: Option<(i32, i32)>, things: &[Stand], solids: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fk_core::world::{Placed, Spot};
+    use fk_core::world::Placed;
     use fk_model::nif::havok::{Form, Rigid};
     fn solid(layer: u8, half: V3, at: V3) -> Solid {
         let rigid = Rigid { shape: -1, layer, place: Default::default(), mass: 0.0, damping: [0.0; 2], friction: 0.5, restitution: 0.0, gravity: 1.0, motion: 7, joints: vec![] };
         Solid { node: 0, name: String::new(), home: Transform { t: at, ..Default::default() }, rigid, forms: vec![(Transform::default(), Form::Box(half))] }
     }
     fn blank() -> Stage {
-        Stage { area: fk_core::stage::Area::Inside(1), revision: 0, things: vec![], cells: vec![], light: None, water: vec![], land: vec![], grass: vec![], far: None, weather: None, grade: None }
+        Stage { area: fk_core::stage::Area::Inside(1), around: 0, revision: 0, things: vec![], cells: vec![], light: None, water: vec![], land: vec![], grass: vec![], far: None, weather: None, grade: None }
     }
     struct Yard { s: Stage, solids: FxHashMap<u64, Arc<Solids>> }
     impl Yard {
         fn new() -> Yard { Yard { s: blank(), solids: Default::default() } }
         fn put(&mut self, class: Class, all: Vec<Solid>, f: impl FnOnce(&mut Look, &mut Thing)) {
             let id = self.s.things.len() as u64 + 1;
-            let mut look = Look { id, key: id as Key, sig: *b"STAT", name: String::new(), path: "a.nif".into(), swaps: vec![], actor: None, water: None, bulb: None, class, decal: None, sign: false, bounds: [[0.0; 3]; 2], breaks: false };
+            let mut look = Look { id, key: id as Key, sig: *b"STAT", name: String::new(), path: "a.nif".into(), swaps: vec![], actor: None, water: None, bulb: None, class, decal: None, sign: false, bounds: [[0.0; 3]; 2], breaks: false, rule: Rule::Shape };
             let at = Placed { key: id as Key, spot: Spot { scale: 1.0, ..Default::default() }, ..Default::default() };
             let mut t = Thing { at, on: true, look: Arc::new(look.clone()) };
             f(&mut look, &mut t);
@@ -247,6 +281,22 @@ mod tests {
         // Точный повтор той же стены ничего не добавляет.
         y.put(Class::Static, whole(), |_, _| {});
         assert_eq!(y.tris(false), 5 * BOX);
+    }
+    #[test]
+    fn the_record_says_how_an_object_counts() {
+        // Стол: тонкая столешница. Ящиком он становится до самого пола.
+        let table = || vec![solid(1, [50.0, 50.0, 2.0], [0.0, 0.0, 60.0])];
+        let low = |rule: Rule| {
+            let mut y = Yard::new();
+            y.put(Class::Furniture, table(), |l, t| { l.rule = rule; l.bounds = [[-55.0, -55.0, 0.0], [55.0, 55.0, 62.0]]; t.at.spot.pos = [1000.0, 0.0, 10.0] });
+            let layers = (0..64).collect();
+            let v = solid_things(&y.s, None, true);
+            let t = terrain(&y.s, None, &v, &y.solids, &layers, vec![], true);
+            (t.tris.len(), t.verts.iter().map(|p| p[2]).fold(f32::MAX, f32::min), t.verts.iter().map(|p| p[0]).fold(f32::MIN, f32::max))
+        };
+        assert_eq!(low(Rule::Skip).0, 0);
+        assert_eq!(low(Rule::Shape), (BOX, 68.0, 1050.0));
+        assert_eq!(low(Rule::Box), (BOX, 10.0, 1055.0));
     }
     #[test]
     fn half_of_the_doors_need_a_floor() {

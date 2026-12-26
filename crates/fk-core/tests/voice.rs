@@ -113,7 +113,8 @@ fn every_export_has_its_rows() {
     for (w, n, _) in export::ALL {
         let t = get(w);
         assert!(t.iter().all(|r| r.len() == t[0].len()), "{n}: строки разной длины");
-        assert!(t.len() > 1 || matches!(w, What::Cells | What::Placed | What::Scenes | What::Descriptions | What::NonMenu), "{n}: пусто");
+        // Маркеры карты с данными проверяет `one_cell_markers_and_own_models` в world.rs: здесь нет мира.
+        assert!(t.len() > 1 || matches!(w, What::Markers | What::Cells | What::Placed | What::Scenes | What::Descriptions | What::NonMenu), "{n}: пусто");
     }
 }
 

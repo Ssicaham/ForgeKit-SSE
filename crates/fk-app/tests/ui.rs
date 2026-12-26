@@ -1003,6 +1003,44 @@ fn distant_land_is_made_for_a_new_world() {
     let spare = out.spare.unwrap();
     assert_eq!(std::fs::read(spare.join("meshes/terrain/myisland/myisland.4.0.0.btr")).unwrap(), b"other");
     std::fs::remove_dir_all(spare).unwrap();
+    // Одна плитка: удалённая создаётся заново, остальные не трогаются.
+    fn wait(h: &mut Harness<'static, fk_app::App>) -> (String, bool) {
+        let start = std::time::Instant::now();
+        steps(h, 1);
+        while ed(h).lod.busy() { steps(h, 1); assert!(start.elapsed().as_secs() < 60); std::thread::sleep(std::time::Duration::from_millis(5)); }
+        ed(h).lod.said.clone().unwrap()
+    }
+    let land = "meshes/terrain/myisland/myisland.8.0.0.btr";
+    let was = read(land);
+    std::fs::remove_file(d.join(land)).unwrap();
+    std::fs::remove_file(d.join("meshes/terrain/myisland/myisland.4.4.4.btr")).unwrap();
+    (ed(&mut h).lod.level, ed(&mut h).lod.cell) = (8, [5, 3]);
+    ed(&mut h).lod.order.trees = false;
+    ed(&mut h).lod_one();
+    let said = wait(&mut h);
+    assert!(read(land) == was && !d.join("meshes/terrain/myisland/myisland.4.4.4.btr").exists(), "{said:?}");
+    // Сетка плитки — в файл и обратно: модель та же, что была посчитана.
+    let obj = d.join("tile.obj");
+    ed(&mut h).lod_mesh(obj.clone(), false);
+    wait(&mut h);
+    let text = std::fs::read_to_string(&obj).unwrap();
+    assert!(text.contains("o land") && text.contains("\nf "));
+    ed(&mut h).lod_mesh(obj.clone(), true);
+    let said = wait(&mut h);
+    let count = |b: &[u8]| Nif::read(b).unwrap().blocks.iter().filter_map(|b| if let Block::Shape(s) = b { Some(s.tris.len()) } else { None }).collect::<Vec<_>>();
+    assert_eq!(count(&read(land)), count(&was), "{said:?}");
+    assert!(!said.1, "{said:?}");
+    // Половина земли: сетка ставится, но о дыре сказано.
+    std::fs::write(&obj, "v 0 0 0\nv 32768 0 0\nv 32768 32768 0\nf 1 2 3\n").unwrap();
+    ed(&mut h).lod_mesh(obj, true);
+    let said = wait(&mut h);
+    assert!(said.1 && said.0.contains("50 %") && count(&read(land))[0] == 5, "{said:?} {:?}", count(&read(land)));
+    // Что тяжёлого: стена, один раз, два треугольника; второй модели нет.
+    ed(&mut h).start_check(fk_app::checks::Check::Far);
+    let start = std::time::Instant::now();
+    while ed(&mut h).checks.busy() { steps(&mut h, 1); assert!(start.elapsed().as_secs() < 60); }
+    let r = ed(&mut h).checks.got.clone().unwrap();
+    assert_eq!((r.lines.len(), r.lines[0].cells[1..5].to_vec()), (1, ["1", "2", "0", "—"].map(String::from).to_vec()));
 }
 
 fn open_rec(h: &mut Harness<'static, fk_app::App>, sig: &fk_core::Sig, k: Key) {

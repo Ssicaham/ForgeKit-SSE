@@ -375,10 +375,16 @@ pub struct Hole {
 }
 /// Вырезать место под предмет: «Cut Selected Object» из CK. Остаток вокруг сразу упрощается. `false` — навмеш не задет.
 pub fn cut(d: &mut Draft, holes: &[Hole], s: &Slack) -> Result<bool> {
+    let any = carve(d, holes)?;
+    if any { settle(d, s) }
+    Ok(any)
+}
+/// Временная пометка треугольников, появившихся при вырезании.
+pub(crate) const NEW: u16 = 0x8000;
+/// Вырезать, не упрощая: новые треугольники помечены `NEW`.
+pub(crate) fn carve(d: &mut Draft, holes: &[Hole]) -> Result<bool> {
     let mut any = false;
     // Предмет может задеть навмеш в нескольких местах; каждое вырезается отдельно.
-    let mut fresh: FxHashSet<u32> = FxHashSet::default();
-    const NEW: u16 = 0x8000;
     for h in holes.iter().filter(|h| h.ring.len() > 2) {
         let mut gone = vec![];
         let mut made: Vec<(usize, Vec<V3>)> = vec![];
@@ -414,9 +420,11 @@ pub fn cut(d: &mut Draft, holes: &[Hole], s: &Slack) -> Result<bool> {
         d.remove_faces(&gone);
         crate::grow::heal(d, 8.0, NEW)?;
     }
-    if !any {
-        return Ok(false);
-    }
+    Ok(any)
+}
+/// Снять пометки и упростить помеченное.
+pub(crate) fn settle(d: &mut Draft, s: &Slack) {
+    let mut fresh: FxHashSet<u32> = FxHashSet::default();
     single_links(d);
     for (i, f) in d.faces.iter_mut().enumerate() {
         if f.flags & NEW != 0 {
@@ -426,7 +434,6 @@ pub fn cut(d: &mut Draft, holes: &[Hole], s: &Slack) -> Result<bool> {
     }
     let only: FxHashSet<usize> = fresh.into_iter().map(|x| x as usize).collect();
     simplify(d, Some(&only), &Slack { level: s.level.min(6.0), drift: s.drift.min(2.0) });
-    Ok(true)
 }
 /// У перехода один ответ с той стороны, поэтому из нескольких кусков его сохраняет самый длинный.
 fn single_links(d: &mut Draft) {
@@ -451,7 +458,7 @@ fn single_links(d: &mut Draft) {
     }
 }
 /// Точка с этим местом: прежняя или новая.
-fn place(d: &mut Draft, p: V3) -> Result<u16> {
+pub(crate) fn place(d: &mut Draft, p: V3) -> Result<u16> {
     match d.verts.iter().position(|q| (q[0] - p[0]).abs() < 0.3 && (q[1] - p[1]).abs() < 0.3 && (q[2] - p[2]).abs() < 8.0) {
         Some(i) => Ok(i as u16),
         None => d.add_vertex(p),

@@ -151,6 +151,28 @@ pub enum Slot {
     Rec(Key),
 }
 
+/// Где искать своё: кто лежал внутри записи и какие свои ячейки стояли в клетке. Сюда только дописывают, поэтому
+/// отмене здесь делать нечего; найденное проверяется по самим записям.
+#[derive(Clone, Default)]
+struct Nests {
+    kids: Arc<FxHashMap<Key, Arc<FxHashSet<Key>>>>,
+    grid: Arc<FxHashMap<(i32, i32), Vec<Key>>>,
+}
+impl Nests {
+    fn kid(&mut self, up: Key, k: Key) {
+        if !self.kids.get(&up).is_some_and(|v| v.contains(&k)) {
+            Arc::make_mut(Arc::make_mut(&mut self.kids).entry(up).or_default()).insert(k);
+        }
+    }
+    fn cell(&mut self, k: Key, r: &Rec) {
+        let mut at = None;
+        r.subs().iter().flatten().filter(|s| s.sig == *b"XCLC" && s.data.len() >= 8).for_each(|s| at = Some((u32at(&s.data, 0) as i32, u32at(&s.data, 4) as i32)));
+        if let Some(g) = at.filter(|g| !self.grid.get(g).is_some_and(|v| v.contains(&k))) {
+            Arc::make_mut(&mut self.grid).entry(g).or_default().push(k);
+        }
+    }
+}
+
 /// Большие таблицы лежат за `Arc`: снимок сессии для фоновой работы ничего не копирует,
 /// а копия появляется при первой правке, если снимок ещё жив.
 #[derive(Clone)]
@@ -160,8 +182,7 @@ pub struct Active {
     /// Номера плагинов-мастеров в порядке заголовка.
     pub masters: Vec<u16>,
     pub records: Arc<FxHashMap<Key, Arc<Rec>>>,
-    /// Собственные ячейки, какие когда-либо были в этом сеансе: по ним ищутся новые места внешнего мира.
-    pub(crate) own_cells: Arc<FxHashSet<Key>>,
+    nests: Nests,
     slots: Arc<Vec<Slot>>,
     /// Вложенность: запись → (родитель, вид группы).
     parents: Arc<FxHashMap<Key, (Key, u8)>>,
@@ -236,6 +257,8 @@ pub struct Session {
     tx: Option<Tx>,
     /// Растёт при каждом изменении данных: ключ для кэшей интерфейса.
     pub revision: u64,
+    /// Навмеши, сведения о которых запишутся в карту в конце большой правки.
+    pub(crate) nav_later: Option<FxHashSet<Key>>,
     pub warnings: Vec<String>,
     /// Чем правка мира отличается от CK.
     pub rules: crate::place::Rules,
@@ -551,7 +574,7 @@ impl Session {
             .collect();
         let row_of = rows.iter().enumerate().map(|(i, r)| (r.key, i as u32)).collect();
         let mut s = Session {
-            base: Arc::new(base), active, rows: Arc::new(rows), row_of: Arc::new(row_of), undo: vec![], redo: vec![], saved_at: Some(0), last_step: 0, tx: None, revision: 0, warnings,
+            base: Arc::new(base), active, rows: Arc::new(rows), row_of: Arc::new(row_of), undo: vec![], redo: vec![], saved_at: Some(0), last_step: 0, tx: None, nav_later: None, revision: 0, warnings,
             rules: Default::default(),
         };
         if let Some(r) = rec {
@@ -603,9 +626,11 @@ impl Session {
             })
             .with_context(|| p.name.clone())?;
         }
-        let own_cells = records.iter().filter(|(k, r): &(&Key, &Arc<Rec>)| r.h.sig == *b"CELL" && key_plugin(**k) == idx).map(|x| *x.0).collect();
+        let mut nests = Nests::default();
+        records.iter().filter(|(k, r): &(&Key, &Arc<Rec>)| r.h.sig == *b"CELL" && key_plugin(**k) == idx).for_each(|(k, r)| nests.cell(*k, r));
+        parents.iter().for_each(|(k, up): (&Key, &(Key, u8))| nests.kid(up.0, *k));
         Ok(Active {
-            own_cells: Arc::new(own_cells),
+            nests,
             idx,
             header: p.header.clone(),
             masters: p.masters.clone(),
@@ -740,10 +765,23 @@ impl Session {
     /// Вложенные записи всех плагинов: реплики темы, объекты ячейки, ячейки мира.
     pub fn children(&self, k: Key) -> Vec<Key> {
         let mut v: Vec<Key> = self.base.children(k).collect();
-        v.extend(self.active.parents.keys().copied().filter(|&c| self.active.records.contains_key(&c) && self.active_parent(c).is_some_and(|p| p.0 == k)));
+        v.extend(self.own_children(k));
         v.sort_unstable();
         v.dedup();
         v
+    }
+    /// Записи активного плагина, лежащие внутри этой.
+    pub(crate) fn own_children(&self, k: Key) -> Vec<Key> {
+        // Владелец мог сменить номер: внутренние записи помнят прежний.
+        let was = self.active.renamed.iter().filter(|x| *x.1 == k).map(|x| *x.0);
+        let mut v: Vec<Key> = was.chain([k]).filter_map(|p| self.active.nests.kids.get(&p)).flat_map(|s| s.iter().copied()).filter(|c| self.active.records.contains_key(c) && self.active_parent(*c).is_some_and(|p| p.0 == k)).collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+    /// Своя ячейка этого мира в этой клетке.
+    pub(crate) fn own_cell(&self, world: Key, at: (i32, i32)) -> Option<Key> {
+        self.active.nests.grid.get(&at)?.iter().copied().find(|k| self.active.records.contains_key(k) && self.active_parent(*k).is_some_and(|p| p.0 == world) && self.cell_at(*k).is_some_and(|(g, h)| g == Some(at) && h.flags & crate::plugin::F_PERSISTENT == 0))
     }
     /// Реплики темы по плагинам в порядке загрузки, внутри плагина — в порядке файла.
     pub(crate) fn infos_by_file(&self, topic: Key) -> Vec<Vec<(Key, PrevInfo)>> {
@@ -838,8 +876,8 @@ impl Session {
     }
 
     pub(crate) fn put(&mut self, k: Key, r: Option<Rec>) {
-        if r.as_ref().is_some_and(|r| r.h.sig == *b"CELL") && key_plugin(k) == self.active.idx && !self.active.own_cells.contains(&k) {
-            Arc::make_mut(&mut self.active.own_cells).insert(k);
+        if let Some(r) = r.as_ref().filter(|r| r.h.sig == *b"CELL" && key_plugin(k) == self.active.idx) {
+            self.active.nests.cell(k, r);
         }
         let all = Arc::make_mut(&mut self.active.records);
         let old = match r {
@@ -862,6 +900,7 @@ impl Session {
         if self.active.parents.get(&k).copied() == up {
             return up;
         }
+        if let Some(u) = up { self.active.nests.kid(u.0, k) }
         let all = Arc::make_mut(&mut self.active.parents);
         match up {
             Some(u) => all.insert(k, u),
@@ -887,6 +926,7 @@ impl Session {
         let touched = tx.touched;
         match r {
             Err(e) => {
+                self.nav_later = None;
                 for (k, u) in tx.ups {
                     self.swap_parent(k, u);
                 }
@@ -1010,6 +1050,7 @@ impl Session {
             saved_at: if self.dirty() { None } else { Some(0) },
             last_step: 0,
             tx: None,
+            nav_later: None,
             revision: self.revision,
             warnings: vec![],
             rules: self.rules,
@@ -1170,8 +1211,9 @@ impl Session {
         ensure!(schema().supported(r.h.sig), tf!("записи типа {} пока доступны только для просмотра", sig_str(r.h.sig)));
         let mut subs = r.subs()?;
         if r.h.sig == *b"WRLD" {
-            // Смещения и размеры ячеек описывают файл-источник; в копии они неверны.
-            subs.retain(|s| !matches!(&s.sig, b"OFST" | b"CLSZ"));
+            // Смещения и размеры ячеек описывают файл-источник, списки крупных объектов у каждого плагина свои. В копиях
+            // миров, сделанных CK, ничего из этого нет.
+            subs.retain(|s| !matches!(&s.sig, b"OFST" | b"CLSZ" | b"RNAM"));
         }
         let def = schema().get_or_common(r.h.sig);
         let dec = old!().with_cx(src, r.h.version, |cx| tree::decode_rec(def, &subs, cx));
@@ -1658,7 +1700,12 @@ impl Session {
     }
 
     pub fn duplicate(&mut self, keys: &[Key]) -> Result<Vec<Key>> {
-        self.txn(tf!("Дублировать ({})", keys.len()), None, |s| {
+        self.txn(tf!("Дублировать ({})", keys.len()), None, |s| s.duplicate_in(keys))
+    }
+    /// То же внутри уже начатой правки.
+    pub(crate) fn duplicate_in(&mut self, keys: &[Key]) -> Result<Vec<Key>> {
+        let s = self;
+        {
             let mut out = vec![];
             for &k in keys {
                 let mut taken: FxHashSet<String> = FxHashSet::default();
@@ -1697,7 +1744,7 @@ impl Session {
                 out.push(nk);
             }
             Ok(out)
-        })
+        }
     }
 
     /// Записи вместе со всем, что лежит внутри них в активном плагине.
@@ -2167,6 +2214,11 @@ impl Session {
     }
 
     /// Кто в активном плагине ссылается на запись.
+    /// То же для многих сразу: записи читаются один раз.
+    pub(crate) fn active_refs_any(&self, targets: &FxHashSet<Key>) -> Vec<Key> {
+        let me = self.active.idx;
+        self.active.records.par_iter().filter(|(k, r)| !targets.contains(*k) && rec_refs(&r.h, &r.payload, self.plugin(me).localized(), |f| self.global(me, f), |g| self.sig_of(g)).iter().any(|g| targets.contains(g))).map(|x| *x.0).collect()
+    }
     pub fn active_refs(&self, target: Key) -> Vec<Key> {
         let me = self.active.idx;
         self.active

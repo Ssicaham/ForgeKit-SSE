@@ -6,6 +6,7 @@ pub mod anim;
 pub mod graft;
 pub mod havok;
 pub mod raw;
+pub mod seam;
 
 use anyhow::{bail, ensure, Context, Result};
 

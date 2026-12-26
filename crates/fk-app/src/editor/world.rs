@@ -3,7 +3,7 @@ use super::tools::{self, Axis, Gizmo, Snap};
 use super::*;
 use crate::worldview::{real, stand, volume_half, Crew, Msg, Sight, View, WorldStart};
 use fk_core::place::{builtin, Poise, Site, Solid};
-use fk_core::stage::{middle, Area, Class, Stage, Thing, AROUND};
+use fk_core::stage::{middle, Area, Class, Stage, Thing};
 use fk_core::world::{Spot, CELL};
 use fk_model::nif::Transform;
 use fk_physics::pick::{self, Shape};
@@ -58,7 +58,9 @@ pub struct World {
     crew: Option<Crew>,
     off: Option<String>,
     pub area: Option<Area>,
-    asked: Option<(Area, u64)>,
+    asked: Option<(Area, i32, u64)>,
+    /// Снаружи показана одна ячейка, без соседних.
+    pub alone: bool,
     id: u64,
     pub stage: Option<Arc<Stage>>,
     pub cam: Option<Camera>,
@@ -135,6 +137,7 @@ pub struct World {
     pub tool: Tool,
     pub nav: super::navmode::NavMode,
     pub soil: super::landmode::LandMode,
+    pub flow: super::flowmode::FlowMode,
     pub sight: Sight,
     pub region: super::regions::RegionMode,
     /// Погода, выбранная вручную; `None` — та, что бывает в этом месте.
@@ -171,11 +174,17 @@ pub struct Prefs {
     pub decals: bool,
     pub film: bool,
     pub hour: f32,
+    pub wire: bool,
+    pub backs: bool,
+    pub collisions: bool,
+    pub animate: bool,
+    /// Снаружи — одна ячейка без соседних.
+    pub alone: bool,
 }
 impl Default for Prefs {
     /// Шаг 64 и угол 45, как в настройках CK. Комнаты и порталы закрывают собой всё, поэтому сначала спрятаны.
     fn default() -> Prefs {
-        Prefs { grid_on: false, grid: 64.0, angle_on: false, angle: 45.0, local: false, classes: !(1 << Class::Room as u32 | 1 << Class::Portal as u32), passed: 0, lit: false, water: true, land: true, borders: false, radii: false, sky: true, fog: true, grass: true, far: true, decals: true, film: false, hour: 13.0 }
+        Prefs { grid_on: false, grid: 64.0, angle_on: false, angle: 45.0, local: false, classes: !(1 << Class::Room as u32 | 1 << Class::Portal as u32), passed: 0, lit: false, water: true, land: true, borders: false, radii: false, sky: true, fog: true, grass: true, far: true, decals: true, film: false, hour: 13.0, wire: false, backs: false, collisions: false, animate: false, alone: false }
     }
 }
 impl World {
@@ -184,11 +193,12 @@ impl World {
         &self.notes
     }
     pub fn prefs(&self) -> Prefs {
-        Prefs { grid_on: self.grid_on, grid: self.grid, angle_on: self.angle_on, angle: self.angle, local: self.local, classes: self.classes, passed: self.passed, lit: self.lit, water: self.water, land: self.land, borders: self.borders, radii: self.radii, sky: self.sight.sky, fog: self.sight.fog, grass: self.sight.grass, far: self.sight.far, decals: self.sight.decals, film: self.sight.film, hour: self.sight.hour }
+        Prefs { grid_on: self.grid_on, grid: self.grid, angle_on: self.angle_on, angle: self.angle, local: self.local, classes: self.classes, passed: self.passed, lit: self.lit, water: self.water, land: self.land, borders: self.borders, radii: self.radii, sky: self.sight.sky, fog: self.sight.fog, grass: self.sight.grass, far: self.sight.far, decals: self.sight.decals, film: self.sight.film, hour: self.sight.hour, wire: self.wire, backs: self.backs, collisions: self.collisions, animate: self.animate, alone: self.alone }
     }
     pub fn set_prefs(&mut self, p: &Prefs) {
         (self.grid_on, self.angle_on, self.local, self.classes, self.passed, self.lit) = (p.grid_on, p.angle_on, p.local, p.classes, p.passed, p.lit);
         (self.water, self.land, self.borders, self.radii) = (p.water, p.land, p.borders, p.radii);
+        (self.wire, self.backs, self.collisions, self.animate, self.alone) = (p.wire, p.backs, p.collisions, p.animate, p.alone);
         self.sight = Sight { sky: p.sky, fog: p.fog, grass: p.grass, far: p.far, decals: p.decals, film: p.film, hour: if p.hour.is_finite() { p.hour.clamp(0.0, 24.0) } else { 13.0 }, weather: self.sight.weather.take() };
         // Испорченный файл не должен сделать сетку нулевой.
         (self.grid, self.angle) = (if p.grid.is_finite() { p.grid.clamp(1.0, 4096.0) } else { 64.0 }, if p.angle.is_finite() { p.angle.clamp(1.0, 180.0) } else { 45.0 });
@@ -214,11 +224,11 @@ impl World {
 impl Default for World {
     fn default() -> World {
         World {
-            start: None, crew: None, off: None, area: None, asked: None, id: 0, stage: None, cam: None, look_at: None, picked: vec![], hidden: Default::default(), ghosts: Default::default(),
+            start: None, crew: None, off: None, area: None, asked: None, alone: false, id: 0, stage: None, cam: None, look_at: None, picked: vec![], hidden: Default::default(), ghosts: Default::default(),
             // Комнаты и порталы закрывают собой всё: CK их тоже сначала прячет.
             classes: !(1 << Class::Room as u32 | 1 << Class::Portal as u32), passed: 0, layers: Default::default(), layers_of: None, layers_open: false, veil: None, lit: false, wire: false, backs: false, collisions: false, water: true, land: true, borders: false, radii: false, animate: false, time: 0.0,
             // Как в настройках CK.
-            grid_on: false, grid: 64.0, angle_on: false, angle: 45.0, snap_to: None, choose: false, gizmo: Gizmo::None, local: false, hold: None, moved: vec![], moved_at: 0, held: None, sent: None, image: None, err: None, left: 0, frames: 0, notes: vec![], want_ref: None, hit_layers: None, grown: None, typed: None, ground: vec![], far_doors: vec![], far_for: None, c_used: false, falling: None, heavy: false, last_mouse: None, aspect: 1.0, find: None, tool: Tool::default(), nav: Default::default(), soil: Default::default(), sight: Default::default(), region: Default::default(), weather: None, air_for: None, weathers: None, find_weather: String::new(), handling: Default::default(), drive: Default::default(), kept: None,
+            grid_on: false, grid: 64.0, angle_on: false, angle: 45.0, snap_to: None, choose: false, gizmo: Gizmo::None, local: false, hold: None, moved: vec![], moved_at: 0, held: None, sent: None, image: None, err: None, left: 0, frames: 0, notes: vec![], want_ref: None, hit_layers: None, grown: None, typed: None, ground: vec![], far_doors: vec![], far_for: None, c_used: false, falling: None, heavy: false, last_mouse: None, aspect: 1.0, find: None, tool: Tool::default(), nav: Default::default(), soil: Default::default(), flow: Default::default(), sight: Default::default(), region: Default::default(), weather: None, air_for: None, weathers: None, find_weather: String::new(), handling: Default::default(), drive: Default::default(), kept: None,
         }
     }
 }
@@ -228,10 +238,14 @@ fn add(a: V3, b: V3) -> V3 {
 }
 
 impl World {
+    /// Сколько ячеек загружать в каждую сторону от средней.
+    pub fn reach(&self) -> i32 {
+        if self.alone { 0 } else { self.handling.near }
+    }
     /// Открыть ячейку; `at` — объект, на который посмотреть.
     pub fn open(&mut self, a: Area, at: Option<Key>) {
         let same = match (self.area, a) {
-            (Some(Area::Outside(w, g)), Area::Outside(v, h)) => w == v && (g.0 - h.0).abs() <= AROUND && (g.1 - h.1).abs() <= AROUND,
+            (Some(Area::Outside(w, g)), Area::Outside(v, h)) => w == v && (g.0 - h.0).abs() <= self.reach() && (g.1 - h.1).abs() <= self.reach(),
             (x, y) => x == Some(y),
         };
         if !same {
@@ -267,6 +281,7 @@ impl World {
         let (delta, mods, wheel) = ui.input(|i| (i.pointer.delta(), i.modifiers, i.smooth_scroll_delta.y));
         let down = |k: K| ui.input(|i| i.key_down(k)) && !ui.ctx().egui_wants_keyboard_input();
         let h = r.rect.height();
+        let hand = self.handling.clone();
         let Some(c) = self.cam.as_mut() else { return false };
         let over = r.hovered() || self.hold.is_some();
         let pan = r.dragged_by(B::Middle) || (over && down(K::Space));
@@ -274,14 +289,14 @@ impl World {
         // В режиме навмеша V выбирает точки, и приближает только колесо.
         let zoom = down(K::V) && self.tool == Tool::Objects;
         if pan && delta != egui::Vec2::ZERO {
-            c.pan(delta.x / h, delta.y / h);
+            c.pan(delta.x / h * hand.pan, delta.y / h * hand.pan);
         } else if orbit && delta != egui::Vec2::ZERO {
-            c.turn_about(pivot.unwrap_or(c.target), delta.x * 0.006, delta.y * 0.006);
+            c.turn_about(pivot.unwrap_or(c.target), delta.x * 0.006 * hand.turns()[0], delta.y * 0.006 * hand.turns()[1]);
         } else if over && zoom && !mods.command && delta != egui::Vec2::ZERO {
-            c.dolly((delta.x - delta.y) * 0.006);
+            c.dolly((delta.x - delta.y) * 0.006 * hand.zoom);
         }
         if r.hovered() && wheel != 0.0 {
-            c.dolly(wheel * 0.0025);
+            c.dolly(wheel * 0.0025 * hand.zoom);
         }
         pan || orbit || zoom
     }
@@ -366,6 +381,22 @@ impl World {
         let g = Spot { pos: [x, y, 0.0], ..Default::default() }.grid();
         let fresh = self.soil.fresh.iter().flat_map(|f| f.0.iter()).find(|l| l.grid == g);
         fresh.or_else(|| self.stage.as_ref()?.land.iter().find(|l| l.grid == g)).map_or_else(|| self.cam.map_or(0.0, |c| c.target[2]), |l| l.height(x, y))
+    }
+    /// Высота воды, а где её нет — земли.
+    pub(super) fn wet_height(&self, x: f32, y: f32) -> f32 {
+        let g = Spot { pos: [x, y, 0.0], ..Default::default() }.grid();
+        let z = self.soil_height(x, y);
+        self.stage.as_ref().and_then(|s| s.water.iter().find(|w| w.0 == Some(g))).map_or(z, |w| w.1.max(z))
+    }
+    /// Точка воды под указателем; если вода закрыта землёй — точка земли.
+    pub(super) fn water_under(&self, p: Pt, aspect: f32) -> Option<V3> {
+        let s = self.soil_under(p, aspect)?;
+        let z = self.wet_height(s[0], s[1]);
+        if z <= s[2] + 1.0 { return Some(s) }
+        let (o, d) = self.cam.as_ref()?.ray(p[0], p[1], aspect);
+        let k = (z - o[2]) / d[2];
+        if !k.is_finite() || k <= 0.0 { return Some(s) }
+        Some([o[0] + d[0] * k, o[1] + d[1] * k, z])
     }
     /// Высота пола под точкой: чуть выше неё начинаем и смотрим вниз.
     pub(super) fn floor(&self, p: V3) -> Option<f32> {
@@ -592,7 +623,7 @@ impl World {
             }
         }
         if let (Some((_, m)), true) = (self.spots().last(), self.gizmo != Gizmo::None) {
-            let size = tools::per_point(c, m.pos, height) * 125.0;
+            let size = tools::per_point(c, m.pos, height) * 125.0 * self.handling.gizmo;
             tools::gizmo(self.gizmo, m.pos, &tools::axes(m, self.local), size, hot, &mut out);
         }
         out
@@ -668,6 +699,7 @@ enum Do {
     ShowAll,
     Deeds,
     Pile,
+    Seam,
     Unpile(Key),
 }
 
@@ -700,10 +732,11 @@ impl Editor {
             let start = self.world.start.take().unwrap_or_else(|| real(self.data(), self.s.base.plugins.iter().map(|p| p.name.clone()).chain([self.s.active_name().to_string()]).collect()));
             self.world.crew = Some(Crew::new(ui.ctx().clone(), start));
         }
-        if self.world.asked != Some((area, self.s.revision)) {
+        let want = (area, self.world.reach(), self.s.revision);
+        if self.world.asked != Some(want) {
             self.world.id += 1;
-            self.world.asked = Some((area, self.s.revision));
-            self.world.crew.as_ref().unwrap().open(self.world.id, area, self.s.share());
+            self.world.asked = Some(want);
+            self.world.crew.as_ref().unwrap().open(self.world.id, area, want.1, self.s.share());
         }
         self.doors_of_picked();
         self.world.keep_prefs(ui);
@@ -834,7 +867,8 @@ impl Editor {
                 ui.checkbox(&mut w.water, t!("Вода")).on_hover_text(keys.text(Cmd::Water));
                 ui.checkbox(&mut w.land, t!("Земля"));
                 ui.checkbox(&mut w.sight.grass, t!("Трава")).on_hover_text(keys.text(Cmd::Grass));
-                ui.checkbox(&mut w.sight.far, t!("Дальняя земля"));
+                if matches!(w.area, Some(Area::Outside(..))) { ui.checkbox(&mut w.alone, t!("Только эта ячейка")).on_hover_text(t!("Без соседних ячеек и дальней земли")); }
+                ui.add_enabled(!w.alone, egui::Checkbox::new(&mut w.sight.far, t!("Дальняя земля")));
                 ui.checkbox(&mut w.sight.decals, t!("Декали на поверхностях"));
                 ui.add_enabled(w.lit, egui::Checkbox::new(&mut w.sight.film, t!("Цветокоррекция (Image Space)"))).on_hover_text(t!("Насыщенность, яркость, контраст и тон из записи IMGS ячейки или погоды"));
                 ui.checkbox(&mut w.borders, t!("Границы ячеек")).on_hover_text(keys.text(Cmd::Borders));
@@ -982,7 +1016,8 @@ impl Editor {
         let mut act = None;
         let mut hot = None;
         if self.world.cam.is_some() && self.world.stage.is_some() {
-            let size = |c: &Camera, p: V3| tools::per_point(c, p, rect.height()) * 125.0;
+            let wide = 125.0 * self.world.handling.gizmo;
+            let size = |c: &Camera, p: V3| tools::per_point(c, p, rect.height()) * wide;
             if let (Some(m), Some((_, s)), Some(c)) = (mouse.filter(|_| r.hovered() && self.world.hold.is_none()), self.world.spots().last(), &self.world.cam) {
                 hot = tools::hot(self.world.gizmo, c, aspect, m, s.pos, &tools::axes(s, self.world.local), size(c, s.pos), 9.0 / rect.height());
             }
@@ -1031,11 +1066,14 @@ impl Editor {
             };
             let mut strokes = w.strokes(rect.height(), held);
             if w.tool == Tool::Region { w.region.overlay(c, rect.height(), &|x, y| w.soil_height(x, y), &mut strokes) }
-            if w.tool == Tool::Land { w.soil.overlay(&|x, y| w.soil_height(x, y), w.center(), &mut strokes) }
+            if w.tool == Tool::Land {
+                w.soil.overlay(&|x, y| w.soil_height(x, y), w.center(), &mut strokes);
+                if w.soil.job == super::landmode::Job::Flow { w.flow.overlay(c, rect.height(), &|x, y| w.wet_height(x, y), w.center(), &mut strokes) }
+            }
             let sheet = if w.tool == Tool::Nav { w.nav.overlay(c, rect.height(), &mut strokes); w.nav.sheet.clone() } else { None };
             let v = View {
                 cam: *c, size: (((rect.width() * px) as u32).clamp(16, 4096), ((rect.height() * px) as u32).clamp(16, 4096)), time: w.animate.then_some(w.time), moved: w.moved.clone(),
-                hidden: unseen, ghosts: w.ghosts.clone(), classes: if w.bare() { 0 } else { w.classes }, even: !w.lit, wire: w.wire, backs: w.backs, collisions: w.collisions, water: w.water, land: w.land, strokes: Arc::new(strokes), sheet, fresh: w.soil.fresh.clone(), sight: w.sight.clone(),
+                hidden: unseen, ghosts: w.ghosts.clone(), classes: if w.bare() { 0 } else { w.classes }, even: !w.lit, wire: w.wire, backs: w.backs, collisions: w.collisions, water: w.water, land: w.land, strokes: Arc::new(strokes), sheet, fresh: w.soil.fresh.clone(), sight: if w.alone { Sight { far: false, ..w.sight.clone() } } else { w.sight.clone() },
             };
             if w.sent.as_ref() != Some(&v) {
                 if let Some(k) = &w.crew {
@@ -1124,6 +1162,7 @@ impl Editor {
             if let Some(b) = self.current.filter(|b| self.s.sig_of(*b).and_then(fk_core::place::placed_as).is_some()) {
                 item(n > 0, &tf!("Заменить на {}", self.s.row(b).map_or(String::new(), |r| r.edid.to_string())), "", Do::Swap(b));
             }
+            item(n > 1, t!("Сгладить стык моделей"), "", Do::Seam);
             item(n > 1, t!("Собрать в одну статику…"), "", Do::Pile);
             if let Some(t) = main.filter(|t| n == 1 && t.look.path.to_lowercase().contains("scol\\")) { item(true, t!("Разобрать на части"), "", Do::Unpile(t.at.key)) }
             item(n > 0, t!("Действия над выбранными…"), &keys.text(Cmd::Deeds), Do::Deeds);
@@ -1199,7 +1238,7 @@ impl Editor {
                     let f = tools::axes(s, w.local);
                     tools::shift(start, main(start), tools::drag(&c, aspect, *from, m, s.pos, *axis, &f), *axis, &f, &snap)
                 }),
-                Hold::Turn { from, axis, start } => Some(tools::rotate(start, main(start), (m[0] - from[0]) * aspect * h * 0.5, *axis, w.local, &snap)),
+                Hold::Turn { from, axis, start } => Some(tools::rotate(start, main(start), (m[0] - from[0]) * aspect * h * 0.5 * w.handling.turn, *axis, w.local, &snap)),
                 Hold::Scale { from, start } => Some(tools::scale(start, ((m[0] - from[0]) * aspect * 2.0).exp())),
                 _ => None,
             };
@@ -1315,7 +1354,10 @@ impl Editor {
             let m = middle(g);
             // Запас в четверть ячейки, чтобы на границе сцена не прыгала туда и обратно.
             if (0..2).any(|i| (c.target[i] - m[i]).abs() > CELL * 0.75) {
-                w.area = Some(Area::Outside(k, Spot { pos: c.target, ..Default::default() }.grid()));
+                let g = Spot { pos: c.target, ..Default::default() }.grid();
+                w.area = Some(Area::Outside(k, g));
+                // Список ячеек идёт за камерой.
+                if self.general.follow { if let Some(c) = self.s.grid_cell(k, g) { (self.cells_view.world, self.cells_view.cell) = (Some(k), Some(c)) } }
             }
         }
     }
@@ -1323,6 +1365,7 @@ impl Editor {
     fn world_keys(&mut self, ui: &mut Ui, height: f32) -> Option<Do> {
         let keys = self.bound();
         let ctx = ui.ctx().clone();
+        let unhide = self.general.unhide;
         let on = |c: Cmd| keys.hit(&ctx, c);
         let hit = |m: Modifiers, k: K| ui.input_mut(|i| i.consume_key(m, k));
         let (n, c) = (Modifiers::NONE, Modifiers::COMMAND);
@@ -1368,9 +1411,10 @@ impl Editor {
         if on(Cmd::Grass) { w.sight.grass ^= true }
         if on(Cmd::Sky) { w.sight.sky ^= true }
         if on(Cmd::Solids) { w.collisions ^= true }
+        if on(Cmd::Alone) { w.alone ^= true }
         if on(Cmd::Refresh) {
             w.asked = None;
-            return Some(Do::ShowAll);
+            if unhide { return Some(Do::ShowAll) }
         }
         if hit(n, K::Escape) {
             (w.choose, w.want_ref) = (false, None);
@@ -1390,7 +1434,7 @@ impl Editor {
             }
         }
         // Стрелки сдвигают выбранное на шаг сетки, как их видно на экране.
-        let by = if w.grid_on { w.grid } else { 1.0 };
+        let by = if w.grid_on { w.grid } else { w.handling.step };
         let mut go = [0.0f32; 3];
         for (k, x, y, z) in [(K::ArrowRight, 1.0, 0.0, 0.0), (K::ArrowLeft, -1.0, 0.0, 0.0), (K::ArrowUp, 0.0, 1.0, 0.0), (K::ArrowDown, 0.0, -1.0, 0.0), (K::PageUp, 0.0, 0.0, 1.0), (K::PageDown, 0.0, 0.0, -1.0)] {
             if hit(n, k) { go = add(go, [x, y, z]) }
@@ -1521,6 +1565,7 @@ impl Editor {
                 }
             },
             Do::Pile => self.open_pile(),
+            Do::Seam => self.smooth_seams(),
             Do::Unpile(k) => self.unpile(k),
             Do::Deeds => { self.deeds.get_or_insert_default(); }
             Do::Persist(on) => {

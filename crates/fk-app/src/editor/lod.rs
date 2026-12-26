@@ -14,6 +14,9 @@ use std::sync::Arc;
 pub struct Lod {
     pub open: bool,
     pub order: Order,
+    /// Одна плитка: размер и ячейка.
+    pub level: i32,
+    pub cell: [i32; 2],
     worlds: Option<(u64, Vec<(String, Key, bool)>)>,
     work: Option<(Arc<Course>, Job<anyhow::Result<Outcome>>)>,
     pub said: Option<(String, bool)>,
@@ -78,14 +81,36 @@ impl Editor {
             // Сначала мир, открытый в окне мира, иначе первый из правленых.
             self.lod.order.world = self.world.outside();
         }
+        if self.lod.level == 0 { self.lod.level = 4 }
+        if let Some(fk_core::stage::Area::Outside(_, g)) = self.world.area { self.lod.cell = [g.0, g.1] }
     }
-    pub fn make_lod(&mut self) {
-        let (s, data, o) = (self.s.share(), self.data(), self.lod.order.clone());
+    /// Создать одну плитку: «Build Specific Chunk».
+    pub fn lod_one(&mut self) {
+        let o = Order { only: Some((self.lod.level, (self.lod.cell[0], self.lod.cell[1]))), ..self.lod.order.clone() };
+        self.lod_start(move |s, data, names, c| make(s, data, data, names, &o, c));
+    }
+    /// Сетка плитки в файл и обратно.
+    pub fn lod_mesh(&mut self, path: std::path::PathBuf, back: bool) {
+        let Some(w) = self.lod.order.world else { return };
+        let (l, g) = (self.lod.level, (self.lod.cell[0], self.lod.cell[1]));
+        self.lod_start(move |s, data, names, _| {
+            if back { return fk_model::making::import_mesh(s, data, data, names, w, l, g, &std::fs::read_to_string(&path)?) }
+            let (_, text) = fk_model::making::export_mesh(s, data, names, w, l, g)?;
+            fk_core::plugin::write_atomic(&path, text.as_bytes())?;
+            Ok(Outcome { files: 1, bytes: text.len() as u64, ..Default::default() })
+        });
+    }
+    fn lod_start(&mut self, f: impl FnOnce(&Session, &Path, &[String], &Course) -> anyhow::Result<Outcome> + Send + 'static) {
+        let (s, data) = (self.s.share(), self.data());
         let names: Vec<String> = self.s.base.plugins.iter().map(|p| p.name.clone()).collect();
         let course = Arc::new(Course::default());
         let mine = course.clone();
         self.lod.said = None;
-        self.lod.work = Some((course, Job::spawn(&self.work.ctx, move || make(&s, &data, &data, &names, &o, &mine))));
+        self.lod.work = Some((course, Job::spawn(&self.work.ctx, move || f(&s, &data, &names, &mine))));
+    }
+    pub fn make_lod(&mut self) {
+        let o = self.lod.order.clone();
+        self.lod_start(move |s, data, names, c| make(s, data, data, names, &o, c));
     }
     fn poll_lod(&mut self, ctx: &egui::Context) {
         let Some((c, j)) = self.lod.work.take() else { return };
@@ -108,7 +133,7 @@ impl Editor {
         }
     }
     /// Миры по именам; третье — менял ли мир активный плагин.
-    fn lod_worlds(&mut self) -> Vec<(String, Key, bool)> {
+    pub(super) fn lod_worlds(&mut self) -> Vec<(String, Key, bool)> {
         let rev = self.s.revision;
         if self.lod.worlds.as_ref().is_none_or(|w| w.0 != rev) {
             let mut mine: HashSet<Key> = HashSet::new();
@@ -133,6 +158,7 @@ impl Editor {
         if self.lod.order.world.is_none() { self.lod.order.world = worlds.iter().find(|w| w.2).map(|w| w.1) }
         let from = self.lod.order.world.map(|w| (w, lender(&self.s, w))).filter(|x| x.0 != x.1).map(|x| self.s.describe(x.1));
         let (mut open, mut go, mut stop) = (true, false, false);
+        let mut act: Option<fn(&mut Editor)> = None;
         egui::Window::new(t!("Дальняя земля (LOD)")).open(&mut open).collapsible(false).default_width(520.0).show(ctx, |ui| {
             let l = &mut self.lod;
             ui.label(t!("Плитки, которые игра показывает там, где ячейки ещё не загружены."));
@@ -171,6 +197,31 @@ impl Editor {
             } else if ui.add_enabled(l.order.world.is_some() && l.order.levels.contains(&true) && from.is_none(), egui::Button::new(RichText::new(t!("Создать")).strong())).clicked() {
                 go = true;
             }
+            ui.separator();
+            ui.collapsing(t!("Одна плитка"), |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(t!("Ячеек в плитке"));
+                    for n in LEVELS { ui.radio_value(&mut l.level, n, n.to_string()); }
+                    ui.label(t!("в ней ячейка: X"));
+                    named(ui.add(egui::DragValue::new(&mut l.cell[0]).range(-1024..=1023)), t!("Ячейка плитки X"));
+                    ui.label("Y");
+                    named(ui.add(egui::DragValue::new(&mut l.cell[1]).range(-1024..=1023)), t!("Ячейка плитки Y"));
+                });
+                let ready = l.work.is_none() && l.order.world.is_some() && from.is_none();
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(ready, egui::Button::new(t!("Создать плитку"))).on_hover_text(t!("То, что отмечено выше: земля, предметы, деревья")).clicked() { act = Some(|e| e.lod_one()) }
+                    if ui.add_enabled(ready, egui::Button::new(t!("Сохранить сетку…"))).on_hover_text(t!("Земля и вода плитки в файл .obj для Blender")).clicked() {
+                        act = Some(|e| {
+                            let name = format!("{}.{}.{}.{}.obj", e.lod.order.world.and_then(|w| e.s.row(w)).map(|r| r.edid.to_string()).unwrap_or_default(), e.lod.level, e.lod.cell[0], e.lod.cell[1]);
+                            if let Some(p) = rfd::FileDialog::new().set_file_name(name).add_filter("OBJ", &["obj"]).save_file() { e.lod_mesh(p, false) }
+                        });
+                    }
+                    if ui.add_enabled(ready, egui::Button::new(t!("Вернуть сетку…"))).on_hover_text(t!("Поставить сетку из .obj вместо посчитанной. Следующее создание плитки её заменит")).clicked() {
+                        act = Some(|e| if let Some(p) = rfd::FileDialog::new().add_filter("OBJ", &["obj"]).pick_file() { e.lod_mesh(p, true) });
+                    }
+                });
+            });
+            if ui.add_enabled(l.order.world.is_some(), egui::Button::new(t!("Предметы дальней земли…"))).on_hover_text(t!("Сколько треугольников добавляет каждый предмет, от самых тяжёлых")).clicked() { act = Some(|e| e.start_check(checks::Check::Far)) }
             if let Some((t, bad)) = &l.said {
                 ui.colored_label(if *bad { ACCENT } else { OKC }, t);
             }
@@ -180,5 +231,6 @@ impl Editor {
             if let Some((c, _)) = &self.lod.work { c.stop.store(true, Ordering::Relaxed) }
         }
         if go { self.make_lod() }
+        if let Some(f) = act { f(self) }
     }
 }

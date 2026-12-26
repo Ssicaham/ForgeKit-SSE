@@ -66,6 +66,10 @@ pub fn recovery_dir() -> PathBuf {
 
 impl Editor {
     /// Есть незаконченная работа в фоне.
+    /// Идёт долгая правка: до её конца плагин менять нельзя.
+    pub(super) fn editing(&self) -> bool {
+        self.work.heavy.is_some()
+    }
     pub fn busy(&self) -> bool {
         let w = &self.work;
         self.lib_rx.is_some() || w.saving.is_some() || w.checking.is_some() || w.finding.is_some() || w.heavy.is_some() || w.copying.is_some()
@@ -82,6 +86,11 @@ impl Editor {
         let scripts = match self.save_scripts() {
             Ok(t) => Scripts { text: t.map(|t| format!(" · {t}")).unwrap_or_default(), ok: true },
             Err(e) => Scripts { text: format!(" · {e}"), ok: false },
+        };
+        let scripts = match self.save_flow() {
+            Ok(None) => scripts,
+            Ok(Some(t)) => Scripts { text: format!("{} · {t}", scripts.text), ok: scripts.ok },
+            Err(e) => Scripts { text: format!("{} · {e}", scripts.text), ok: false },
         };
         let path = &self.s.plugin(self.s.active.idx).path;
         if !force && !self.s.dirty() && path.exists() {

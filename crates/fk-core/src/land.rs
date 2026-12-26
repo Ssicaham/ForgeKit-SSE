@@ -139,7 +139,7 @@ fn share(layers: &mut [Layer]) {
 }
 
 /// Прочитанная земля: распаковывать её при каждой правке расстановки незачем.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Lands(FxHashMap<(Key, Key), (usize, Arc<Land>)>);
 
 impl Session {

@@ -26,15 +26,28 @@ pub struct Handling {
     pub speed: f32,
     pub smooth: bool,
     pub invert: bool,
+    /// То же по горизонтали.
+    pub mirror: bool,
     /// Угол обзора по высоте, в градусах.
     pub fov: f32,
     pub hint: bool,
+    /// Скорость приближения и сдвига камеры.
+    pub zoom: f32,
+    pub pan: f32,
+    /// Скорость поворота предмета мышью.
+    pub turn: f32,
+    /// Шаг стрелок без сетки, в единицах игры.
+    pub step: f32,
+    /// Размер ручек.
+    pub gizmo: f32,
+    /// Сколько ячеек снаружи загружать в каждую сторону: 2 — квадрат 5 на 5.
+    pub near: i32,
     /// Человек уже выбрал управление или закрыл вопрос.
     pub asked: bool,
 }
 impl Default for Handling {
     fn default() -> Handling {
-        Handling { style: Style::Modern, keys: Style::Modern, look: 1.0, speed: 1.0, smooth: true, invert: false, fov: 57.0, hint: true, asked: false }
+        Handling { style: Style::Modern, keys: Style::Modern, look: 1.0, speed: 1.0, smooth: true, invert: false, mirror: false, fov: 57.0, hint: true, zoom: 1.0, pan: 1.0, turn: 1.0, step: 1.0, gizmo: 1.0, near: fk_core::stage::AROUND, asked: false }
     }
 }
 impl Handling {
@@ -48,11 +61,20 @@ impl Handling {
         fix(&mut h.look, 0.1, 5.0, 1.0);
         fix(&mut h.speed, 0.1, 10.0, 1.0);
         fix(&mut h.fov, 30.0, 100.0, 57.0);
+        for v in [&mut h.zoom, &mut h.pan, &mut h.turn] { fix(v, 0.1, 10.0, 1.0) }
+        fix(&mut h.step, 0.1, 1024.0, 1.0);
+        fix(&mut h.gizmo, 0.4, 3.0, 1.0);
+        h.near = h.near.clamp(0, 4);
         h
     }
     pub(super) fn save(&self) -> std::io::Result<()> {
         std::fs::create_dir_all(env::config_dir())?;
         std::fs::write(Handling::file(), ron::to_string(self).unwrap())
+    }
+    fn sign(flip: bool) -> f32 { if flip { -1.0 } else { 1.0 } }
+    /// Во сколько раз и в какую сторону мышь поворачивает камеру: по горизонтали и по вертикали.
+    pub(super) fn turns(&self) -> [f32; 2] {
+        [self.look * Handling::sign(self.mirror), self.look * Handling::sign(self.invert)]
     }
     pub fn modern(&self) -> bool {
         self.style == Style::Modern
@@ -152,13 +174,12 @@ impl World {
                 self.drive.pace = (self.drive.pace + wheel / 40.0).clamp(-16.0, 16.0);
                 let quick = if mods.shift { 4.0 } else { 1.0 } * if mods.command { 0.25 } else { 1.0 };
                 let v = self.cruise() * quick;
-                let (look, invert, smooth) = (self.handling.look, self.handling.invert, self.handling.smooth);
+                let (look, smooth) = (self.handling.turns(), self.handling.smooth);
                 let c = self.cam.as_mut().unwrap();
                 let eye = c.eye();
-                let up = if invert { -1.0 } else { 1.0 };
                 // Без перспективы глаза нет: вид поворачивается вокруг своей середины.
                 let hub = if c.fov > 0.0 { eye } else { c.target };
-                c.turn_about(hub, d.x * 0.0035 * look, d.y * 0.0035 * look * up);
+                c.turn_about(hub, d.x * 0.0035 * look[0], d.y * 0.0035 * look[1]);
                 let (side, top, ahead) = c.axes();
                 let ahead = if c.fov > 0.0 { ahead } else { top };
                 let mut want: V3 = std::array::from_fn(|i| ahead[i] * go[0] + side[i] * go[1] + if i == 2 { go[2] } else { 0.0 });
@@ -181,12 +202,13 @@ impl World {
         }
         if !left { self.drive.around = None }
         if let Some(p) = self.drive.around {
-            let (look, up) = (self.handling.look, if self.handling.invert { -1.0 } else { 1.0 });
-            self.cam.as_mut().unwrap().turn_about(p, delta.x * 0.006 * look, delta.y * 0.006 * look * up);
+            let look = self.handling.turns();
+            self.cam.as_mut().unwrap().turn_about(p, delta.x * 0.006 * look[0], delta.y * 0.006 * look[1]);
             return true;
         }
         if mods.alt && right && (r.dragged_by(B::Secondary) || r.hovered()) {
-            self.cam.as_mut().unwrap().dolly((delta.x - delta.y) * 0.006);
+            let k = self.handling.zoom;
+            self.cam.as_mut().unwrap().dolly((delta.x - delta.y) * 0.006 * k);
             self.drive.landed = delta != egui::Vec2::ZERO;
             return true;
         }
@@ -194,7 +216,8 @@ impl World {
         let space = over && ui.input(|i| i.key_down(K::Space)) && !ctx.egui_wants_keyboard_input();
         let pan = r.dragged_by(B::Middle) || space;
         if pan && delta != egui::Vec2::ZERO {
-            self.cam.as_mut().unwrap().pan(delta.x / h, delta.y / h);
+            let k = self.handling.pan / h;
+            self.cam.as_mut().unwrap().pan(delta.x * k, delta.y * k);
         }
         if let (true, Some(m)) = (r.hovered() && wheel != 0.0, mouse) {
             let eye = self.cam.unwrap().eye();
@@ -202,8 +225,9 @@ impl World {
             let same = self.drive.toward.filter(|t| t.0.distance(m) < 2.0 && now - t.2 < 0.4 && (0..3).map(|i| (t.1[i] - eye[i]).powi(2)).sum::<f32>() > 90.0 * 90.0).map(|t| t.1);
             let p = same.or_else(|| self.under(to(m), aspect, &[], true).map(|u| u.1));
             self.drive.toward = p.map(|p| (m, p, now));
+            let k = wheel * 0.004 * self.handling.zoom;
             let c = self.cam.as_mut().unwrap();
-            match p { Some(p) => c.dolly_to(p, wheel * 0.004), None => c.dolly(wheel * 0.004) }
+            match p { Some(p) => c.dolly_to(p, k), None => c.dolly(k) }
         }
         pan
     }
@@ -255,7 +279,6 @@ impl Editor {
     }
     /// Раздел «Камера» в настройках.
     pub(super) fn handling_ui(ui: &mut Ui, h: &mut Handling) {
-        ui.strong(t!("Окно мира: камера и клавиши"));
         ui.horizontal(|ui| {
             ui.label(t!("Камера"));
             ui.selectable_value(&mut h.style, Style::Modern, t!("Современная")).on_hover_text(t!("Зажмите правую кнопку: мышь смотрит вокруг, WASD — полёт. Как в Unreal и Unity"));
@@ -266,23 +289,46 @@ impl Editor {
             ui.selectable_value(&mut h.keys, Style::Modern, "W, E, R").on_hover_text(t!("W сдвиг, E поворот, R размер · F к выбранному · End на поверхность"));
             ui.selectable_value(&mut h.keys, Style::Ck, "E, W, 2").on_hover_text(t!("E сдвиг, W поворот, 2 размер · Shift+F к выбранному · F на поверхность"));
         });
-        ui.add_enabled_ui(h.style == Style::Modern, |ui| {
-            egui::Grid::new("camera").num_columns(2).show(ui, |ui| {
-                let row = |ui: &mut Ui, t: &str, v: &mut f32, r: std::ops::RangeInclusive<f32>, log: bool, tail: &str| {
-                    ui.label(t);
-                    named(ui.add(egui::Slider::new(v, r).logarithmic(log).max_decimals(1).suffix(tail)), t);
-                    ui.end_row();
-                };
-                row(ui, t!("Скорость полёта"), &mut h.speed, 0.1..=10.0, true, "×");
-                row(ui, t!("Чувствительность мыши"), &mut h.look, 0.1..=5.0, true, "×");
-            });
-            ui.checkbox(&mut h.smooth, t!("Плавный разгон и остановка"));
+        let modern = h.style == Style::Modern;
+        egui::Grid::new("camera").num_columns(2).show(ui, |ui| {
+            let row = |ui: &mut Ui, on: bool, t: &str, v: &mut f32, r: std::ops::RangeInclusive<f32>| {
+                ui.label(t);
+                named(ui.add_enabled(on, egui::Slider::new(v, r).logarithmic(true).max_decimals(1).suffix("×")), t);
+                ui.end_row();
+            };
+            row(ui, modern, t!("Скорость полёта"), &mut h.speed, 0.1..=10.0);
+            row(ui, true, t!("Чувствительность мыши"), &mut h.look, 0.1..=5.0);
+            row(ui, true, t!("Скорость приближения"), &mut h.zoom, 0.1..=10.0);
+            row(ui, true, t!("Скорость сдвига"), &mut h.pan, 0.1..=10.0);
+        });
+        ui.add_enabled(modern, egui::Checkbox::new(&mut h.smooth, t!("Плавный разгон и остановка")));
+        ui.horizontal(|ui| {
             ui.checkbox(&mut h.invert, t!("Вертикаль наоборот"));
+            ui.checkbox(&mut h.mirror, t!("Горизонталь наоборот"));
         });
         ui.horizontal(|ui| {
             ui.label(t!("Угол обзора"));
             named(ui.add(egui::Slider::new(&mut h.fov, 30.0..=100.0).max_decimals(0).suffix("°")), t!("Угол обзора"));
         });
+    }
+    /// Раздел «Окно мира» в настройках.
+    pub(super) fn world_options(ui: &mut Ui, h: &mut Handling, g: &mut options::General) {
+        egui::Grid::new("objects").num_columns(2).show(ui, |ui| {
+            for (t, v, r) in [(t!("Скорость поворота предмета"), &mut h.turn, 0.1..=10.0), (t!("Размер ручек"), &mut h.gizmo, 0.4..=3.0)] {
+                ui.label(t);
+                named(ui.add(egui::Slider::new(v, r).logarithmic(true).max_decimals(1).suffix("×")), t);
+                ui.end_row();
+            }
+            ui.label(t!("Шаг стрелок без сетки"));
+            named(ui.add(egui::DragValue::new(&mut h.step).range(0.1..=1024.0).max_decimals(1)), t!("Шаг стрелок без сетки"));
+            ui.end_row();
+            ui.label(t!("Ячеек вокруг камеры"));
+            let name = |n: i32| format!("{0} × {0}", n * 2 + 1);
+            named(egui::ComboBox::from_id_salt("near").selected_text(name(h.near)).show_ui(ui, |ui| for n in 0..=4 { ui.selectable_value(&mut h.near, n, name(n)); }).response, t!("Ячеек вокруг камеры")).on_hover_text(t!("Сколько внешних ячеек загружать сразу. Больше — дольше и тяжелее для видеокарты"));
+            ui.end_row();
+        });
         ui.checkbox(&mut h.hint, t!("Подсказка с клавишами внизу окна мира"));
+        ui.checkbox(&mut g.unhide, t!("«Прочитать сцену заново» показывает и скрытые объекты"));
+        ui.checkbox(&mut g.follow, t!("Список ячеек идёт за камерой"));
     }
 }

@@ -3506,7 +3506,6 @@ CSMD (служебное)	CSMD (internal)
 Зажмите правую кнопку: мышь смотрит вокруг, WASD — полёт. Как в Unreal и Unity	Hold the right button: the mouse looks around, WASD flies. As in Unreal and Unity
 Shift+мышь — облёт, пробел+мышь — сдвиг. Клавиши и правая кнопка как в CK	Shift+mouse to orbit, Space+mouse to pan. Keys and the right button as in the CK
 Поменять можно в «Правка → Настройки».	You can change it in Edit → Settings.
-Окно мира: камера и клавиши	World window: camera and keys
 Камера	Camera
 Клавиши ручек	Gizmo keys
 W сдвиг, E поворот, R размер · F к выбранному · End на поверхность	W move, E rotate, R scale · F to the selection · End drop to surface
@@ -3843,5 +3842,458 @@ EditorID мира	EditorID of the world
 после {x} нужно значение	{x} needs a value
 уровень — число от 1 до 255	the level is a number from 1 to 255
 уровни: 4, 8, 16, 32 через запятую	levels: 4, 8, 16, 32 separated by commas
-ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.	ForgeKit without a window.\n\nChecks, no files are changed:\n  verify Data | Mod.esp        can the plugins be read\n  check Data Mod.esp           errors of the plugin\n  navmesh Data Mod.esp         errors of the navmeshes\n  report Data Mod.esp REPORT   {} [--all] [--level N] [--out file]\n\nBuilding a mod, previous files are copied to backups:\n  faces Data Mod.esp           NPC faces that are missing or stale [--all]\n  lod Data Mod.esp WORLD       distant land [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Mod.esp             quests that start with the game\n  pack Data Mod.esp            BSA archive [--sources] [--one] [--plain]\n  texts Data Mod.esp FOLDER    exports to tables [names] [--all]\n  esl Data Mod.esp             make the plugin light\n\nLanguage: --lang ru or --lang en. Exit code: 0 fine, 1 errors were found, 2 failed.
+ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--interiors] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nБольшой мир: world Data Мод.esp МИР ДЕЙСТВИЕ, вместо мира можно rooms — помещения\n  {}\n  Ячейки: правленные плагином, --cells запад,юг,восток,север или --whole\n  navmesh [--over empty|auto|all] [--covers]; join [--force]; no-… [--auto]\n  move --by восток,север[,вверх] [--what refs,navs,land,cell]; map-in ФАЙЛ [--black N --white N]\n  mesh-out, mesh-in ФАЙЛ.obj --cell x,y [--level 4]\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.	ForgeKit without a window.\n\nChecks, no files are changed:\n  verify Data | Mod.esp        can the plugins be read\n  check Data Mod.esp           errors of the plugin\n  navmesh Data Mod.esp         errors of the navmeshes\n  report Data Mod.esp REPORT   {} [--all] [--interiors] [--level N] [--out file]\n\nBuilding a mod, previous files are copied to backups:\n  faces Data Mod.esp           NPC faces that are missing or stale [--all]\n  lod Data Mod.esp WORLD       distant land [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Mod.esp             quests that start with the game\n  pack Data Mod.esp            BSA archive [--sources] [--one] [--plain]\n  texts Data Mod.esp FOLDER    exports to tables [names] [--all]\n  esl Data Mod.esp             make the plugin light\n\nLarge world: world Data Mod.esp WORLD ACTION, use rooms instead of a world for interiors\n  {}\n  Cells: changed by the plugin, --cells west,south,east,north or --whole\n  navmesh [--over empty|auto|all] [--covers]; join [--force]; no-… [--auto]\n  move --by east,north[,up] [--what refs,navs,land,cell]; map-in FILE [--black N --white N]\n  mesh-out, mesh-in FILE.obj --cell x,y [--level 4]\n\nLanguage: --lang ru or --lang en. Exit code: 0 fine, 1 errors were found, 2 failed.
 Ничего не найдено	Nothing found
+Вещь	Item
+Состояние, %	Condition, %
+Обновить тон кожи	Update skin tone
+Маркеры карты	Map markers
+{} (объектов: {n})	{} (objects: {n})
+Сгладить стык моделей ({})	Smooth the seam between models ({})
+Тон лица	Face tone
+Тон тела	Body tone
+нечего менять	nothing to change
+модель старого Skyrim: у неё другая запись вершин	this is an old Skyrim model: its vertices are stored differently
+Сгладить стык моделей	Smooth the seam between models
+Сглаживание стыка	Smoothing the seam
+нужны хотя бы две статики с моделями. {}	at least two statics with models are needed. {}
+у выбранных моделей нет общих точек: они не сходятся вплотную	the selected models share no points: they do not meet edge to edge
+Стык сглажен: общих точек {p}, новых моделей {n}. Ctrl+Z вернёт прежние{}	Seam smoothed: {p} shared points, {n} new models. Ctrl+Z brings the old ones back{}
+. Пропущено: {}	. Skipped: {}
+Загрузить каждую ячейку	Load every cell
+Тон кожи лица и тела	Skin tone of face and body
+Состояние вещей	Item condition
+Прочитать модели, навмеш и объекты всех ячеек по очереди	Reads the models, navmesh and objects of every cell in turn
+NPC, у которых тело другого цвета, чем лицо	NPCs whose body has a different colour than the face
+У каких вещей в сундуках, списках и у NPC записано состояние в процентах	Items in containers, lists and on NPCs that have a condition in percent
+только помещения	interiors only
+ячеек {} из {n}	cells: {} of {n}
+Тон тела и лица уже совпадает или окраски лица нет	Body and face already match, or there is no face tint
+Тон кожи обновлён у NPC: {n}. Отмена — Ctrl+Z	Skin tone updated for {n} NPCs. Undo with Ctrl+Z
+Только эта ячейка	This cell only
+Без соседних ячеек и дальней земли	Without neighbouring cells and distant land
+Скорость приближения	Zoom speed
+Скорость сдвига	Pan speed
+Скорость поворота предмета	Object rotation speed
+Размер ручек	Gizmo size
+Шаг стрелок без сетки	Arrow key step without the grid
+Ячеек вокруг камеры	Cells around the camera
+Сколько внешних ячеек загружать сразу. Больше — дольше и тяжелее для видеокарты	How many exterior cells to load at once. More takes longer and loads the video card more
+«Прочитать сцену заново» показывает и скрытые объекты	"Reload scene" also shows hidden objects
+Список ячеек идёт за камерой	The cell list follows the camera
+Копия на случай сбоя: раз в	Crash recovery copy: every
+Редактор скриптов: буквы	Script editor: text
+фон	background
+Цвет букв	Text colour
+Цвет фона	Background colour
+Обычные цвета	Default colours
+Вы сменили: {}	You have changed: {}
+стык и так ровный: общих точек {}, направления в них одинаковы	the seam is already even: {} shared points with identical directions
+Правка мира	World editing
+Программа	Program
+Горизонталь наоборот	Invert horizontal
+это не мир	this is not a worldspace
+Наибольшие высоты ({n})	Max heights ({n})
+пересчитать нормали	recalculate normals
+прямоугольник больше 65 536 ячеек	the rectangle is larger than 65,536 cells
+сдвиг нулевой	the shift is zero
+сдвиг по высоте слишком большой	the height shift is too large
+в этом прямоугольнике нет ни одной ячейки	there are no cells in this rectangle
+Перенести ячейки ({})	Move cells ({})
+Очистить ячейки ({})	Clear cells ({})
+Карта высот: ячеек {}	Heightmap: {} cells
+карта высот — это файл .png, .tif, .raw, .r16 или .r32	a heightmap is a .png, .tif, .raw, .r16 or .r32 file
+размер карты высот не сходится с её данными	the size of the heightmap does not match its data
+в карте высот есть точки без высоты	the heightmap has points without a height
+файл PNG не читается	the PNG file cannot be read
+карта высот слишком большая	the heightmap is too large
+файл TIFF не читается	the TIFF file cannot be read
+такой TIFF не поддерживается: нужны 8, 16 или 32 бита на точку	this TIFF is not supported: 8, 16 or 32 bits per point are needed
+в файле {n} точек: карта не квадратная, укажите её ширину и высоту	the file has {n} points: the map is not square, give its width and height
+ · колесо — ближе, правая кнопка — двигать, Alt+щелчок — взять высоту	 · wheel zooms, right button pans, Alt+click picks the height
+. Навмеш, наибольшие высоты и дальняя земля остались прежними: обновите их	. The navmesh, max heights and distant land are unchanged: update them
+. Слишком крутых точек опущено: {}	. Points lowered because they were too steep: {}
+PNG, TIFF или RAW: 8, 16 или 32 бита	PNG, TIFF or RAW: 8, 16 or 32 bits
+{} × {} точек	{} × {} points
+Без галочки точка файла ложится в точку земли, начиная с юго-запада. На ячейку нужно 32 точки	Without this, a point of the file becomes a point of the land, starting from the southwest. A cell needs 32 points
+Без этого на границе прямоугольника земля соседей поднимется или опустится до карты	Without this, neighbouring land at the border rises or falls to meet the map
+Бугры	Mounds
+В файл…	To file…
+Верх файла — юг	Top of the file is south
+Взять землю этого прямоугольника. Несохранённая карта пропадёт	Read the land of this rectangle. An unsaved map is lost
+Взять эти высоты	Use these heights
+Во всём прямоугольнике	In the whole rectangle
+Во сколько раз	Multiply by
+Восток	East
+Выберите мир	Choose a worldspace
+Выделить участок	Select an area
+Высота белого	Height of white
+Высота единицы	Height of one unit
+Высота нуля	Height of zero
+Высота чёрного	Height of black
+Высоты	Heights
+Высоты взяты из {name}	Heights taken from {name}
+Высоты от {:.0} до {:.0}	Heights from {:.0} to {:.0}
+Высоты целиком	All heights
+Дождь	Rain
+Заменить	Replace
+Запад	West
+Записать в плагин	Write to plugin
+Земля записана: ячеек {}, из них новых {}. Отмена — Ctrl+Z	Land written: {} cells, {} of them new. Undo with Ctrl+Z
+Земля становится шумом	The land becomes the noise
+Изгиб	Warp
+Иначе — только там, где карта изменилась	Otherwise only where the map has changed
+Карта {} × {} записана: {}. Чёрный — {:.0}, белый — {:.0}	Map {} × {} written: {}. Black is {:.0}, white is {:.0}
+Карта высот	Heightmap
+Карта высот…	Heightmap…
+Карта из файла	Map from file
+Карта мира	World map
+Карта не отличается от земли мира	The map is the same as the land of the world
+Кисть	Brush
+Команды ниже действуют на всю карту. Участок выделяется кистью «Выделить участок».	The commands below work on the whole map. Use the brush "Select an area" to limit them.
+Мир карты высот	World of the heightmap
+Мягкость края	Falloff
+На высоту	To height
+На сколько	Add
+Новый посев	New seed
+Одной отменой. Текстуры и цвета земли не меняются	In one undo step. Land textures and colours do not change
+Опустить	Lower
+Осадок	Sedimentation
+Основа	Base offset
+Остановлено, карта прежняя	Stopped, the map is unchanged
+Осыпь круче	Crumbles above
+Отменить на карте	Undo on the map
+Повторить на карте	Redo on the map
+Подвести края к соседней земле	Fit the edges to neighbouring land
+Поднять	Raise
+Подробность	Octaves
+Посев	Seed
+Прочитать	Read
+Размах высот	Amplitude
+Размер форм	Feature size
+Размыв	Erosion
+Размыть	Erode
+Растянуть на весь прямоугольник	Stretch over the whole rectangle
+Рядом появится .txt: какой высоте отвечают чёрный и белый	A .txt is written next to it: which heights black and white stand for
+Сгладить всё	Smooth all
+Сглаживание	Smoothing
+Север	North
+Снять	Clear
+Создавать землю, где её нет	Create land where there is none
+Унос земли	Erosion rate
+Участок {} × {} точек	Area of {} × {} points
+Холмы	Hills
+Хребты	Ridges
+Чтение земли	Reading the land
+Шероховатость	Persistence
+Шум	Noise
+Шум кистью	Noise brush
+Шум ложится поверх земли	The noise is added to the land
+Юг	South
+Ячейка {}, {} · место {:.0}, {:.0} · высота {:.0} · {foot}	Cell {}, {} · position {:.0}, {:.0} · height {:.0} · {foot}
+Ячейки: X	Cells: X
+Навмеш мира	World navmesh
+Навмеш помещений	Navmesh of interiors
+Наибольшие высоты	Max heights
+расчёт прервался, подробности в crash.log	the calculation was interrupted, see crash.log
+ходить здесь негде	there is nowhere to walk here
+Навмеш: пометка «построен автоматически» ({})	Navmesh: "generated automatically" mark ({})
+записывать нечего: ни одного навмеша не построено	nothing to write: no navmesh was generated
+Навмеш: построить ({})	Navmesh: generate ({})
+Навмеш: связать ({n})	Navmesh: finalize ({n})
+Сторон не связано	Unlinked edges
+Переходов в никуда	Dead links
+Дверей без навмеша	Doors without navmesh
+Соседей	Neighbours
+Дверей	Doors
+Укрытий	Cover
+Ошибок	Errors
+Автоматический	Automatic
+Кусков	Pieces
+Навмеш: удалить ({})	Navmesh: delete ({})
+убрать укрытия	remove cover
+убрать острова	remove islands
+Навмеш: {what} ({})	Navmesh: {what} ({})
+выбран весь навмеш: отделять нечего	the whole navmesh is selected: there is nothing to separate
+Навмеш: отделить выбранное	Navmesh: separate selection
+Дойти	Walk there
+Укрыться	Take cover
+Убежать	Flee
+Скрыться из виду	Hide
+Отскочить	Dodge
+Что видно	Line of sight
+Ближайшая точка	Closest point
+Пройти по прямой	Straight line
+Дойдёт ли NPC от начала до конца	Whether an NPC gets from the start to the end
+Ближайшее укрытие, стена которого стоит между NPC и врагом. Укрытия нужно сначала найти: Построить → Найти укрытия	The nearest cover whose wall is between the NPC and the enemy. Cover has to be found first: Generate → Find cover
+Куда NPC убежит от врага на заданное расстояние, не приближаясь к нему	Where the NPC runs to get this far from the enemy without coming near it
+Ближайшее место, которого враг не видит	The nearest place the enemy cannot see
+Есть ли куда отскочить в сторону от врага: влево и вправо	Whether there is room to leap aside from the enemy: left and right
+Зелёные треугольники видны из начала, красные — нет	Green triangles are visible from the start, red ones are not
+Ближайшая к отмеченному месту точка навмеша	The navmesh point closest to the marked place
+Можно ли пройти от начала до конца по прямой, не сойдя с навмеша	Whether one can walk straight from the start to the end without leaving the navmesh
+поставьте вторую точку	place the second point
+Укрытий от врага рядом: {}. До ближайшего {:.0} единиц	Cover from the enemy nearby: {}. The nearest is {:.0} units away
+Рядом нет ни одного укрытия	There is no cover nearby
+Укрытий рядом {}, но от этого врага ни одно не закрывает	Cover nearby: {}, but none of it shields from this enemy
+Убежит: путь {:.0} единиц, от врага {:.0}	Gets away: the path is {:.0} units, {:.0} from the enemy
+Убежать на {far:.0} некуда: дальше всего от врага {l:.0}	Cannot get {far:.0} away: the farthest place is {l:.0} from the enemy
+Идти некуда	Nowhere to go
+Враг и так не видит NPC	The enemy cannot see the NPC anyway
+Скроется: путь {:.0} единиц	Hides: the path is {:.0} units
+Ближе {far:.0} единиц скрыться негде	Nowhere to hide within {far:.0} units
+влево	left
+вправо	right
+Отскочить некуда	No room to dodge
+Отскочит: {}	Dodges: {}
+Видно треугольников: {n} из {}{}	Visible triangles: {n} of {}{}
+. Вторая точка видна	. The second point is visible
+. Вторая точка не видна	. The second point is not visible
+До навмеша {:.0} единиц	The navmesh is {:.0} units away
+Пройдёт по прямой: {all:.0} единиц	Walks straight: {all:.0} units
+По прямой пройдёт {:.0} из {all:.0} единиц	Walks straight for {:.0} of {all:.0} units
+Враг:	Enemy:
+Выберите треугольник (T) и поставьте точки.	Select a triangle (T) and place the points.
+Куски, с которых никуда не уйти	Pieces that lead nowhere
+Навмеш считается сделанным вручную	The navmesh counts as made by hand
+Не дальше	Within
+Отделить выбранное в свой навмеш	Move selection to a separate navmesh
+Пометить построенным автоматически	Mark as generated automatically
+Пометка снята у навмешей: {n}	Mark removed from {n} navmeshes
+Помечено навмешей: {n}	Navmeshes marked: {n}
+Построение мира вправе заменить такой навмеш	World generation may replace such a navmesh
+Проба	Test
+Проход между ними остаётся	The passage between them stays
+Расстояние пробы	Test distance
+Снять пометку	Remove the mark
+Убежать на	Get away by
+Убрано кусков: {}	Pieces removed: {}
+Убрать все укрытия	Remove all cover
+Убрать острова	Remove islands
+Удалено навмешей: {n}	Navmeshes deleted: {n}
+Удалить навмеш ячейки	Delete the navmesh of the cell
+Укрытия убраны у навмешей: {n}	Cover removed from {n} navmeshes
+Цвет от синего к красному: чем краснее, тем дальше или дороже	Colours from blue to red: the redder, the farther or costlier
+Что показать у пути	What to show for the path
+поставьте первую точку	place the first point
+пройдено и осталось	cost and heuristic together
+сколько осталось	heuristic: how much is left
+сколько пройдено	cost: how far it is
+стороны, через которые прошёл	edges the path goes through
+только путь	path only
+Большой мир	Large world
+Перенос и удаление ячеек	Move and delete cells
+Высоты и нормали	Heights and normals
+Остановлено, плагин прежний	Stopped, the plugin is unchanged
+Строить нечего: у всех этих ячеек уже есть навмеш	Nothing to generate: all these cells already have a navmesh
+Ни одного навмеша построить не вышло, причины в журнале	No navmesh could be generated, see the log for the reasons
+Связывание	Finalizing
+Навмеш построен в ячейках: {n}. Переходов {}, дверей {}. Отмена — Ctrl+Z	Navmesh generated in {n} cells. Links: {}, doors: {}. Undo with Ctrl+Z
+. Без навмеша осталось: {bad}, причины в журнале	. Left without a navmesh: {bad}, see the log
+Связывание навмеша	Finalizing navmesh
+Всё уже связано	Everything is already linked
+Связано ячеек: {n}. Новых переходов {}, убрано мёртвых {}, дверей {}	Cells finalized: {n}. New links {}, dead links removed {}, doors {}
+Чистка навмеша	Cleaning navmesh
+Удалено навмешей: {}	Navmeshes deleted: {}
+Убрано островов: {}, навмешей изменено {}	Islands removed: {}, navmeshes changed {}
+Укрытия убраны у навмешей: {}	Cover removed from {} navmeshes
+Перенос ячеек	Moving cells
+Перенесено ячеек: {}. Объектов {}, навмешей {}, земли {}. Отмена — Ctrl+Z	Cells moved: {}. Objects {}, navmeshes {}, land {}. Undo with Ctrl+Z
+. Чужая земля выровнена: {}	. Land of other plugins flattened: {}
+. Свяжите навмеш и обновите наибольшие высоты	. Finalize the navmesh and update the max heights
+Удаление ячеек	Deleting cells
+Очищено ячеек: {}. Объектов удалено {}, отключено чужих {}, навмешей {}, земли {}. Отмена — Ctrl+Z	Cells cleared: {}. Objects deleted {}, objects of other plugins disabled {}, navmeshes {}, land {}. Undo with Ctrl+Z
+Наибольшие высоты: просмотрено ячеек {all}, изменено {n}	Max heights: {all} cells checked, {n} changed
+Нормали земли	Land normals
+Нормали и так верны	The normals are already correct
+Нормали пересчитаны у ячеек: {n}	Normals recalculated in {n} cells
+Мир для большой работы	World for large operations
+открытая в окне мира	open in the world window
+правленные моим плагином	changed by my plugin
+прямоугольник	rectangle
+регион {}	region {}
+весь мир	whole world
+помещения моего плагина	interiors of my plugin
+все помещения	all interiors
+Какие ячейки	Which cells
+Правка затронет и чужие ячейки: они перейдут в ваш плагин.	This also changes cells of other plugins: they are copied into yours.
+Наибольшие высоты: до какой высоты в каждом месте что-нибудь есть. Считаются земля, вода и столкновения предметов.	Max heights: how high something reaches in each place. Land, water and collision of objects are counted.
+Записать наибольшие высоты	Write max heights
+Во всех мирах	In all worlds
+Ячейки, правленные вашим плагином; при выборе «весь мир» — все	Cells changed by your plugin; all cells if "whole world" is chosen
+Нормали земли: по ним считается её освещение. Пересчёт нужен после правки другой программой.	Land normals: its lighting depends on them. Recalculate them after editing in another program.
+Пересчитать нормали	Recalculate normals
+ячеек: {}	cells: {}
+Где	Where
+навмеша нет	there is no navmesh
+нет или построен автоматически	none, or generated automatically
+Сделанное вручную не меняется	Hand-made navmeshes are not changed
+везде заново	everywhere anew
+Сразу найти укрытия	Find cover as well
+Размеры…	Sizes…
+Отступ от стен, рост, ступень и точность — те же, что у построения одной ячейки	Distance to walls, height, step and precision are the same as for one cell
+Связать и проверить	Finalize and check
+Связать заново и то, что уже связано	Finalize again even if already linked
+Что не связано	What is not linked
+Таблица ячеек, которые нужно связать	Table of cells that need finalizing
+Только у построенного автоматически	Only what was generated automatically
+Навмеши	Navmeshes
+Чужие прячутся под землю: удалять их опасно	Those of other plugins are hidden underground: deleting them is dangerous
+Острова	Islands
+Укрытия	Cover
+Что	What
+объекты	objects
+навмеш	navmesh
+земля	land
+свойства ячеек	cell settings
+Вода, погода, локация, имя	Water, weather, location, name
+На сколько ячеек: на восток	By how many cells: east
+Сдвиг на восток	Shift east
+на север	north
+Сдвиг на север	Shift north
+вверх	up
+Сдвиг вверх	Shift up
+В единицах игры; вместе с землёй — шагами по 8	In game units; together with land, in steps of 8
+Новое место: X {}…{}, Y {}…{}. Что там уже стоит, останется; земля заменится.	New place: X {}…{}, Y {}…{}. What already stands there stays; the land is replaced.
+Перенести ячейки	Move cells
+Своё удаляется совсем. Чужие объекты отключаются, чужая земля становится ровной, чужой навмеш прячется.	Your own content is deleted. Objects of other plugins are disabled, their land is flattened, their navmesh is hidden.
+Удалить содержимое	Delete contents
+Навмеши, которые не связаны	Navmeshes that are not linked
+Все навмеши: размер, куски, соседи, двери, укрытия и ошибки	All navmeshes: size, pieces, neighbours, doors, cover and errors
+Стороны на границах ячеек и двери, которые нужно связать. Ячейки выбраны в окне «Большой мир»	Edges at cell borders and doors that need linking. The cells are chosen in the "Large world" window
+выберите треугольники образца	select the triangles of the sample
+предмет лежит на боку: навмеш образца стал бы стеной	the object lies on its side: the navmesh of the sample would become a wall
+образец пуст	the sample is empty
+файл образцов навмеша повреждён: {e}	the navmesh samples file is damaged: {e}
+выберите один предмет в обычном режиме (Ctrl+E), потом вернитесь к навмешу и выберите треугольники вокруг него	select one object in normal mode (Ctrl+E), then return to the navmesh and select the triangles around it
+это не объект мира	this is not a placed object
+у объекта нет базовой записи	the object has no base record
+выберите треугольники одного навмеша	select triangles of one navmesh
+Образец запомнен: {what}, треугольников {n}	Sample stored: {what}, {n} triangles
+у этих предметов нет образцов навмеша	these objects have no navmesh samples
+образцы навмеша не касаются	the samples do not touch the navmesh
+Образцы поставлены: {n}	Samples placed: {n}
+. Не касаются навмеша: {lost}	. Not touching the navmesh: {lost}
+навмеш по образцам	navmesh from samples
+Навмеш по образцу предмета	Navmesh from an object sample
+Запомнить выбранное как образец	Store the selection as a sample
+Выбранные треугольники запомнятся для выбранного предмета и встанут под каждый такой же	The selected triangles are stored for the selected object and placed under every object of the same kind
+Нужны один выбранный предмет и треугольники одного навмеша	One selected object and triangles of one navmesh are needed
+Поставить по образцам	Place from samples
+Под выбранные предметы, а без выбора — под все в ячейке, у которых есть образец	Under the selected objects; without a selection, under every object in the cell that has a sample
+Вырезать по образцам	Cut by samples
+Только убрать навмеш на месте образца	Only remove the navmesh where the sample is
+сторона дальней земли должна быть степенью двойки	the side of the distant land must be a power of two
+видимость посчитана для другого мира	the visibility was computed for another world
+Видимость дальней земли ({})	Distant land visibility ({})
+списки крупных объектов бывают только у плагинов-мастеров (ESM)	only master plugins (ESM) have lists of large references
+Крупные объекты ({n})	Large references ({n})
+строка {}: у точки нужны три числа	line {}: a vertex needs three numbers
+строка {}: точка вне плитки. Плитка — от 0 до {side} по X и Y, вверх смотрит Z	line {}: the vertex is outside the tile. The tile spans 0 to {side} in X and Y, Z is up
+строка {}: номер точки не читается	line {}: the vertex number cannot be read
+строка {}: точки {} нет	line {}: there is no vertex {}
+строка {}: у грани меньше трёх точек	line {}: a face has fewer than three vertices
+в одной части больше 65 000 точек	one part has more than 65,000 vertices
+сетка земли слишком большая: не больше 65 000 точек и 60 000 треугольников	the land mesh is too large: at most 65,000 vertices and 60,000 triangles
+в файле нет земли	the file has no land
+ячейка {}, {} вне дальней земли этого мира	cell {}, {} is outside the distant land of this world
+в этой плитке нет земли	there is no land in this tile
+Земля закрывает только {:.0} % плитки: сквозь остальное будет видно пустоту	The land covers only {:.0} % of the tile: the rest will show the void
+Части земли лежат одна на другой	Parts of the land overlap
+Сколько стоит	Placed
+Треугольников: 4	Triangles: 4
+Всего на уровне 4	Total at level 4
+Модели	Models
+Одна плитка	One tile
+в ней ячейка: X	containing cell: X
+Ячейка плитки X	Tile cell X
+Ячейка плитки Y	Tile cell Y
+Создать плитку	Build tile
+То, что отмечено выше: земля, предметы, деревья	What is ticked above: land, objects, trees
+Сохранить сетку…	Export mesh…
+Земля и вода плитки в файл .obj для Blender	Land and water of the tile to an .obj file for Blender
+Вернуть сетку…	Import mesh…
+Поставить сетку из .obj вместо посчитанной. Следующее создание плитки её заменит	Use the mesh from the .obj instead of the computed one. The next build of the tile replaces it
+Предметы дальней земли…	Distant land objects…
+Сколько треугольников добавляет каждый предмет, от самых тяжёлых	How many triangles each object adds, heaviest first
+Предметы дальней земли	Distant land objects
+Сколько треугольников добавляет каждый предмет дальней земле. Мир выбран в окне «Дальняя земля (LOD)»	How many triangles each object adds to the distant land. The world is chosen in the "Distant land (LOD)" window
+Что видно вдали	What is seen far away
+Видимость дальней земли	Distant land visibility
+Смотрю поверх гор	Looking over the mountains
+Видимость посчитана у ячеек: {}, изменилась у {}. Закрыто горами {:.0} % плиток	Visibility computed for {} cells, changed in {}. Mountains hide {:.0} % of the tiles
+Крупные объекты	Large references
+Крупных объектов в списке мира: {n}	Large references in the list of the world: {n}
+Видимость дальней земли: игра не рисует плитки, закрытые горами. Сначала запишите наибольшие высоты: по ним видно крыши и деревья.	Distant land visibility: the game does not draw tiles hidden by mountains. Write the max heights first: roofs and trees are known from them.
+Посчитать видимость	Compute visibility
+Крупные объекты: игра показывает их целиком дальше обычных ячеек. Список бывает только у плагина-мастера (ESM) и касается всего мира.	Large references: the game shows them in full detail farther than ordinary cells. Only a master plugin (ESM) has this list, and it covers the whole world.
+Составить список крупных объектов	Build the list of large references
+Активный плагин — не мастер	The active plugin is not a master
+у комнаты нет размера	the room has no size
+комната входит в комнату {}	the room overlaps room {}
+портал не соединяет комнаты	the portal does not connect rooms
+портал ведёт в ту же комнату	the portal leads to the same room
+у портала нет размера	the portal has no size
+комнаты {} нет в ячейке	room {} is not in the cell
+портал выходит за стены комнаты {name}	the portal reaches outside the walls of room {name}
+портал стоит внутри комнаты {name}, а не на её стене	the portal stands inside room {name}, not on its wall
+в комнату не ведёт ни один портал	no portal leads to the room
+северная	north
+восточная	east
+{word} граница, сосед {},{}	{word} border, neighbour {},{}
+вода стоит ступенью	the water makes a step
+вода обрывается: у соседней ячейки её нет	the water ends: the neighbouring cell has none
+разная вода по обе стороны границы	different water on the two sides of the border
+плоскость воды наклонена: игра считает её ровной	the water plane is tilted: the game treats it as level
+мерцает: на той же высоте лежит вода {}	flickers: water {} lies at the same height
+мерцает: на той же высоте вода ячейки	flickers: the water of the cell is at the same height
+размер комнаты записан дважды по-разному	the size of the room is stored twice and differs
+картинка течения должна быть 64×64, а эта {}×{}	a flow picture must be 64×64, but this one is {}×{}
+Течение	Flow
+Тяните по воде в ту сторону, куда она должна течь	Drag over the water in the direction it should flow
+Скорость течения	Flow speed
+0 — вода стоит	0: the water stands still
+Размер ряби	Ripple size
+Больше — крупнее	More is larger
+не записано ячеек: {}	cells not saved: {}
+Картинки течения запишутся вместе с плагином (Ctrl+S) в Data\\Textures\\Water	Flow pictures are saved together with the plugin (Ctrl+S) to Data\\Textures\\Water
+Вид воды здесь не разрешает течение	The water type here does not allow flow
+Включите у записи воды (WATR) флаг Enable Flowmap	Turn on the Enable Flowmap flag of the water record (WATR)
+картинок течения записано: {n}	flow pictures saved: {n}
+Комнаты и порталы	Rooms and portals
+Стыки воды	Water seams
+Прилегают ли порталы к стенам комнат, не входят ли комнаты одна в другую и во все ли ведёт портал	Whether portals lie on the walls of rooms, rooms do not overlap, and every room has a portal
+Ступени и обрывы воды на границах ячеек, наклонённая и мерцающая вода	Water steps and gaps at cell borders, tilted and flickering water
+кадр другого размера	the frame has another size
+Карты ячеек	Cell maps
+{}: картинок {}	{}: {} pictures
+. Не вышло: {} ({b})	. Failed: {} ({b})
+Ровный вид сверху, север вверху: по картинке PNG на ячейку. Игра их не читает, карту местности она рисует сама.	A flat view from above with north up: one PNG picture per cell. The game does not read them; it draws the local map itself.
+Точек по стороне	Pixels per side
+Показать служебные объекты	Show markers
+Снять в папку…	Save to folder…
+Ни одного навмеша построить не вышло. {}	No navmesh could be generated. {}
+{what}: числа через запятую	{what}: numbers separated by commas
+--what: refs, navs, land, cell, а не {x}	--what: refs, navs, land, cell, not {x}
+Записано файлов: {}, {} КБ	Files written: {}, {} KB
+действие	action
+{act}: нужен мир, а не помещения	{act}: needs a world, not interiors
+нужен ключ --cell x,y	--cell x,y is needed
+--over: empty, auto или all, а не {x}	--over: empty, auto or all, not {x}
+Навмеш построен в ячейках: {n}. Не вышло: {}. Переходов {}, дверей {}	Navmesh generated in {n} cells. Failed: {}. Links {}, doors {}
+Наибольшие высоты: просмотрено ячеек {}, изменено {n}	Max heights: {} cells checked, {n} changed
+Нормали пересчитаны у ячеек: {}	Normals recalculated in {} cells
+Крупных объектов в списке мира: {}	Large references in the list of the world: {}
+нужен ключ --by восток,север[,вверх]	--by east,north[,up] is needed
+нужен ключ --cells запад,юг,восток,север	--cells west,south,east,north is needed
+Перенесено ячеек: {}. Объектов {}, навмешей {}, земли {}	Cells moved: {}. Objects {}, navmeshes {}, land {}
+Очищено ячеек: {}. Объектов удалено {}, отключено чужих {}, навмешей {}, земли {}	Cells cleared: {}. Objects deleted {}, objects of other plugins disabled {}, navmeshes {}, land {}
+файл карты	map file
+{k}: нужно число	{k}: a number is needed
+нужны высоты чёрного и белого: --black и --white	the heights of black and white are needed: --black and --white
+Земля записана: ячеек {}, из них новых {}	Land written: {} cells, {} of them new
+файл сетки	mesh file
+Записано: {}	Written: {}
+нет действия {x}; есть {}	there is no action {x}; available: {}
+{} — не мир	{} is not a world
+комната целиком внутри комнаты {}	the room is completely inside room {}

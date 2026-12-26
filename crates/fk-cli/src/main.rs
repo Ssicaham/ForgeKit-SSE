@@ -1,6 +1,7 @@
 //! ForgeKit без окна: проверки, отчёты и сборка мода. Список команд печатает `forgekit-cli` без доводов.
 #[macro_use]
 extern crate fk_lang;
+mod wide;
 mod work;
 use anyhow::{bail, Result};
 use fk_core::plugin::*;
@@ -134,7 +135,7 @@ fn main() -> Result<()> {
         }
     }
     if a.len() < 2 || a[0] != "verify" {
-        println!("{}", tf!("ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.", work::REPORTS.join(", ")));
+        println!("{}", tf!("ForgeKit без окна.\n\nПроверки, файлы не меняются:\n  verify Data | Мод.esp        читаются ли плагины\n  check Data Мод.esp           ошибки плагина\n  navmesh Data Мод.esp         ошибки навмешей\n  report Data Мод.esp ОТЧЁТ    {} [--all] [--interiors] [--level N] [--out файл]\n\nСборка мода, прежние файлы копируются в backups:\n  faces Data Мод.esp           лица NPC, которых нет или которые устарели [--all]\n  lod Data Мод.esp МИР         дальняя земля [--whole] [--levels 4,8,16,32] [--no-trees]\n  seq Data Мод.esp             квесты, которые стартуют вместе с игрой\n  pack Data Мод.esp            архив BSA [--sources] [--one] [--plain]\n  texts Data Мод.esp ПАПКА     выгрузки в таблицы [имена] [--all]\n  esl Data Мод.esp             сделать плагин лёгким\n\nБольшой мир: world Data Мод.esp МИР ДЕЙСТВИЕ, вместо мира можно rooms — помещения\n  {}\n  Ячейки: правленные плагином, --cells запад,юг,восток,север или --whole\n  navmesh [--over empty|auto|all] [--covers]; join [--force]; no-… [--auto]\n  move --by восток,север[,вверх] [--what refs,navs,land,cell]; map-in ФАЙЛ [--black N --white N]\n  mesh-out, mesh-in ФАЙЛ.obj --cell x,y [--level 4]\n\nЯзык: --lang ru или --lang en. Код выхода: 0 — всё в порядке, 1 — найдены ошибки, 2 — не вышло.", work::REPORTS.join(", "), wide::ACTIONS.join(", ")));
         std::process::exit(if a.is_empty() { 0 } else { 2 });
     }
     let mut files: Vec<PathBuf> = vec![];

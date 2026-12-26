@@ -30,6 +30,9 @@ pub mod landmode;
 pub mod navgen;
 pub mod navmode;
 pub mod regions;
+pub mod wide;
+mod flowmode;
+pub mod relief;
 mod options;
 pub mod tools;
 pub mod view;
@@ -177,6 +180,9 @@ pub struct Editor {
     pub pile: Option<pile::Pile>,
     pub checks: checks::Checks,
     pub keymap: keys::Keys,
+    pub maps: relief::Maps,
+    pub wide: wide::Wide,
+    pub general: options::General,
     cmp_cache: Option<(Key, u64, Vec<(String, Vec<Option<String>>)>, bool)>,
     cmp_diff: bool,
     pub picker: Option<Picker>,
@@ -203,7 +209,7 @@ pub struct Editor {
     renum: Option<(Key, String, Option<String>)>,
     confirm: Option<Confirm>,
     help: bool,
-    options: bool,
+    pub options: bool,
     pub copies: copies::Copies,
     pub pack: pack::Pack,
     pub faces: faces::Faces,
@@ -243,11 +249,13 @@ impl Editor {
             s, query: String::new(), scope: Scope::Cat(t!("Предметы")), sort: (0, false), view: vec![], view_key: None,
             cells: HashMap::new(), cells_rev: (Scope::All, 0), counts: (u64::MAX, HashMap::new()), sel: HashSet::new(), anchor: 0, current: None,
             back: vec![], fwd: vec![], scroll_to: None, tab: Tab::Fields, show_empty: false, field_filter: String::new(),
-            refs: RefState::Building(rx), ref_cache: None, loot: Default::default(), deeds: None, pile: None, checks: Default::default(), keymap: keys::Keys::load(), cmp_cache: None, cmp_diff: true, picker: None, procs: Default::default(), ref_picker: None, names: Default::default(), create: None, bulk: None, renum: None, script: None, manager: Default::default(), alias_uses: None, lib: None, lib_rx: None, mode: Mode::Table, ask: None, qw: Default::default(), code: Default::default(), story: Default::default(), decs: (0, HashMap::new()), nested: None, nested_q: String::new(), meta: None,
+            refs: RefState::Building(rx), ref_cache: None, loot: Default::default(), deeds: None, pile: None, checks: Default::default(), keymap: keys::Keys::load(), maps: Default::default(), wide: Default::default(), general: Default::default(), cmp_cache: None, cmp_diff: true, picker: None, procs: Default::default(), ref_picker: None, names: Default::default(), create: None, bulk: None, renum: None, script: None, manager: Default::default(), alias_uses: None, lib: None, lib_rx: None, mode: Mode::Table, ask: None, qw: Default::default(), code: Default::default(), story: Default::default(), decs: (0, HashMap::new()), nested: None, nested_q: String::new(), meta: None,
             confirm: None, help: false, options: false, copies: Default::default(), pack: Default::default(), faces: Default::default(), lod: Default::default(), voice: Default::default(), texts: Default::default(), audio: None, sounds: Default::default(), issues: None, msg, focus_search: false, last_edit: Instant::now(), quit: false, leave: false, form_width: 0.0,
         };
         e.s.rules = options::load();
         e.world.handling = drive::Handling::load();
+        e.general = options::General::load();
+        e.work.copy_every = Duration::from_secs(e.general.copy as u64);
         e.scan_lib();
         e.log_opened();
         e
@@ -275,7 +283,7 @@ impl Editor {
         self.dock.translate();
     }
     fn dirty(&self) -> bool {
-        self.s.dirty() || self.code.dirty()
+        self.s.dirty() || self.code.dirty() || self.world.flow.unsaved() > 0
     }
 
     fn say(&mut self, t: impl Into<String>, err: bool) {
@@ -410,6 +418,7 @@ impl Editor {
     }
     /// Возвращает `true`, если нужно вернуться на стартовый экран.
     pub fn ui(&mut self, ui: &mut Ui) -> bool {
+        self.general.paint(ui.ctx());
         let ctx = ui.ctx().clone();
         if let RefState::Building(rx) = &self.refs {
             if let Ok(r) = rx.try_recv() {
@@ -486,10 +495,10 @@ impl Editor {
         // В коде отмена относится к тексту, а не к плагину.
         let in_code = self.mode == Mode::Scripts || ctx.memory(|m| m.focused()).is_some_and(|f| ctx.data(|d| d.get_temp::<bool>(f).is_some()));
         if !in_code {
-            if hit(Cmd::Redo) {
+            if hit(Cmd::Redo) && !self.maps.step(false) && !(self.flowing() && self.world.flow.step(false)) {
                 self.undo(true);
             }
-            if hit(Cmd::Undo) {
+            if hit(Cmd::Undo) && !self.maps.step(true) && !(self.flowing() && self.world.flow.step(true)) {
                 self.undo(false);
             }
         }
@@ -644,6 +653,9 @@ impl Editor {
                 if item(ui, any, t!("Пересчитать цены и характеристики"), "") {
                     self.recount();
                 }
+                if item(ui, true, t!("Обновить тон кожи"), "") {
+                    self.retone();
+                }
                 if item(ui, any, t!("Перенести в активный плагин"), "") {
                     let k = self.selected();
                     self.take_over(k);
@@ -666,9 +678,13 @@ impl Editor {
                     self.ask_remove();
                 }
             });
-            if ui.button(t!("Мир")).on_hover_text(t!("Ячейки и окно мира (Ctrl+5)")).clicked() {
-                self.go_world();
-            }
+            ui.menu_button(t!("Мир"), |ui| {
+                if item(ui, true, t!("Открыть окно мира"), &keys.text(Cmd::ToWorld)) { self.go_world() }
+                ui.separator();
+                if item(ui, true, t!("Карта высот…"), "") { self.open_relief() }
+                for p in wide::Page::ALL { if item(ui, true, &format!("{}…", p.title()), "") { self.open_wide(p) } }
+                if item(ui, true, t!("Дальняя земля (LOD)…"), "") { self.open_lod() }
+            });
             ui.menu_button(t!("Вид"), |ui| self.view_menu(ui));
             ui.menu_button(t!("Проверить"), |ui| {
                 if item(ui, true, t!("Активный плагин"), &keys.text(Cmd::Validate)) {
@@ -1720,6 +1736,8 @@ impl Editor {
         self.options_window(ctx);
         self.keys_window(ctx);
         self.checks_window(ctx);
+        self.relief_window(ctx);
+        self.wide_window(ctx);
         self.copies_window(ctx);
         self.pack_window(ctx);
         self.texts_window(ctx);
@@ -1727,6 +1745,7 @@ impl Editor {
         self.faces_window(ctx);
         self.lod_window(ctx);
         if self.help {
+            let own = self.keymap.changed(self.world.handling.keys);
             egui::Window::new(t!("Справка")).open(&mut self.help).collapsible(false).default_width(560.0).show(ctx, |ui| {
                 for (h, t) in [
                     (t!("Как это работает"), t!("Исходные файлы не меняются: правка любой записи создаёт её копию в активном плагине. Нужные мастер-файлы добавляются сами. Перед каждым сохранением прежняя версия плагина копируется в папку backups.")),
@@ -1742,6 +1761,8 @@ impl Editor {
                     (t!("Числа"), t!("Тяните поле мышью или щёлкните и введите значение.")),
                 ] {
                     ui.strong(h);
+                    // Ниже перечислены обычные клавиши: свои действуют вместо них.
+                    if h == t!("Клавиши") && !own.is_empty() { ui.colored_label(ACCENT, tf!("Вы сменили: {}", own.join(" · "))); }
                     ui.label(t);
                     ui.add_space(6.0);
                 }

@@ -312,7 +312,10 @@ fn land_is_created_shaped_and_painted() {
     s.save_ground(&g, "холм").unwrap();
     let b = s.create_land(land, (1, 0)).unwrap();
     let mut g = s.open_ground(land, &around);
-    assert_eq!((g.height((32, 16)), g.height((33, 16))), (Some(304.0), Some(0.0)), "300 округляется до шага записи");
+    assert_eq!(g.height((32, 16)), Some(304.0), "300 округляется до шага записи");
+    // От кромки земля спускается плавно, а дальше полосы сглаживания ровная.
+    let down: Vec<f32> = (32..46).map(|x| g.height((x, 16)).unwrap()).collect();
+    assert!(down.windows(2).all(|w| w[0] >= w[1] && w[0] - w[1] <= 48.0) && down[13] == 0.0, "{down:?}");
     g.soften(&hill, 1.0);
     g.paint(&hill, Some(snow), 1.0, 1.0);
     g.paint(&Brush { radius: 300.0, ..hill }, Some(road), 0.5, 1.0);

@@ -66,6 +66,50 @@ pub fn missing(s: &Session, a: &Assets, scope: Scope) -> Report {
     }).collect();
     r
 }
+/// Загрузить каждую ячейку целиком, как «Test All Cells»: собрать её объекты, прочитать их модели, проверить навмеш и записи.
+/// `inside` — только помещения, как «Test Interior Cells».
+pub fn cells(s: &Session, a: &Assets, scope: Scope, inside: bool, c: &crate::making::Course) -> Report {
+    use std::sync::atomic::Ordering::Relaxed;
+    let mut r = s.cell_faults(scope);
+    let home: FxHashSet<Key> = s.map().worlds.iter().flat_map(|w| w.grid.values().copied().chain(w.home)).collect();
+    let mut list: Vec<Key> = match scope {
+        Scope::All => s.rows.iter().filter(|r| r.alive && r.sig == *b"CELL").map(|r| r.key).chain(home.iter().copied()).collect(),
+        // Своя ячейка — та, где плагин хоть что-то менял.
+        Scope::Mine => s.active.records.keys().filter_map(|k| if s.sig_of(*k) == Some(*b"CELL") { Some(*k) } else { s.parent(*k).map(|p| p.0) }).filter(|k| s.sig_of(*k) == Some(*b"CELL")).collect(),
+    };
+    list.retain(|k| !inside || !home.contains(k));
+    list.sort_unstable();
+    list.dedup();
+    if inside { r.lines.retain(|l| l.key.and_then(|k| s.placed(k)).is_some_and(|p| !home.contains(&p.cell))) }
+    c.all.store(list.len(), Relaxed);
+    // Каждая модель читается один раз, сколько бы ячеек её ни просило.
+    let bases: Vec<Vec<(Key, usize)>> = list.par_iter().map(|k| {
+        let mut m: FxHashMap<Key, usize> = Default::default();
+        s.placed_in(*k).iter().filter(|p| !p.deleted()).filter_map(|p| p.base).for_each(|b| *m.entry(b).or_default() += 1);
+        m.into_iter().collect()
+    }).collect();
+    let mut all: Vec<Key> = bases.iter().flatten().map(|b| b.0).collect();
+    all.par_sort_unstable();
+    all.dedup();
+    let bad: FxHashMap<Key, String> = all.into_par_iter().filter_map(|b| {
+        let l = s.look(b);
+        if l.path.is_empty() || l.sign || l.actor.is_some() { return None }
+        let p = normal(&l.path);
+        weigh(a, &p).err().map(|e| (b, format!("{p}: {e}")))
+    }).collect();
+    let more: Vec<Line> = list.par_iter().zip(&bases).filter(|_| !c.stop.load(Relaxed)).flat_map_iter(|(k, v)| {
+        let place = s.describe_nested(*k);
+        let mut out: Vec<Line> = v.iter().filter_map(|(b, n)| Some(Line { key: Some(*k), cells: vec![place.clone(), s.describe(*b), tf!("{} (объектов: {n})", bad.get(b)?)] })).collect();
+        for n in s.navs_in(*k) {
+            for f in s.nav_flaws(n).into_iter().filter(|f| f.kind != fk_core::navcheck::Kind::Parts) { out.push(Line { key: Some(*k), cells: vec![place.clone(), s.describe_nested(n), f.line()] }) }
+        }
+        c.done.fetch_add(1, Relaxed);
+        out
+    }).collect();
+    r.lines.extend(more);
+    r.lines.sort_by(|a, b| a.cells.cmp(&b.cells));
+    r
+}
 /// Размеры моделей и сколько раз они стоят в мире.
 pub fn sizes(s: &Session, a: &Assets, scope: Scope) -> Report {
     let mut r = Report::new(&[t!("Модель"), t!("КБ"), t!("Треугольников"), t!("Форм"), t!("Текстур"), t!("КБ текстур"), t!("Записей"), t!("Стоит в мире")]);

@@ -6,7 +6,7 @@ use crate::worldview::{stand, Shapes, Sight};
 use fk_core::place::matrix;
 use fk_core::session::Key;
 use fk_core::sow::{far_blocks, Block, Sown};
-use fk_core::stage::{Area, Class, Decal, Stage, Thing, AROUND};
+use fk_core::stage::{Area, Class, Decal, Stage, Thing};
 use fk_core::world::{Spot, CELL};
 use fk_model::assets::Assets;
 use fk_model::far::{crossed, kinds, trees, Kind};
@@ -34,8 +34,8 @@ const TREES: f32 = 18.0;
 enum Job {
     Sky,
     Grass(usize),
-    Far(Block, Option<(i32, i32)>),
-    Trees(Block, Option<(i32, i32)>),
+    Far(Block, Option<Hole>),
+    Trees(Block, Option<Hole>),
     Decal(Key, u64),
 }
 #[cfg(windows)]
@@ -49,9 +49,9 @@ pub struct Scenery {
     /// Какие куски дальней земли есть у этого мира: с вырезанной серединой и без.
     folder: Option<String>,
     blocks: FxHashSet<Block>,
-    show: Vec<(Block, Option<(i32, i32)>)>,
-    far: FxHashMap<(Block, Option<(i32, i32)>), Vec<(Model, Transform)>>,
-    trees: FxHashMap<(Block, Option<(i32, i32)>), Option<Flora>>,
+    show: Vec<(Block, Option<Hole>)>,
+    far: FxHashMap<(Block, Option<Hole>), Vec<(Model, Transform)>>,
+    trees: FxHashMap<(Block, Option<Hole>), Option<Flora>>,
     kinds: HashMap<u32, Kind>,
     decals: FxHashMap<Key, (u64, Option<Model>)>,
     near: Vec<(Key, u64)>,
@@ -108,14 +108,16 @@ fn tuft(s: &Scene) -> Vec<(String, Vec<Vert>)> {
         Some((path, v))
     }).collect()
 }
-/// Лежит ли точка в открытом квадрате ячеек вокруг `g`.
-fn open_there(g: Option<(i32, i32)>, x: f32, y: f32) -> bool {
-    let Some(g) = g else { return false };
+/// Загруженный квадрат: средняя ячейка и сколько их в каждую сторону.
+type Hole = ((i32, i32), i32);
+/// Лежит ли точка в загруженном квадрате ячеек.
+fn open_there(g: Option<Hole>, x: f32, y: f32) -> bool {
+    let Some((g, r)) = g else { return false };
     let c = ((x / CELL).floor() as i32, (y / CELL).floor() as i32);
-    (c.0 - g.0).abs() <= AROUND && (c.1 - g.1).abs() <= AROUND
+    (c.0 - g.0).abs() <= r && (c.1 - g.1).abs() <= r
 }
-fn touches((l, x, y): Block, g: (i32, i32)) -> bool {
-    x <= g.0 + AROUND && x + l > g.0 - AROUND && y <= g.1 + AROUND && y + l > g.1 - AROUND
+fn touches((l, x, y): Block, (g, r): Hole) -> bool {
+    x <= g.0 + r && x + l > g.0 - r && y <= g.1 + r && y + l > g.1 - r
 }
 /// Прямоугольник, который декаль накрывает: место его середины и половины сторон.
 pub fn decal_box(d: &Decal, at: &Spot) -> (Transform, V3) {
@@ -188,8 +190,8 @@ impl Scenery {
             }
         }
         if let Area::Outside(_, g) = s.area {
-            if old.is_none_or(|o| o.area != s.area) || self.show.is_empty() {
-                self.show = far_blocks(g, &self.blocks).into_iter().map(|b| (b, touches(b, g).then_some(g))).collect();
+            if old.is_none_or(|o| o.area != s.area || o.around != s.around) || self.show.is_empty() {
+                self.show = far_blocks(g, &self.blocks).into_iter().map(|b| (b, touches(b, (g, s.around)).then_some((g, s.around)))).collect();
                 let used: FxHashSet<_> = self.show.iter().copied().collect();
                 self.far.retain(|k, _| used.contains(k));
                 self.trees.retain(|k, _| used.contains(k));
@@ -273,7 +275,7 @@ impl Scenery {
                 self.grass.insert(Arc::as_ptr(&g) as usize, f);
             }
             Job::Far(..) => {
-                let all: Vec<(Block, Option<(i32, i32)>)> = todo.iter().filter_map(|j| if let Job::Far(b, g) = j { Some((*b, *g)) } else { None }).take(PORTION).collect();
+                let all: Vec<(Block, Option<Hole>)> = todo.iter().filter_map(|j| if let Job::Far(b, g) = j { Some((*b, *g)) } else { None }).take(PORTION).collect();
                 let w = self.folder.clone().unwrap_or_default();
                 let water = s.water.first().map(|w| w.2.clone()).unwrap_or_default();
                 let scenes: Vec<Vec<(Scene, Transform)>> = all.par_iter().map(|((l, x, y), hole)| {
@@ -399,8 +401,9 @@ mod tests {
     }
     #[test]
     fn the_open_square_is_cut_out() {
-        assert!(open_there(Some((5, -4)), 5.5 * CELL, -3.5 * CELL) && open_there(Some((5, -4)), 7.9 * CELL, -5.9 * CELL));
-        assert!(!open_there(Some((5, -4)), 8.1 * CELL, -4.0 * CELL) && !open_there(None, 0.0, 0.0));
-        assert!(touches((4, 0, -8), (5, -4)) && touches((4, 4, -4), (5, -4)) && !touches((4, 8, -4), (5, -4)) && !touches((4, -4, -4), (5, -4)));
+        assert!(open_there(Some(((5, -4), 2)), 5.5 * CELL, -3.5 * CELL) && open_there(Some(((5, -4), 2)), 7.9 * CELL, -5.9 * CELL));
+        assert!(!open_there(Some(((5, -4), 2)), 8.1 * CELL, -4.0 * CELL) && !open_there(None, 0.0, 0.0));
+        assert!(open_there(Some(((0, 0), 0)), 10.0, 10.0) && !open_there(Some(((0, 0), 0)), -10.0, 10.0), "одна ячейка без соседей");
+        assert!(touches((4, 0, -8), ((5, -4), 2)) && touches((4, 4, -4), ((5, -4), 2)) && !touches((4, 8, -4), ((5, -4), 2)) && !touches((4, -4, -4), ((5, -4), 2)));
     }
 }

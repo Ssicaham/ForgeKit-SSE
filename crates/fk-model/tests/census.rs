@@ -39,6 +39,19 @@ fn files_of_a_mod_are_counted() {
     let r = census::sizes(&s, &a, Scope::Mine);
     assert_eq!((r.lines.len(), r.lines[0].cells[2].as_str(), r.lines[0].cells[7].as_str()), (1, "2", "2"), "{r:?}");
 
+    // Каждая ячейка загружена: плохая модель названа, ход виден, наружные пропускаются по просьбе.
+    s.place(_bad, Site::Cell(room), Spot { pos: [0.0, 500.0, 0.0], ..Default::default() }).unwrap();
+    let w = s.create_world("Island").unwrap();
+    s.create_land(w, (0, 0)).unwrap();
+    let out = s.grid_cell(w, (0, 0)).unwrap();
+    s.place(_lost, Site::World(w), Spot { pos: [100.0, 100.0, 0.0], ..Default::default() }).unwrap();
+    let count = |inside: bool| { let c = fk_model::making::Course::default(); let r = census::cells(&s, &a, Scope::Mine, inside, &c); let n = |x: &std::sync::atomic::AtomicUsize| x.load(std::sync::atomic::Ordering::Relaxed); (r, n(&c.done), n(&c.all)) };
+    let (r, done, all) = count(true);
+    assert_eq!((r.lines.len(), r.lines[0].key, done, all), (1, Some(room), 1, 1), "{r:?}");
+    assert!(r.lines[0].cells[1].contains("Bad") && r.lines[0].cells[2].contains("meshes\\bad.nif"));
+    let (r, done, all) = count(false);
+    assert!(done == all && all >= 2 && r.lines.iter().any(|l| l.key == Some(out) && l.cells[2].contains("файла нет")), "{r:?}");
+
     // У новой записи габариты нулевые: модель их больше.
     let v = census::stale(&s, &a, &[good]);
     assert_eq!((v.len(), v[0].bounds, &v[0].info), (1, Some([[0, 0, 10], [100, 100, 10]]), &None), "списка текстур в записи не было");

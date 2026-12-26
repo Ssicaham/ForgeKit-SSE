@@ -37,6 +37,10 @@ pub struct Path {
     pub gap: f32,
     /// Сколько треугольников осмотрено: по нему видно размер доступного куска.
     pub seen: usize,
+    /// Осмотренные треугольники: сколько уже пройдено и сколько по прямой осталось. Их сумма решает, что смотреть дальше.
+    pub looked: Vec<(Key, usize, [f32; 2])>,
+    /// Стороны, сквозь которые натянута нить пути.
+    pub gates: Vec<(V3, V3)>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Walker {
@@ -183,11 +187,13 @@ impl Session {
         }
         back.reverse();
         tris.reverse();
-        let mut r = Path { tris, whole, seen, gap: if whole { 0.0 } else { near.1 }, ..Default::default() };
+        let mut looked: Vec<(Key, usize, [f32; 2])> = nodes.iter().filter(|x| x.1.done).map(|(k, x)| (k.0, k.1, [x.cost, far(k.0, x.at, self)])).collect();
+        looked.sort_by_key(|x| (x.0, x.1));
+        let mut r = Path { tris, whole, seen, looked, gap: if whole { 0.0 } else { near.1 }, ..Default::default() };
         let (mut start, mut gates) = (a.at, vec![]);
         for (way, lands) in back {
             match way {
-                Way::Edge(p, q) => gates.push((p, q)),
+                Way::Edge(p, q) => { gates.push((p, q)); r.gates.push((p, q)) }
                 Way::Leap(h, from) => {
                     let to = if let Hop::Door(d) = h { self.placed(d).map_or(from, |p| p.spot.pos) } else { from };
                     r.legs.push(pull(start, to, &gates));

@@ -36,18 +36,19 @@ The same program builds a mod from a script: faces, distant land, `Seq`, BSA arc
 
 - **Records:** 132 types, 110 of them can be created. Search by any field (`damage>=10 weight<5`, `kw:silver`, `is:conflict`), batch edit, comparison across plugins, “used by”, broken reference check, FormID change and compaction for ESL, localized plugins.
 - **Quests and dialogue:** stages, objectives, aliases, a dialogue graph, scenes on a timeline, AI packages with a procedure tree, story manager. `Seq` files are kept up to date.
-- **Voice and text:** all lines with the voice files they need, recording, lip sync and `.fuz` packing (with the tools of the Creation Kit), find and replace in all texts, 21 exports, translation tables.
+- **Voice and text:** all lines with the voice files they need, recording, lip sync and `.fuz` packing (with the tools of the Creation Kit), find and replace in all texts, 22 exports, translation tables.
 - **Papyrus:** editor with errors as you type, completion, its own compiler, also for many scripts at once; auto-fill of properties, where a script is used, renaming; fragments are edited next to the stage, info, scene or package they belong to.
 - **World:** cells and worldspaces, placing, moving, snapping, gizmos, physics drop, copy and paste, doors, linked references, triggers, rooms and portals, object palette, layers, batch actions on many objects, find and replace across the whole game, merging statics into one model.
 - **Balance:** exact chances of what drops from any list, chest or NPC, loot of an encounter zone, costs and NPC stats calculated as the Creation Kit does.
-- **Checks:** missing files, errors in cells, all loaded plugins, stale bounds, model sizes, cell load, unused files in an archive, locks, actors by zone.
+- **Checks:** 15 reports, among them missing files, errors in cells, all loaded plugins, navmeshes, rooms and portals, water seams, model sizes, cell load, unused files in an archive, locks, actors by zone.
 - **Landscape and navmesh:** heights, textures, vertex colors; navmesh editing, generation from collision, cover, finalizing, path test and a self-check; regions with object generation.
+- **Large world:** heightmap editor with import and export, navmesh for a whole worldspace, moving and deleting cells, max heights, precomputed visibility, water flow, behaviour tests on the navmesh.
 - **Preview:** models, effects, animations and whole NPCs, drawn with the game's own shaders.
 - **Release:** NPC faces (FaceGen), distant terrain, object and tree LOD, BSA packing with a list of missing files.
 
 ## What does not work yet
 
-Heightmap import, rain and snow, camera paths, the graphical perk tree editor, some of the Creation Kit's reports, uploading to Creations. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+Rain and snow, graphical editors for perk trees, idle animations and camera paths, uploading to Creations. Of the 152 menu commands of the Creation Kit that a modder needs, 141 are there completely and 10 partly. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## How your files are protected
 

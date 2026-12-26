@@ -19,8 +19,8 @@ pub struct Args {
     keys: Vec<(String, Option<String>)>,
 }
 /// Ключи, за которыми идёт значение.
-const VALUED: [&str; 3] = ["--level", "--levels", "--out"];
-const FLAGS: [&str; 6] = ["--all", "--whole", "--no-trees", "--sources", "--one", "--plain"];
+const VALUED: [&str; 10] = ["--level", "--levels", "--out", "--cells", "--cell", "--over", "--by", "--what", "--black", "--white"];
+const FLAGS: [&str; 10] = ["--covers", "--force", "--auto", "--all", "--interiors", "--whole", "--no-trees", "--sources", "--one", "--plain"];
 impl Args {
     pub fn new(a: &[String]) -> Result<Args> {
         let mut r = Args { words: vec![], keys: vec![] };
@@ -33,23 +33,23 @@ impl Args {
         }
         Ok(r)
     }
-    fn on(&self, k: &str) -> bool {
+    pub fn on(&self, k: &str) -> bool {
         self.keys.iter().any(|x| x.0 == k)
     }
-    fn get(&self, k: &str) -> Option<&str> {
+    pub fn get(&self, k: &str) -> Option<&str> {
         self.keys.iter().find(|x| x.0 == k)?.1.as_deref()
     }
-    fn word(&self, i: usize, what: &str) -> Result<&str> {
+    pub fn word(&self, i: usize, what: &str) -> Result<&str> {
         self.words.get(i).map(|s| s.as_str()).with_context(|| tf!("не хватает: {what}"))
     }
 }
-struct Mod {
-    s: Session,
-    data: PathBuf,
+pub struct Mod {
+    pub s: Session,
+    pub data: PathBuf,
     /// Порядок загрузки вместе с самим плагином.
-    names: Vec<String>,
+    pub names: Vec<String>,
 }
-fn open(a: &Args) -> Result<Mod> {
+pub fn open(a: &Args) -> Result<Mod> {
     let (data, plugin) = (PathBuf::from(a.word(0, t!("папка Data"))?), a.word(1, t!("имя плагина"))?);
     let all = env::discover(&data, None)?;
     let order = env::with_masters(&all, &[plugin.to_string()]).map_err(anyhow::Error::msg)?;
@@ -58,10 +58,10 @@ fn open(a: &Args) -> Result<Mod> {
     let names = s.base.plugins.iter().map(|p| p.name.clone()).collect();
     Ok(Mod { s, data, names })
 }
-fn spare() -> PathBuf {
+pub fn spare() -> PathBuf {
     env::config_dir().join("backups")
 }
-fn output(a: &Args, t: &str) -> Result<()> {
+pub fn output(a: &Args, t: &str) -> Result<()> {
     match a.get("--out") {
         Some(f) => { export::write(Path::new(f), t)?; println!("{}", tf!("Записано: {f}")) }
         None => println!("{t}"),
@@ -79,7 +79,7 @@ fn check(a: &Args) -> Result<bool> {
     println!("{}", tf!("Проверка: ошибок {}, предупреждений {}, сведений {}", n(Severity::Error), n(Severity::Warn), n(Severity::Info)));
     Ok(n(Severity::Error) == 0)
 }
-pub const REPORTS: [&str; 8] = ["missing", "cells", "plugins", "stale", "sizes", "spare", "locks", "spawns"];
+pub const REPORTS: [&str; 14] = ["navmeshes", "rooms", "water", "missing", "cells", "test-cells", "plugins", "stale", "sizes", "spare", "tones", "locks", "spawns", "conditions"];
 fn report(a: &Args) -> Result<bool> {
     let what = a.word(2, &REPORTS.join(", "))?;
     ensure!(REPORTS.contains(&what), tf!("нет отчёта {what}; есть {}", REPORTS.join(", ")));
@@ -97,7 +97,13 @@ fn report(a: &Args) -> Result<bool> {
         }
         "sizes" => census::sizes(&m.s, &assets(), scope),
         "spare" => census::spare(&m.s, &m.data, &m.names)?,
+        "navmeshes" => m.s.nav_audit(scope),
+        "rooms" => m.s.room_faults(scope),
+        "water" => m.s.water_faults(scope),
         "locks" => m.s.locks(scope),
+        "test-cells" => census::cells(&m.s, &assets(), scope, a.on("--interiors"), &Default::default()),
+        "tones" => m.s.tones(scope),
+        "conditions" => m.s.conditions(scope),
         _ => m.s.spawns(level),
     };
     output(a, &r.text())?;
@@ -230,6 +236,7 @@ pub fn run(name: &str, a: &Args) -> Option<Result<bool>> {
         "seq" => seq(a),
         "texts" => texts(a),
         "esl" => esl(a),
+        "world" => crate::wide::run(a),
         _ => return None,
     })
 }
